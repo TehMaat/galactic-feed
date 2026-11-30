@@ -46,6 +46,6 @@ Dependabot è il bot di GitHub che apre PR per aggiornare le dipendenze. In ogni
 
 - un controllo al mese (`interval: monthly`) per ogni ecosistema del progetto (npm, gomod, pip…), più `github-actions` e `docker`;
 - gli aggiornamenti raggruppati in una PR per ecosistema (`groups`), con `labels: [manutenzione]`;
-- gli aggiornamenti di sicurezza arrivano subito, come PR a sé.
+- gli aggiornamenti di sicurezza arrivano subito, come PR a sé, se nelle impostazioni del repo sono attivi «Dependabot alerts» e «Dependabot security updates» (`README.md` di questa cartella).
 
 Il controllo della versione nella CI salta le PR di `dependabot[bot]`.

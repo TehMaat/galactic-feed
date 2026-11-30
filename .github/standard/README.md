@@ -23,12 +23,13 @@ Altri file:
 
 ## Impostazioni del repo
 
-Non stanno nei file: si attivano una volta, quando il repo adotta lo standard (Claude lo fa dall'API).
+Non stanno nei file e dalle sessioni di Claude non si possono cambiare: le attiva il maintainer a mano, una volta, quando il repo adotta lo standard. La PR di adozione le elenca come cose da fare.
 
-- **Actions → General → Allow GitHub Actions to create and approve pull requests**: serve al workflow «aggiorna».
-- **Security → Private vulnerability reporting** attivo: è il canale di `SECURITY.md`.
-- **Regola su `main`**: si unisce solo con una PR e con la CI verde.
-- **Issues** attive.
+- **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests**: serve al workflow «aggiorna».
+- **Settings → Security → Private vulnerability reporting**: è il canale di `SECURITY.md`.
+- **Settings → Security → Dependabot alerts** e **Dependabot security updates**: senza, gli aggiornamenti di sicurezza non arrivano (quelli mensili di `.github/dependabot.yml` sì).
+- **Settings → General → Social preview**: l'immagine `docs/img/social-preview.jpg`.
+- **Settings → Rules**: una regola su `main` che chiede una PR e la CI verde.
 
 ## Il workflow «Standard»
 
