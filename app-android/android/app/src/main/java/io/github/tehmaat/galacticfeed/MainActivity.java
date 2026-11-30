@@ -27,6 +27,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(ServerPlugin.class);
+        registerPlugin(ColorsPlugin.class);
         String server = ServerStore.get(this);
         if (server != null) {
             config = new CapConfig.Builder(this)

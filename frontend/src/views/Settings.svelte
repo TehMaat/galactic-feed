@@ -190,6 +190,7 @@
   const accent = $derived(me?.prefs?.accent || "galassia");
   const systemAccent = systemAccentState();
   const SYSTEM_NOTES = {
+    app: "Il colore di Material You, preso dallo sfondo del telefono: è quello nel campione. In chiaro e in scuro viene scurito o schiarito quanto basta perché si legga bene.",
     vero: "Colore del sistema, come lo dà il browser: è quello nel campione. In chiaro e in scuro viene scurito o schiarito quanto basta perché si legga bene.",
     fisso: "Questo browser non fa conoscere il colore del sistema e dà sempre lo stesso blu (succede con Chrome, Edge e sui telefoni Android). Per un altro colore sceglilo dalla tavolozza.",
     no: "Questo browser non fa conoscere il colore del sistema: resta il colore Galassia.",

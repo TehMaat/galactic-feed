@@ -20,6 +20,47 @@ export function syncSystemBars() {
 
 if (isNativeApp) matchMedia("(prefers-color-scheme: dark)").addEventListener("change", syncSystemBars);
 
+// Colore del sistema: le pagine web su Android ricevono sempre il blu di Chrome, l'app invece legge
+// quello di Material You. Lo stesso adattamento di base.css (--sys-acc-*), con il colore vero al posto
+// di AccentColor; una copia sul telefono lo applica già prima di disegnare (vedi index.html).
+const SYSTEM_ACCENT_KEY = "gf-sys-accent";
+
+export function applySystemAccent(colors) {
+  const style = document.documentElement.style;
+  if (colors?.light && colors?.dark) {
+    style.setProperty("--sys-acc-l", `oklch(from ${colors.light} min(l, 0.45) min(c, 0.15) h)`);
+    style.setProperty("--sys-acc-d", `oklch(from ${colors.dark} max(l, 0.78) min(c, 0.15) h)`);
+  } else {
+    style.removeProperty("--sys-acc-l");
+    style.removeProperty("--sys-acc-d");
+  }
+}
+
+/** true se l'app ha dato il colore di Material You. */
+export function hasNativeAccent() {
+  return document.documentElement.style.getPropertyValue("--sys-acc-l") !== "";
+}
+
+export async function syncSystemAccent() {
+  const colors = plugins()?.GalacticColors;
+  if (!colors) return;
+  try {
+    const accent = await colors.accent();
+    const value = accent?.light && accent?.dark ? { light: accent.light, dark: accent.dark } : null;
+    applySystemAccent(value);
+    try {
+      if (value) localStorage.setItem(SYSTEM_ACCENT_KEY, JSON.stringify(value));
+      else localStorage.removeItem(SYSTEM_ACCENT_KEY);
+    } catch {}
+  } catch {}
+}
+
+// All'avvio e quando si torna nell'app (lo sfondo, e quindi il colore, può essere cambiato).
+if (isNativeApp) {
+  syncSystemAccent();
+  document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && syncSystemAccent());
+}
+
 /** Indirizzo del server e versione dell'app, o null fuori dall'app. */
 export async function nativeServer() {
   const server = plugins()?.GalacticServer;
