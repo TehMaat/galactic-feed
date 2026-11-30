@@ -60,7 +60,7 @@ Il workflow [Test](../.github/workflows/test.yml) li esegue su ogni PR, insieme 
 - **Ogni PR che cambia l'app è una versione nuova**: `backend/app`, `frontend/src`, `frontend/public`, `frontend/index.html`, `Dockerfile` o le dipendenze. Il job «versione» fallisce se la PR tocca questi file e non cambia `VERSION`. Le PR di soli test, documenti o workflow no.
 - **La documentazione si aggiorna nella stessa PR** (vedi sotto).
 - Il titolo o la descrizione della PR dicono la versione.
-- Le istruzioni per Claude sono in [`CLAUDE.md`](../CLAUDE.md).
+- Le istruzioni per Claude sono in [`CLAUDE.md`](../CLAUDE.md): in cima le regole comuni a tutti i progetti, dallo [standard comune](https://github.com/TehMaat/unified-docs) copiato in `.github/standard/`, sotto quelle di Galactic Feed.
 
 ## Versioni e rilascio
 
@@ -71,7 +71,7 @@ Il workflow [Test](../.github/workflows/test.yml) li esegue su ogni PR, insieme 
 
 Il numero di versione sta solo nel file [`VERSION`](../VERSION); lo script lo copia nei pacchetti e i test controllano che coincidano.
 
-1. Nella PR scrivi le modifiche nella sezione «Da pubblicare» di `CHANGELOG.md` (Novità, Correzioni, Da sapere per aggiornare), poi prepara la versione: la sezione prende il numero nuovo.
+1. Nella PR scrivi le modifiche, in inglese, nella sezione `## [Unreleased]` di `CHANGELOG.md` (`### New`, `### Fixed`, `### Upgrade notes`), poi prepara la versione: la sezione prende il numero nuovo.
 
    ```bash
    python3 scripts/release.py bump minor   # novità: 0.8.0 → 0.9.0
@@ -145,7 +145,7 @@ Nelle pagine si mostrano così, e GitHub sceglie quello del tema di chi legge:
 
 ## Pulizia dei branch
 
-Il workflow [Pulizia dei branch](../.github/workflows/pulizia-branch.yml) cancella i branch che non servono più.
+Il workflow [Standard](../.github/workflows/standard.yml), comune a tutti i progetti, cancella i branch che non servono più.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/diagrammi/pulizia-branch-scuro.svg">
@@ -157,12 +157,14 @@ Il workflow [Pulizia dei branch](../.github/workflows/pulizia-branch.yml) cancel
 | PR **mergiata** | Il branch si cancella subito, al merge (se dopo il merge non ha commit nuovi) |
 | Tutto il branch è **già in `main`** | Si cancella al giro settimanale |
 | PR **chiusa senza merge** | Si cancella dopo **14 giorni** dalla chiusura |
-| Nessuna PR, ultimo commit più vecchio di **30 giorni** | Si cancella, solo per i branch da lavoro: `claude/`, `feature/`, `fix/`, `docs/`, `chore/` |
+| Nessuna PR, ultimo commit più vecchio di **30 giorni** | Si cancella, solo per i branch da lavoro: `claude/`, `feature/`, `fix/`, `docs/`, `chore/`, `standard/` |
 | Ultimo commit negli ultimi **7 giorni** | **Mai** toccato: può esserci qualcuno al lavoro |
 | PR **aperta**, anche in bozza | **Mai** toccato |
 | `main`, branch protetti, prefisso `keep/` | **Mai** toccati |
 
-Il giro completo parte ogni lunedì notte. Lanciato a mano da **Actions → Pulizia dei branch → Run workflow** parte in **prova**: il riepilogo del job elenca cosa cancellerebbe e perché, senza cancellare; togli la spunta «prova» per farlo davvero. I numeri di giorni e i prefissi stanno in cima al workflow. Per tenere un branch per sempre, chiamalo `keep/…`.
+Il giro completo parte ogni lunedì notte. Lanciato a mano da **Actions → Standard → Run workflow** parte in **prova**: il riepilogo del job elenca cosa cancellerebbe e perché, senza cancellare; togli la spunta «prova» per farlo davvero. Le regole stanno nello standard comune ([`.github/standard/README.md`](../.github/standard/README.md)) e si cambiano lì, per tutti i progetti. Per tenere un branch per sempre, chiamalo `keep/…`.
+
+Lo stesso workflow controlla che i file comuni non siano stati cambiati qui, tiene allineate le etichette delle issue e apre una PR quando esce una versione nuova dello standard. Dependabot apre una PR al mese per aggiornare le dipendenze ([`.github/dependabot.yml`](../.github/dependabot.yml)).
 
 ## App Android
 

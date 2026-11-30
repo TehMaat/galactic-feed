@@ -12,7 +12,8 @@ jobs:
   # Ogni PR che cambia l'app è una versione nuova: deve cambiare anche VERSION
   # (scripts/release.py bump minor|patch). PR di soli test, documenti o workflow no.
   versione:
-    if: github.event_name == 'pull_request'
+    # Le PR di Dependabot non alzano la versione (standard comune, .github/standard/versioni.md).
+    if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

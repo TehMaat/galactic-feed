@@ -15,11 +15,12 @@ Questo non vuol dire «senza regole». Anzi: proprio perché il codice lo scrive
 
 ## Cosa lo rende affidabile
 
-- **Ogni modifica parte da una issue** e arriva come pull request: si vede sempre cosa cambia e perché. Quando la persona propone qualcosa, è Claude ad aprire la issue prima di cominciare, e la PR la chiude.
+- **Ogni modifica parte da una issue** e arriva come pull request: si vede sempre cosa cambia e perché. Quando la persona propone qualcosa, è Claude ad aprire la issue con un'analisi; il lavoro comincia solo dopo l'okay, e la PR chiude la issue.
 - **Test automatici** su ogni PR: pytest per il server (con feed e siti finti, senza chiamate a Internet), vitest per la logica della PWA, Playwright nel browser con il server vero, una prova del container Docker e, quando cambia l'app Android, la costruzione dell'APK.
 - **Ogni PR che cambia l'app è una versione nuova**, con le note nel [CHANGELOG](../CHANGELOG.md): il job «versione» fallisce se manca. Immagini, tag e release li pubblica solo il workflow, mai a mano.
 - **La documentazione cambia con l'app**, nella stessa PR, e il job «documenti» controlla che non resti indietro (vedi [Sviluppo](sviluppo.md#documentazione-sempre-aggiornata)).
-- **Le regole per l'AI** sono in [`CLAUDE.md`](../CLAUDE.md), nel repository: chiunque può leggerle.
+- **Le regole per l'AI** sono in [`CLAUDE.md`](../CLAUDE.md), nel repository: chiunque può leggerle. Quelle comuni a tutti i progetti arrivano dallo [standard comune](https://github.com/TehMaat/unified-docs) e si aggiornano da sole, con una PR.
+- **Le dipendenze** le aggiorna Dependabot, con una PR al mese che passa dagli stessi test.
 - **Dati inventati** negli esempi, negli screenshot e nei test: nessun nome, indirizzo o chiave veri.
 
 ## Avvertenza

@@ -3,6 +3,7 @@
 [![Versione](https://img.shields.io/github/v/release/TehMaat/galactic-feed?label=versione&color=0B6E5F)](CHANGELOG.md)
 [![Test](https://github.com/TehMaat/galactic-feed/actions/workflows/test.yml/badge.svg)](https://github.com/TehMaat/galactic-feed/actions/workflows/test.yml)
 [![Immagine Docker](https://img.shields.io/badge/ghcr.io-galactic--feed-1B2236)](docs/installazione.md)
+[![Licenza AGPL-3.0](https://img.shields.io/badge/licenza-AGPL--3.0-blue)](LICENSE)
 [![Full Vibe Coded](https://img.shields.io/badge/Full-Vibe%20Coded-8a2be2)](docs/come-e-fatto.md)
 
 Lettore di notizie self-hosted e multiutente. Il server raccoglie feed RSS/Atom e canali YouTube, sceglie le notizie che ti interessano con parole chiave o con l'AI e toglie i doppioni. Se vuoi, agli orari che scegli compone un'**Edizione** in stile giornale e ti avvisa con una notifica. Le leggi da una PWA per telefono, tablet e computer, anche offline.
@@ -72,3 +73,7 @@ L'indice completo è in [docs/README.md](docs/README.md).
 ## Come è fatto
 
 Galactic Feed è **Full Vibe Coded**: codice, test, workflow e documentazione li scrive l'AI (Claude Code), mentre una persona decide cosa fare, prova e approva. Ogni modifica parte da una issue e arriva come pull request, con test automatici, numero di versione e note nel [CHANGELOG](CHANGELOG.md) obbligatori; le regole per l'AI sono in [`CLAUDE.md`](CLAUDE.md). È un progetto personale: usalo sapendo com'è fatto. I dettagli sono in [Come è fatto](docs/come-e-fatto.md).
+
+## Licenza
+
+[AGPL-3.0](LICENSE): puoi usare, studiare, modificare e condividere Galactic Feed; se distribuisci una versione modificata, o la offri come servizio in rete, ne condividi il codice con la stessa licenza.
