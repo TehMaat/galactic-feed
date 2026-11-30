@@ -26,7 +26,7 @@ Tutto quello che serve per installare, configurare e usare Galactic Feed, e per 
 |---|---|
 | [Usare l'app](usare-l-app.md) | Oggi con Edizioni e Notiziario, preset e filtri, Cerca, Profilo e statistiche, fonti, interessi, aspetto, lettura e offline |
 | [AI, Edizioni e notifiche](ai-edizioni-notifiche.md) | Le tre funzioni facoltative, come accenderle e quanto costano |
-| [L'app sul telefono](app-sul-telefono.md) | Installare la PWA su iPhone, Android e computer; aggiornamenti |
+| [L'app sul telefono](app-sul-telefono.md) | Installare la PWA su iPhone, Android e computer; l'app Android di prova; aggiornamenti |
 | [Glossario](glossario.md) | Edizione, Notiziario, preset, Per te, gruppi di parole… in una riga |
 
 ## Per chi lavora sul codice
@@ -34,7 +34,7 @@ Tutto quello che serve per installare, configurare e usare Galactic Feed, e per 
 | Pagina | Cosa trovi |
 |---|---|
 | [Architettura](ARCHITETTURA.md) | Componenti, database, API, scelte tecniche |
-| [Sviluppo](sviluppo.md) | Avvio in locale, test, regole delle PR, versioni, screenshot, diagrammi, pulizia dei branch |
+| [Sviluppo](sviluppo.md) | Avvio in locale, test, regole delle PR, versioni, screenshot, diagrammi, app Android, pulizia dei branch |
 | [Come è fatto](come-e-fatto.md) | Full Vibe Coded: come lavoriamo con l'AI e cosa rende l'app affidabile |
 | [Analisi iniziale](storia/ANALISI.md) | I requisiti e le decisioni di partenza (documento d'archivio) |
 | [Mockup](../mockup/) | Il prototipo cliccabile della GUI: `python3 -m http.server 8000 --directory mockup` |

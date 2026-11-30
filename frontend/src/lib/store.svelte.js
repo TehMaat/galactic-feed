@@ -5,6 +5,7 @@ import { disablePush, setBadge } from "./push.js";
 import { clearAll, enqueue, flushQueue, hasPending, overlay, prepareForUser, refreshCopy, syncSaved } from "./offline.js";
 import { accentVars, applyCustomAccent } from "./color.js";
 import { neighbour } from "./keys.js";
+import { hasNativeAccent, syncSystemBars } from "./native.js";
 import { editionCard, navigate, readerPanel, tabMotion } from "./motion.js";
 
 // Le Impostazioni e l'Amministrazione sono pagine come le altre sezioni (non finestre sopra l'app).
@@ -376,6 +377,7 @@ export function applyTheme(theme, dark = "notte", light = "neutro") {
   remember("gf-theme", theme || "auto");
   remember("gf-dark", dark);
   remember("gf-light", light);
+  syncSystemBars();
 }
 
 // Aspetto (data-* su <html>, letti dal CSS in base.css). Il valore predefinito toglie l'attributo.
@@ -401,8 +403,9 @@ export function applyLook(values) {
 export const SYSTEM_ACCENT_TEST = "oklch(from AccentColor min(l, 0.45) min(c, 0.15) h)";
 export const CHROMIUM_ACCENT = "rgb(0, 117, 255)";
 
-/** "vero" se il browser dà un colore di sistema, "fisso" se dà sempre il blu di Chromium, "no" se non si può usare. */
+/** "app" nell'app Android con Material You, "vero" se il browser dà un colore di sistema, "fisso" se dà sempre il blu di Chromium, "no" se non si può usare. */
 export function systemAccentState() {
+  if (hasNativeAccent()) return "app"; // app Android: il colore di Material You
   if (typeof CSS === "undefined" || !CSS.supports?.("color", SYSTEM_ACCENT_TEST)) return "no";
   const probe = document.createElement("i");
   probe.style.color = "AccentColor";

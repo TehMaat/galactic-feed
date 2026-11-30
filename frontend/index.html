@@ -32,6 +32,12 @@
     });
     if (t === "light" || t === "dark") d.theme = t;
     if (a && a !== "galassia") d.accent = a;
+    // App Android (#99): il colore di Material You salvato da lib/native.js.
+    var sa = window.Capacitor && JSON.parse(s.getItem("gf-sys-accent") || "null");
+    if (sa && sa.light && sa.dark) {
+      document.documentElement.style.setProperty("--sys-acc-l", "oklch(from " + sa.light + " min(l, 0.45) min(c, 0.15) h)");
+      document.documentElement.style.setProperty("--sys-acc-d", "oklch(from " + sa.dark + " max(l, 0.78) min(c, 0.15) h)");
+    }
     // Colore personalizzato (#74): le varianti calcolate da lib/color.js.
     if (a === "custom") {
       var v = JSON.parse(s.getItem("gf-accent-vars") || "{}");

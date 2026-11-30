@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Galactic Feed</string>
+    <string name="title_activity_main">Galactic Feed</string>
+    <string name="package_name">io.github.tehmaat.galacticfeed</string>
+    <string name="custom_url_scheme">io.github.tehmaat.galacticfeed</string>
+    <string name="server_error_title">Server non raggiungibile</string>
+    <string name="server_error_message">Non riesco ad aprire %1$s (%2$s). Controlla la connessione o l\'indirizzo.</string>
+    <string name="server_error_retry">Riprova</string>
+    <string name="server_change">Cambia server</string>
+</resources>

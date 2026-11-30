@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Galactic Feed</title>
+<style>
+  :root { --bg: #F4F5F9; --ink: #13162A; --ink-2: #4A4F66; --line: #D9DBE5; --acc: #096E5F; --on-acc: #FFFFFF; --err: #B3261E; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0C0F1C; --ink: #ECEAF3; --ink-2: #A3A6BA; --line: #2A2E44; --acc: #5FE0C7; --on-acc: #0C0F1C; --err: #F2B8B5; } }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--ink); font: 16px/1.45 system-ui, sans-serif; }
+  main {
+    max-width: 420px; margin: 0 auto;
+    padding: calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + 56px) 24px calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 24px);
+  }
+  h1 { margin: 0 0 8px; font-size: 28px; line-height: 1.15; letter-spacing: -0.01em; }
+  p { margin: 0 0 24px; color: var(--ink-2); }
+  label { display: block; margin-bottom: 8px; font-weight: 600; }
+  input { width: 100%; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: transparent; color: var(--ink); font: inherit; }
+  input:focus { outline: 2px solid var(--acc); outline-offset: 1px; border-color: transparent; }
+  button { width: 100%; margin-top: 16px; padding: 14px 16px; border: 0; border-radius: 14px; background: var(--acc); color: var(--on-acc); font: inherit; font-weight: 650; }
+  button:disabled { opacity: 0.6; }
+  .msg { min-height: 1.45em; margin: 12px 0 0; font-size: 14px; }
+  .msg.err { color: var(--err); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Galactic Feed</h1>
+  <p>Scrivi l'indirizzo del tuo server Galactic Feed, lo stesso che apri nel browser.</p>
+  <form id="form" novalidate>
+    <label for="url">Indirizzo del server</label>
+    <input id="url" type="url" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="https://notizie.example.org" required>
+    <button id="go" type="submit">Apri</button>
+    <p id="msg" class="msg" role="status"></p>
+  </form>
+</main>
+<script>
+  // Schermata del primo avvio (#99): salva l'indirizzo nel plugin nativo GalacticServer,
+  // che riavvia l'app e carica l'interfaccia direttamente dal server.
+  var form = document.getElementById("form"), input = document.getElementById("url");
+  var msg = document.getElementById("msg"), go = document.getElementById("go");
+  var plugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.GalacticServer;
+
+  function say(text, error) { msg.textContent = text; msg.className = error ? "msg err" : "msg"; }
+
+  function normalize(value) {
+    value = value.trim();
+    if (!value) return null;
+    if (!/^https?:\/\//i.test(value)) value = "https://" + value;
+    try {
+      var u = new URL(value);
+      if (!u.hostname) return null;
+      return u.origin + u.pathname.replace(/\/+$/, "");
+    } catch (e) { return null; }
+  }
+
+  if (plugin) plugin.get().then(function (r) { if (r && r.last) input.value = r.last; });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var url = normalize(input.value);
+    if (!url) return say("Non sembra un indirizzo: per esempio https://notizie.example.org", true);
+    if (!plugin) return say("Questa pagina funziona solo dentro l'app Android.", true);
+    go.disabled = true;
+    say(url.indexOf("http://") === 0 ? "Attenzione: senza https la connessione non è cifrata. Apro…" : "Apro…");
+    plugin.set({ url: url }).catch(function (err) {
+      go.disabled = false;
+      say((err && err.message) || "Non riesco a salvare l'indirizzo.", true);
+    });
+  });
+</script>
+</body>
+</html>
