@@ -182,7 +182,7 @@ cd app-android/android && ./gradlew assembleDebug
 
 ### Firma dell'APK
 
-Android aggiorna un'app solo se il nuovo APK ha la stessa firma. Il workflow firma l'APK con la chiave nei secret del repository (**Settings → Secrets and variables → Actions**); senza secret usa la chiave di debug, diversa a ogni esecuzione, e l'APK non si installa sopra quello vecchio.
+Android aggiorna un'app solo se il nuovo APK ha la stessa firma. Senza secret il workflow usa la **chiave di debug fissa** `app-android/android/app/debug.keystore`, nel repository: gli APK di prova si installano uno sopra l'altro. È pubblica, quindi chiunque può firmare un APK che si installa sopra: va bene solo per provare sul proprio telefono. Per distribuire l'app serve una chiave vera nei secret del repository (**Settings → Secrets and variables → Actions**): con quella il workflow costruisce l'APK release. Passando dalla chiave di debug a quella vera l'app va tolta e reinstallata una volta.
 
 La chiave si crea una volta sola, sul proprio computer, e va tenuta al sicuro: se si perde, chi ha l'app deve toglierla e reinstallarla.
 

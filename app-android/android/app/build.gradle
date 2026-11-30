@@ -28,6 +28,14 @@ android {
     // la chiave di debug, diversa su ogni computer o esecuzione.
     def keystore = System.getenv('ANDROID_KEYSTORE_FILE')
     signingConfigs {
+        // Chiave di debug fissa, nel repository: gli APK di prova di ogni esecuzione hanno la stessa
+        // firma e si installano uno sopra l'altro. È pubblica, quindi va bene solo per provare.
+        debug {
+            storeFile file('debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
         if (keystore) {
             galactic {
                 storeFile file(keystore)

@@ -56,6 +56,8 @@ captures/
 # Uncomment the following lines if you do not want to check your keystore files in.
 *.jks
 *.keystore
+# Chiave di debug fissa e pubblica (#99): solo per gli APK di prova.
+!app/debug.keystore
 
 # External native build folder generated in Android Studio 2.2 and later
 .externalNativeBuild

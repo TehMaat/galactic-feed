@@ -40,7 +40,7 @@ jobs:
       - run: npm ci
       - run: npx cap sync android
       # Con i secret della chiave l'APK è firmato sempre con la stessa chiave e si aggiorna sopra
-      # quello installato. Senza (per esempio nelle PR da un fork) resta l'APK con la chiave di debug.
+      # quello installato. Senza, l'APK usa la chiave di debug fissa del repository (app/debug.keystore).
       - name: APK firmato
         if: ${{ env.KEYSTORE != '' }}
         working-directory: app-android/android
@@ -57,7 +57,7 @@ jobs:
         if: ${{ env.KEYSTORE == '' }}
         working-directory: app-android/android
         run: |
-          echo "::warning::Mancano i secret ANDROID_KEYSTORE_*: l'APK ha la chiave di debug e non si aggiorna sopra quello installato."
+          echo "::notice::Senza i secret ANDROID_KEYSTORE_* l'APK è firmato con la chiave di debug fissa del repository: va bene solo per provare."
           ./gradlew --no-daemon assembleDebug
           mv app/build/outputs/apk/debug/app-debug.apk ../app.apk
       - name: Nome con la versione
