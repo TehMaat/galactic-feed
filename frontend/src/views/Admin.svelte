@@ -3,6 +3,7 @@
   // dell'istanza dall'interfaccia. Ogni impostazione mostra da dove arriva il valore
   // (scelto qui, variabile d'ambiente o predefinito) e si può riportare al predefinito.
   // Restano variabili d'ambiente solo quelle che servono prima dell'avvio (vedi «Stato del sistema»).
+  import { navigate } from "../lib/motion.js";
   import Icon from "../components/Icon.svelte";
   import Page from "../components/Page.svelte";
   import AiSettings from "../sheets/AiSettings.svelte";
@@ -63,7 +64,12 @@
     if (active) go(typeof ui.pageArg === "string" ? ui.pageArg : "main");
   });
 
+  // Le sottopagine entrano da destra; «Indietro» le anima in Page (#104).
   function go(p) {
+    navigate(p === "main" ? null : "push", () => goNow(p));
+  }
+
+  function goNow(p) {
     page = p;
     newLink = null;
     if (p === "users") loadUsers();

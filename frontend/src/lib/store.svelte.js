@@ -6,6 +6,7 @@ import { clearAll, enqueue, flushQueue, hasPending, overlay, prepareForUser, ref
 import { accentVars, applyCustomAccent } from "./color.js";
 import { neighbour } from "./keys.js";
 import { hasNativeAccent, syncSystemBars } from "./native.js";
+import { editionCard, navigate, readerPanel, tabMotion } from "./motion.js";
 
 // Le Impostazioni e l'Amministrazione sono pagine come le altre sezioni (non finestre sopra l'app).
 const TABS = {
@@ -205,15 +206,23 @@ export async function boot() {
       toast("La sessione è scaduta: entra di nuovo.");
     }
   });
-  window.addEventListener("popstate", () => {
+  window.addEventListener("popstate", (event) => {
     const loc = readLocation();
-    ui.tab = loc.tab;
-    ui.reader = loc.article;
-    if (loc.edition !== ui.edition) {
-      ui.edition = loc.edition;
-      if (loc.edition) loadEditionIssue(loc.edition);
-    }
-    ui.sheet = null;
+    const apply = () => {
+      ui.tab = loc.tab;
+      ui.reader = loc.article;
+      if (loc.edition !== ui.edition) {
+        ui.edition = loc.edition;
+        if (loc.edition) loadEditionIssue(loc.edition);
+      }
+      ui.sheet = null;
+    };
+    // Indietro del browser o di Android (#104): la stessa animazione del pulsante «Indietro». Se il
+    // browser ne ha già fatta una sua (lo swipe di Safari), niente.
+    if (event.hasUAVisualTransition) return apply();
+    const closing = ui.edition && !loc.edition && !ui.reader && !readerBeside() ? ui.edition : null;
+    if (closing) navigate("zoom-out", apply, { from: readerPanel(), to: () => editionCard(closing) });
+    else navigate(tabMotion(ui.tab, loc.tab), apply);
   });
   window.addEventListener("online", () => {
     ui.online = true;
@@ -916,6 +925,27 @@ export function closeReader() {
     ui.reader = null;
     writeLocation(false);
   } else closeEdition();
+}
+
+// Con le animazioni di navigazione (#104): un'Edizione si apre allargandosi dalla sua scheda e,
+// chiudendola, ci torna. Con l'articolo accanto all'elenco (computer) si apre nella colonna, senza zoom.
+export function openEditionFrom(id, card) {
+  navigate(readerBeside() ? null : "zoom-in", () => openEdition(id), { from: card, to: readerPanel });
+}
+
+export function closeReaderWithMotion() {
+  const id = ui.edition;
+  if (!ui.reader && id && !readerBeside()) navigate("zoom-out", closeReader, { from: readerPanel(), to: () => editionCard(id) });
+  else closeReader();
+}
+
+/** Cambia sezione con l'animazione giusta: avanti dal Profilo, indietro verso il Profilo, dissolvenza tra le altre. */
+export function goTab(tab) {
+  navigate(tabMotion(ui.tab, tab), () => switchTab(tab));
+}
+
+export function goPage(tab, arg = null) {
+  navigate(tabMotion(ui.tab, tab), () => openPage(tab, arg));
 }
 
 /** Aggiorna i dati della fonte (per esempio l'icona) negli articoli già caricati. */

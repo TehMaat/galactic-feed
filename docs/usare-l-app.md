@@ -52,12 +52,14 @@ I filtri, esclusioni comprese, restano salvati anche quando chiudi l'app. Se cam
 
 Il **Profilo** (nella Dock sul telefono, l'avatar in alto a destra sul computer) mostra chi sei e le scorciatoie per Salvati, Fonti, Interessi, Impostazioni e, per gli amministratori, Amministrazione.
 
-- **Nome e avatar**: tocca l'avatar (o **Impostazioni → Account → Nome e avatar**) per cambiare il nome e scegliere una foto o le iniziali su un colore. La foto viene ridotta dall'app prima di arrivare al server. Il nome utente per entrare non cambia.
+- **Nome e avatar**: tocca l'avatar, con la matita (o **Account → Nome e avatar**) per cambiare il nome e scegliere una foto o le iniziali su un colore. La foto viene ridotta dall'app prima di arrivare al server. Il nome utente per entrare non cambia.
 - **Statistiche**, per **settimana** (ultimi 7 giorni), **mese** (ultimi 30), **anno** (ultimi 12 mesi) o **di sempre** (dal primo articolo aperto o salvato): articoli letti (con il confronto con il periodo prima, tranne «di sempre»), salvati, giorni di fila con almeno un articolo letto, un grafico dei letti (per giorno; sull'anno per mese; «di sempre» per giorno, mese o anno secondo quanto tempo è passato), interessi e fonti più letti, le ore del giorno in cui leggi e quante uscite delle Edizioni hai aperto. Contano gli articoli che apri, una volta sola; «Segna tutti come letti» no. L'app non misura quanto tempo leggi.
-- Sul telefono sotto le statistiche ci sono le sezioni delle **Impostazioni** e «Cerca nelle impostazioni»: la scorciatoia «Impostazioni» in alto porta qui. Sul computer apre la pagina delle Impostazioni.
+- **Account**: tocca la scheda con il tuo nome per le impostazioni dell'account: password, account collegati al provider, dispositivi collegati, uscita. Sul telefono «Indietro» riporta al Profilo.
+- **Impostazioni**: la scorciatoia apre le Impostazioni. Su telefono e tablet si parte dal sottomenù, con «Cerca nelle impostazioni» in cima e le sezioni Edizioni, Notifiche, AI, Aspetto, Lettura, Server e dati e Informazioni: ogni sezione si apre da sola e «Indietro» torna al sottomenù. Sul computer le sezioni sono nella colonna a sinistra.
 
 <p align="center">
   <img src="img/screenshot/profilo-telefono-chiaro.webp" width="280" alt="Il Profilo sul telefono: nome, avatar, scorciatoie e statistiche">
+  <img src="img/screenshot/impostazioni-telefono-chiaro.webp" width="280" alt="Il sottomenù delle Impostazioni sul telefono, con la ricerca in cima">
   <img src="img/screenshot/profilo-computer-scuro.webp" width="560" alt="Il Profilo sul computer, tema scuro: a sinistra nome e scorciatoie, a destra le statistiche">
 </p>
 
@@ -126,7 +128,7 @@ In **Impostazioni → Aspetto** ognuno sceglie tema (automatico, chiaro, scuro),
 - I **colori** stanno su una riga sola. L'ultimo pallino apre il selettore per un **colore personalizzato**: l'app lo scurisce in chiaro e lo schiarisce in scuro quanto basta perché testo e pulsanti si leggano (contrasto AA).
 - Il **colore del sistema** funziona solo dove il browser lo fa conoscere, soprattutto Firefox sui computer. Chrome, Edge e i telefoni Android danno sempre lo stesso blu, e una web app non può leggere i colori di Material You: il campione in Impostazioni mostra il colore che arriva davvero. L'[app Android](app-sul-telefono.md#app-android-prova) invece usa il colore di Material You (Android 12 e successivi). Anche questo viene adattato perché si legga.
 - Il **font** vale per interfaccia e articoli insieme. **Galactic** usa Plus Jakarta Sans per i titoli, Inter per il resto e Newsreader per gli articoli; **Classico** Newsreader per titoli e articoli; **Inter** e **Alta leggibilità** (Atkinson Hyperlegible) lo stesso font ovunque; **Sistema** quello del dispositivo (San Francisco su iPhone e Mac, Segoe UI su Windows). Sui telefoni Android il browser usa Roboto: i font scelti nelle impostazioni del telefono non arrivano alle web app. Tutti tranne Sistema sono inclusi nell'app e funzionano anche offline.
-- **Cerca nelle impostazioni**: in cima alle Impostazioni (sul computer nella colonna a sinistra). Restano visibili e usabili solo le voci che corrispondono, con la parola evidenziata; capisce anche qualche sinonimo («dark» trova il tema, «token» il fornitore AI) e lo dice sotto la voce. Sul telefono il campo sparisce scorrendo verso il basso e torna appena risali.
+- **Cerca nelle impostazioni**: in cima alle Impostazioni (sul telefono sopra il sottomenù, sul computer nella colonna a sinistra). Cerca in tutte le sezioni, anche in Account. Restano visibili e usabili solo le voci che corrispondono, con la parola evidenziata; capisce anche qualche sinonimo («dark» trova il tema, «token» il fornitore AI) e lo dice sotto la voce. Sul telefono il campo sparisce scorrendo verso il basso e torna appena risali.
 
 <p align="center">
   <img src="img/screenshot/impostazioni-ricerca-telefono-chiaro.webp" width="280" alt="Cerca nelle impostazioni: con «dark» restano tema e varianti, con la parola trovata">
@@ -152,6 +154,7 @@ Con una tastiera (sul computer, ma anche su un tablet) si legge senza mouse. Le 
 - **Telefono**: in alto il nome dell'app e la data, in basso la Dock a pillola con **Oggi**, **Notiziario** (solo se hai Edizioni: scorre fino alle notizie e si accende quando ci arrivi), **Cerca** e **Profilo**. Fonti, Interessi, Salvati, Impostazioni e Amministrazione si aprono dal Profilo. Scorrendo verso il basso le barre escono dallo schermo e rientrano tornando su.
 - **Tablet**: come il telefono, con contenuti più larghi.
 - **Computer**: barra in vetro in alto con Oggi, Fonti, Interessi e Salvati a sinistra, Cerca, Impostazioni, Amministrazione e il tuo avatar (il Profilo) a destra. Elenco a sinistra e lettura o Edizione a destra, oppure articolo a pagina intera.
+- **Animazioni**, come su iPhone: un'Edizione si allarga dalla sua scheda e, con «Indietro», ci torna; le pagine che si aprono dal Profilo e le sottopagine delle Impostazioni e dell'Amministrazione entrano da destra e con «Indietro» (anche quello del telefono) escono a destra; tra le sezioni della Dock e sul computer c'è solo una dissolvenza breve. Con **Riduci movimento** acceso nel sistema restano solo le dissolvenze. Servono le View Transitions del browser (Chrome, Edge, Safari da iOS 18): dove mancano le pagine cambiano senza animazione.
 
 <p align="center">
   <img src="img/screenshot/oggi-computer-chiaro.webp" width="720" alt="Sul computer: Edizioni e Notiziario a sinistra, l'articolo aperto a destra">

@@ -4,10 +4,27 @@ Tutte le versioni di Galactic Feed, dalla più recente. I numeri seguono [semver
 
 Per aggiornare basta scaricare la nuova immagine: le modifiche al database si applicano da sole all'avvio. Prima di saltare a una nuova versione minore conviene fare una copia del volume `/data` (vedi [Aggiornare e backup](docs/aggiornare-e-backup.md)).
 
-## [0.17.0] – 2026-11-30
+## [0.19.0] – 2026-11-30
 
 ### Novità
 - **App Android, prima prova** (#99): un APK costruito con Capacitor che apre Galactic Feed dal tuo server. Al primo avvio chiede l'indirizzo (per esempio `https://notizie.example.org`), poi carica l'interfaccia da lì: quando aggiorni l'immagine Docker si aggiorna anche l'app. Disegna sotto la barra di stato, con le icone chiare o scure secondo il tema, e con **Colore del sistema** usa davvero il colore di Material You del telefono (Android 12 e successivi), che il browser non fa conoscere; se il server non risponde propone «Riprova» o «Cambia server», e in **Impostazioni → Informazioni** ci sono la versione dell'app, il server in uso e **Cambia server**. Per ora è un APK di prova, senza notifiche: si scarica dalla pull request e serve a provare il guscio sui telefoni veri. Gli APK nuovi si installano sopra quelli vecchi: per ora sono firmati con una chiave di prova fissa.
+
+### Da sapere per aggiornare
+- Il `docker-compose.yml` d'esempio ora usa `:0.19`: chi ha `:0.18` deve cambiare il numero per ricevere le novità (con `:0.18` arrivano solo le correzioni della 0.18).
+
+## [0.18.0] – 2026-11-30
+
+### Novità
+- **Animazioni come su iPhone** (#104): un'Edizione si apre allargandosi dalla sua scheda e con «Indietro» ci torna; le pagine aperte dal Profilo (Impostazioni, Fonti, Interessi, Salvati, Amministrazione) e le sottopagine entrano da destra, e tornando indietro (anche con il tasto Indietro del telefono) escono a destra; tra le sezioni della Dock e sul computer una dissolvenza breve. Le barre restano ferme. Con «Riduci movimento» del sistema solo dissolvenze; i browser senza View Transitions cambiano pagina come prima.
+
+### Da sapere per aggiornare
+- Il `docker-compose.yml` d'esempio ora usa `:0.18`: chi ha `:0.17` deve cambiare il numero per ricevere le novità (con `:0.17` arrivano solo le correzioni della 0.17).
+
+## [0.17.0] – 2026-11-30
+
+### Novità
+- **Impostazioni in un sottomenù** (#102): nel Profilo la scorciatoia **Impostazioni** apre, su telefono e tablet, un sottomenù con «Cerca nelle impostazioni» e le sezioni Edizioni, Notifiche, AI, Aspetto, Lettura, Server e dati e Informazioni. Ogni sezione si apre da sola, con «Indietro» per tornare al sottomenù; l'elenco delle Impostazioni in fondo al Profilo non c'è più. Sul computer le sezioni restano nella colonna a sinistra.
+- **Account dalla scheda del Profilo** (#103): toccando la scheda con il tuo nome si aprono le impostazioni dell'account (password, account collegati, dispositivi, uscita). La matita sull'avatar cambia ancora nome e avatar.
 
 ### Da sapere per aggiornare
 - Il `docker-compose.yml` d'esempio ora usa `:0.17`: chi ha `:0.16` deve cambiare il numero per ricevere le novità (con `:0.16` arrivano solo le correzioni della 0.16).

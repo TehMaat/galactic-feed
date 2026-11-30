@@ -17,6 +17,8 @@ import "./styles/app.css";
 import "./styles/extra.css";
 // Nuovo aspetto in vetro (#64, #65): viene per ultimo e ridisegna sopra gli stili precedenti.
 import "./styles/glass.css";
+// Animazioni di navigazione (#104).
+import "./styles/motion.css";
 
 import { mount } from "svelte";
 import App from "./App.svelte";
