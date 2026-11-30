@@ -27,7 +27,7 @@
   import { applyUpdate, pwa } from "./lib/pwa.svelte.js";
   import { COMPACT_QUERY } from "./lib/scroll.js";
   import { shortcutFor } from "./lib/keys.js";
-  import { closeReader, closeSheet, confirmation, data, goHome, openPage, openSheet, refreshAll, session, stepArticle, switchTab, today, ui } from "./lib/store.svelte.js";
+  import { closeReader, closeReaderWithMotion, closeSheet, confirmation, data, goHome, goPage, goTab, openPage, openSheet, refreshAll, session, stepArticle, switchTab, today, ui } from "./lib/store.svelte.js";
   import Cerca from "./views/Cerca.svelte";
   import Fonti from "./views/Fonti.svelte";
   import Interessi from "./views/Interessi.svelte";
@@ -64,7 +64,7 @@
       if (ui.tab !== "oggi") switchTab("oggi");
       ui.newsTick += 1;
     } else if (key === "oggi" && ui.tab === "oggi") goHome();
-    else switchTab(key);
+    else goTab(key);
   }
   const todayLabel = new Intl.DateTimeFormat("it-IT", { weekday: "long", day: "numeric", month: "short" }).format(new Date()).replace(/^./, (c) => c.toUpperCase());
   const ts = $derived(session.user?.prefs?.text_size ?? 1);
@@ -183,7 +183,7 @@
   function onKey(e) {
     if (e.key === "Escape") {
       if (ui.sheet) closeSheet();
-      else if (ui.reader || ui.edition) closeReader();
+      else if (ui.reader || ui.edition) closeReaderWithMotion();
       return;
     }
     // Scorciatoie da tastiera (#94). Con una finestra aperta valgono solo Esc e «?» per chiudere l'elenco.
@@ -244,23 +244,23 @@
   <nav class="tabbar" aria-label="Sezioni" onfocusin={showBars}>
     <a class="nav-brand wordmark" href="/" aria-label="galactic feed: vai a Oggi" title="Vai a Oggi" onclick={home}><span class="wordmark-ico"><Icon name="orbit" /></span><span>galactic feed</span></a>
     {#each WIDE_TABS as [key, icon, label]}
-      <button type="button" aria-current={ui.tab === key ? "page" : undefined} onclick={() => switchTab(key)}>
+      <button type="button" aria-current={ui.tab === key ? "page" : undefined} onclick={() => goTab(key)}>
         <Icon name={icon} /><span>{label}</span>
         {#if key === "salvati" && data.counts.salvati}<b class="tab-badge">{data.counts.salvati}</b>{/if}
       </button>
     {/each}
-    <button type="button" class="nav-search glass" aria-current={ui.tab === "cerca" ? "page" : undefined} onclick={() => switchTab("cerca")}>
+    <button type="button" class="nav-search glass" aria-current={ui.tab === "cerca" ? "page" : undefined} onclick={() => goTab("cerca")}>
       <Icon name="search" /><span>Cerca notizie e fonti</span>
     </button>
-    <button type="button" class="nav-settings" aria-current={ui.tab === "impostazioni" ? "page" : undefined} onclick={() => openPage("impostazioni")}>
+    <button type="button" class="nav-settings" aria-current={ui.tab === "impostazioni" ? "page" : undefined} onclick={() => goPage("impostazioni")}>
       <Icon name="sliders" /><span>Impostazioni</span>
     </button>
     {#if session.user?.is_admin}
-      <button type="button" class="nav-admin" aria-current={ui.tab === "amministrazione" ? "page" : undefined} onclick={() => openPage("amministrazione")}>
+      <button type="button" class="nav-admin" aria-current={ui.tab === "amministrazione" ? "page" : undefined} onclick={() => goPage("amministrazione")}>
         <Icon name="shield" /><span>Amministrazione</span>
       </button>
     {/if}
-    <button type="button" class="nav-me" aria-label="Il tuo profilo" title="Il tuo profilo" aria-current={ui.tab === "profilo" ? "page" : undefined} onclick={() => switchTab("profilo")}><Avatar user={session.user} size="sm" /></button>
+    <button type="button" class="nav-me" aria-label="Il tuo profilo" title="Il tuo profilo" aria-current={ui.tab === "profilo" ? "page" : undefined} onclick={() => goTab("profilo")}><Avatar user={session.user} size="sm" /></button>
   </nav>
 
   <Reader />

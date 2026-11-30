@@ -3,6 +3,7 @@
   // sezioni, sul computer larga, con l'indice delle sezioni a sinistra (nav) e il contenuto a destra.
   import Icon from "./Icon.svelte";
   import { docScroll } from "../lib/scroll.js";
+  import { navigate } from "../lib/motion.js";
 
   let { label, title, active, back = null, nav = null, current = null, onnav = null, scrollKey = "", navTop = null, children } = $props();
   let el = $state();
@@ -31,7 +32,7 @@
     <div class="page-main">
       <header class="page-head">
         {#if back}
-          <button type="button" class="back-btn" onclick={back}><Icon name="back" /><span>Indietro</span></button>
+          <button type="button" class="back-btn" onclick={() => navigate("pop", back)}><Icon name="back" /><span>Indietro</span></button>
         {/if}
         <h2>{title}</h2>
       </header>

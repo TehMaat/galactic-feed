@@ -1,0 +1,54 @@
+/* ---------- Animazioni di navigazione (#104) ----------
+   Le View Transitions (lib/motion.js) mettono su <html> data-vt con il tipo di passaggio. Come su
+   iOS: «push» la pagina nuova entra da destra e copre la vecchia, che scivola un po' a sinistra e
+   si scurisce; «pop» il contrario; tra le sezioni allo stesso livello solo una dissolvenza breve;
+   un'Edizione si allarga dalla sua scheda («zoom») e ci torna. Curva a molla senza rimbalzo, come
+   quella di UIKit. Le barre (Dock, barra in alto, barra del computer) restano ferme. */
+:root {
+  --vt-spring: cubic-bezier(0.32, 0.72, 0, 1);
+  --vt-page: 0.42s;
+  --vt-zoom: 0.46s;
+  --vt-fade: 0.2s;
+}
+
+.dock { view-transition-name: gf-dock; }
+.appbar { view-transition-name: gf-appbar; }
+.tabbar { view-transition-name: gf-tabbar; }
+::view-transition-group(gf-dock),
+::view-transition-group(gf-appbar),
+::view-transition-group(gf-tabbar),
+::view-transition-new(gf-dock),
+::view-transition-new(gf-appbar),
+::view-transition-new(gf-tabbar) { animation: none; }
+::view-transition-old(gf-dock),
+::view-transition-old(gf-appbar),
+::view-transition-old(gf-tabbar) { display: none; }
+
+/* Durante il passaggio il pannello dell'articolo non fa la sua corsa da destra: lo anima la transizione. */
+:root[data-vt] .reader { transition: none !important; }
+
+/* Dissolvenza: tra le schede della Dock, sul computer e con «Riduci movimento». */
+:root[data-vt="fade"]::view-transition-old(root),
+:root[data-vt="fade"]::view-transition-new(root) { animation-duration: var(--vt-fade); animation-timing-function: ease; }
+
+/* Avanti: la pagina nuova entra da destra sopra la vecchia. */
+:root[data-vt="push"]::view-transition-old(root) { animation: vt-under-out var(--vt-page) var(--vt-spring) both; }
+:root[data-vt="push"]::view-transition-new(root) { animation: vt-cover-in var(--vt-page) var(--vt-spring) both; }
+/* Indietro: la pagina di prima torna da sinistra, quella che si lascia esce a destra sopra di lei. */
+:root[data-vt="pop"]::view-transition-old(root) { z-index: 1; animation: vt-cover-out var(--vt-page) var(--vt-spring) both; }
+:root[data-vt="pop"]::view-transition-new(root) { animation: vt-under-in var(--vt-page) var(--vt-spring) both; }
+
+@keyframes vt-cover-in { from { transform: translateX(100%); } }
+@keyframes vt-cover-out { to { transform: translateX(100%); } }
+@keyframes vt-under-out { to { transform: translateX(-30%); filter: brightness(0.88); } }
+@keyframes vt-under-in { from { transform: translateX(-30%); filter: brightness(0.88); } }
+:root[data-vt="push"]::view-transition-new(root),
+:root[data-vt="pop"]::view-transition-old(root) { box-shadow: -12px 0 32px rgba(0, 0, 0, 0.12); }
+
+/* Zoom dell'Edizione: la scheda e il pannello hanno lo stesso nome (gf-zoom) prima e dopo; il browser
+   ne anima posizione e dimensione. Il resto della pagina si dissolve. */
+:root[data-vt^="zoom"]::view-transition-group(gf-zoom) { animation-duration: var(--vt-zoom); animation-timing-function: var(--vt-spring); overflow: hidden; border-radius: 24px; }
+:root[data-vt^="zoom"]::view-transition-old(gf-zoom),
+:root[data-vt^="zoom"]::view-transition-new(gf-zoom) { animation-duration: var(--vt-zoom); animation-timing-function: var(--vt-spring); height: 100%; object-fit: cover; }
+:root[data-vt^="zoom"]::view-transition-old(root),
+:root[data-vt^="zoom"]::view-transition-new(root) { animation-duration: var(--vt-zoom); }

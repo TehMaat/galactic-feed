@@ -10,7 +10,7 @@
   import { explainDedupe } from "../lib/help.js";
   import { isAvailableOffline, overlay } from "../lib/offline.js";
   import { sourceColor, timeAgoLong } from "../lib/format.js";
-  import { TEXT_SIZES, readerBeside, closeReader, confirmation, foldersById, savePrefs, session, setRead, setSaved, stream, saved, ui, toast } from "../lib/store.svelte.js";
+  import { TEXT_SIZES, readerBeside, closeReader, closeReaderWithMotion, confirmation, foldersById, savePrefs, session, setRead, setSaved, stream, saved, ui, toast } from "../lib/store.svelte.js";
   import Edition from "./Edition.svelte";
   import Icon from "./Icon.svelte";
   import SourceIcon from "./SourceIcon.svelte";
@@ -203,7 +203,7 @@
 <article class="reader" class:has-back={ui.edition !== null && ui.reader !== null} class:is-open={open} class:is-empty={!open} class:bar-hidden={barHidden} aria-label="Articolo" aria-hidden={!open && !readerBeside()}>
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="reader-bar" onfocusin={() => (barHidden = false)} onkeydown={onMenuKey}>
-    <button type="button" class="back-btn" bind:this={backBtn} onclick={closeReader}><Icon name="back" /><span>Indietro</span></button>
+    <button type="button" class="back-btn" bind:this={backBtn} onclick={closeReaderWithMotion}><Icon name="back" /><span>Indietro</span></button>
     {#if showEdition}<span class="reader-where">Edizione</span>{/if}
     <div class="reader-actions" hidden={showEdition}>
       <button type="button" class="icon-btn" class:is-on={article?.saved} aria-pressed={!!article?.saved} aria-label={article?.saved ? "Rimuovi dai salvati" : "Salva"} title={article?.saved ? "Rimuovi dai salvati" : "Salva"} onclick={toggleSave}><Icon name="bookmark" /></button>

@@ -5,7 +5,7 @@
   import Avatar from "../components/Avatar.svelte";
   import Icon from "../components/Icon.svelte";
   import Stats from "../components/Stats.svelte";
-  import { data, loadStats, openPage, openSheet, session, switchTab } from "../lib/store.svelte.js";
+  import { data, goPage, goTab, loadStats, openSheet, session } from "../lib/store.svelte.js";
 
   let { active } = $props();
   const me = $derived(session.user);
@@ -14,7 +14,7 @@
     if (active) loadStats();
   });
 
-  const openAccount = () => openPage("impostazioni", "account");
+  const openAccount = () => goPage("impostazioni", "account");
 </script>
 
 <section class="view profilo-view" class:is-entering={active} hidden={!active} aria-label="Profilo">
@@ -34,12 +34,12 @@
         </div>
 
         <nav class="shortcuts" aria-label="Le tue sezioni">
-          <button type="button" class="shortcut glass" onclick={() => switchTab("salvati")}><Icon name="bookmark" /><span>Salvati</span>{#if data.counts.salvati}<b>{data.counts.salvati}</b>{/if}</button>
-          <button type="button" class="shortcut glass" onclick={() => switchTab("fonti")}><Icon name="rss" /><span>Fonti</span><b>{data.sources.length}</b></button>
-          <button type="button" class="shortcut glass" onclick={() => switchTab("interessi")}><Icon name="spark" /><span>Interessi</span></button>
-          <button type="button" class="shortcut glass" onclick={() => openPage("impostazioni")}><Icon name="sliders" /><span>Impostazioni</span></button>
+          <button type="button" class="shortcut glass" onclick={() => goTab("salvati")}><Icon name="bookmark" /><span>Salvati</span>{#if data.counts.salvati}<b>{data.counts.salvati}</b>{/if}</button>
+          <button type="button" class="shortcut glass" onclick={() => goTab("fonti")}><Icon name="rss" /><span>Fonti</span><b>{data.sources.length}</b></button>
+          <button type="button" class="shortcut glass" onclick={() => goTab("interessi")}><Icon name="spark" /><span>Interessi</span></button>
+          <button type="button" class="shortcut glass" onclick={() => goPage("impostazioni")}><Icon name="sliders" /><span>Impostazioni</span></button>
           {#if me.is_admin}
-            <button type="button" class="shortcut glass" onclick={() => openPage("amministrazione")}><Icon name="shield" /><span>Amministrazione</span></button>
+            <button type="button" class="shortcut glass" onclick={() => goPage("amministrazione")}><Icon name="shield" /><span>Amministrazione</span></button>
           {/if}
         </nav>
       </div>
