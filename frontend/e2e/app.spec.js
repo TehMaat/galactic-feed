@@ -38,16 +38,23 @@ async function tab(page, name) {
   const dock = page.locator(".dock");
   if (["Oggi", "Notiziario", "Cerca", "Profilo"].includes(name)) return barClick(dock.getByRole("button", { name, exact: true }));
   await barClick(dock.getByRole("button", { name: "Profilo", exact: true }));
-  // «Impostazioni» nel Profilo scorre alle sezioni qui sotto (#81). Si entra da «Cerca nelle
-  // impostazioni», che apre la pagina in cima senza scorrere: una sezione la farebbe scorrere in giù
-  // e le barre uscirebbero (#36). Poi il cursore lascia il campo.
-  if (name === "Impostazioni") {
-    await page.locator(".profilo-settings").getByRole("button", { name: "Cerca nelle impostazioni" }).click();
-    const search = page.locator(".settings-search.main input");
-    await expect(search).toBeFocused();
-    return search.blur();
-  }
   await page.locator(".shortcuts").getByRole("button", { name: new RegExp(`^${name}`) }).click();
+}
+
+// Una sezione delle Impostazioni (#102): sul computer sono tutte nella pagina, su telefono e tablet
+// si apre dal sottomenù. Account si apre dalla scheda in cima al Profilo (#103).
+async function section(page, name) {
+  if ((page.viewportSize()?.width || 0) >= 1100) return;
+  // Un'altra sezione aperta: «Indietro» riporta al sottomenù.
+  const menu = page.locator(".settings-menu");
+  if (name !== "Account" && !(await menu.isVisible())) await page.locator("section[aria-label='Impostazioni'] .page-head .back-btn").click();
+  if (name === "Account") {
+    await tab(page, "Profilo");
+    await page.locator(".me-account").click();
+  } else {
+    await page.locator(".settings-menu").getByRole("button", { name: new RegExp(`^${name}`) }).click();
+  }
+  await expect(page.locator("section[aria-label='Impostazioni'] .page-head h2")).toHaveText(name);
 }
 
 // Un preset del Notiziario (#68), dalla riga sopra le notizie.
@@ -194,6 +201,7 @@ test("primo avvio, fonti, interessi, lettura e salvati sul telefono", async ({ p
   await tab(page, "Oggi");
   await tab(page, "Impostazioni");
   await expect(page).toHaveURL(/\/impostazioni$/);
+  await section(page, "Aspetto");
   await page.locator(SETTINGS).getByRole("button", { name: "Scuro" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   // Variante del tema scuro: Solarized (#73), poi grigio.
@@ -203,11 +211,12 @@ test("primo avvio, fonti, interessi, lettura e salvati sul telefono", async ({ p
   await page.locator(SETTINGS).getByRole("group", { name: "Variante del tema scuro" }).getByRole("button", { name: "Grigio" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-dark", "grigio");
   await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--app-bg").trim().toUpperCase())).toBe("#18181B");
-  // Preset all'apertura (#69): da qui in poi si parte da «Tutte».
+  // Preset all'apertura (#69): da qui in poi si parte da «Tutte». «Indietro» torna al sottomenù (#102).
+  await section(page, "Lettura");
   await page.locator(SETTINGS).getByRole("group", { name: "Preset all'apertura del Notiziario" }).getByRole("button", { name: "Tutte" }).click();
   await expect(page.locator(SETTINGS).getByRole("group", { name: "Preset all'apertura del Notiziario" }).getByRole("button", { name: "Tutte" })).toHaveAttribute("aria-pressed", "true");
-  // Utenti e inviti sono nell'Amministrazione, che sul telefono si apre dalle Impostazioni.
-  await page.locator(SETTINGS).getByRole("button", { name: "Amministrazione", exact: true }).click();
+  // Utenti e inviti sono nell'Amministrazione, che sul telefono si apre dal Profilo.
+  await tab(page, "Amministrazione");
   await expect(page).toHaveURL(/\/amministrazione$/);
   await expect(page.locator(`${ADMIN} h2`)).toHaveText("Amministrazione");
   await page.locator(ADMIN).getByRole("button", { name: /^Utenti e inviti/ }).click();
@@ -277,6 +286,7 @@ test("accesso e tre colonne sul computer", async ({ page }) => {
   // Impostazioni → Lettura → «Pagina intera» (#9): l'elenco usa tutta la larghezza e l'articolo
   // si apre sopra di esso; Indietro riporta all'elenco.
   await tab(page, "Impostazioni");
+  await section(page, "Lettura");
   await page.locator(SETTINGS).getByRole("group", { name: "Articolo sul computer" }).getByRole("button", { name: "Pagina intera" }).click();
   await expect(page.locator(".app")).toHaveAttribute("data-reader", "pagina");
   await tab(page, "Oggi");
@@ -292,6 +302,7 @@ test("accesso e tre colonne sul computer", async ({ page }) => {
   await expect(page.locator(".reader.is-open")).toHaveCount(0);
   // Di nuovo accanto all'elenco, per gli altri test.
   await tab(page, "Impostazioni");
+  await section(page, "Lettura");
   await page.locator(SETTINGS).getByRole("group", { name: "Articolo sul computer" }).getByRole("button", { name: "Accanto" }).click();
   await expect(page.locator(".app")).toHaveAttribute("data-reader", "colonne");
 });
@@ -392,6 +403,7 @@ test("Edizione: si accende dalle Impostazioni e si compone", async ({ page }) =>
 
   // Impostazioni → Edizioni: «Crea la tua Edizione» apre la sua scheda (ogni giorno alle 07:30).
   await tab(page, "Impostazioni");
+  await section(page, "Edizioni");
   await page.locator(SETTINGS).getByRole("button", { name: "Crea la tua Edizione" }).click();
   const edSheet = page.locator(".sheet.is-open");
   await expect(edSheet.locator("h3")).toHaveText("La mia Edizione");
@@ -423,6 +435,7 @@ test("Edizione: si accende dalle Impostazioni e si compone", async ({ page }) =>
 
   // Una seconda Edizione, settimanale, con una regola.
   await tab(page, "Impostazioni");
+  await section(page, "Edizioni");
   await page.locator(SETTINGS).getByRole("button", { name: "Nuova Edizione" }).click();
   await edSheet.getByLabel("Nome").fill("Spazio del lunedì");
   await edSheet.getByLabel("Nome").press("Enter");
@@ -450,6 +463,7 @@ test("Edizione: si accende dalle Impostazioni e si compone", async ({ page }) =>
   await expect(page.locator(".reader.is-open")).toHaveCount(0);
   await expect(oggi.locator(".ed-card .ed-name")).toHaveText(["La mia Edizione"]);
   await tab(page, "Impostazioni");
+  await section(page, "Edizioni");
   await page.locator(SETTINGS).getByRole("button", { name: "Elimina l'Edizione Spazio del lunedì" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Annulla" }).click();
   await expect(page.locator(SETTINGS).locator(".preset-name b")).toHaveText(["La mia Edizione", "Spazio del lunedì"]);
@@ -474,6 +488,7 @@ test("AI: l'amministratore la configura, sceglie le notizie e scrive i riassunti
 
   // Impostazioni → AI → Fornitore apre l'AI del pannello Amministrazione: Ollama (qui un finto servizio sul sito di prova).
   await tab(page, "Impostazioni");
+  await section(page, "AI");
   await page.locator(SETTINGS).getByRole("button", { name: /Fornitore/ }).click();
   const sheet = page.locator(ADMIN);
   await expect(sheet.locator("h2")).toHaveText("AI");
@@ -518,6 +533,7 @@ test("notifiche: il service worker riceve il messaggio push", async ({ page, con
 
   // Le impostazioni delle notifiche ci sono; l'iscrizione vera richiede il servizio push di Google.
   await tab(page, "Impostazioni");
+  await section(page, "Notifiche");
   await expect(page.getByRole("switch", { name: "Notifiche su questo dispositivo" })).toBeVisible();
   await tab(page, "Oggi");
 
@@ -582,10 +598,12 @@ test("icone delle fonti, logo, «Ricordami» e aspetto", async ({ browser }) => 
 
   // Colore e font: si vedono subito e restano dopo aver ricaricato la pagina.
   await tab(page, "Impostazioni");
+  await section(page, "Informazioni");
   // In fondo alle Impostazioni c'è la versione in uso (dal file VERSION), uguale per app e server.
   const version = fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), "..", "..", "VERSION"), "utf8").trim();
   await expect(page.locator(SETTINGS).locator(".set-row", { hasText: "Versione dell'app" })).toContainText(version);
   await expect(page.locator(SETTINGS).locator(".set-row", { hasText: "Versione del server" })).toHaveCount(0);
+  await section(page, "Aspetto");
   // Si aspetta che ogni scelta arrivi al server prima di ricaricare la pagina.
   const saved = () => page.waitForResponse((r) => r.url().endsWith("/api/me") && r.request().method() === "PATCH");
   let save = saved();
@@ -611,6 +629,8 @@ test("icone delle fonti, logo, «Ricordami» e aspetto", async ({ browser }) => 
     return [s.getPropertyValue("--font-ui").trim().split(",")[0], s.getPropertyValue("--font-display").trim().split(",")[0]];
   });
   expect(await fonts()).toEqual(["system-ui", "system-ui"]);
+  // Ricaricando si riparte dal sottomenù delle Impostazioni (#102).
+  await section(page, "Aspetto");
 
   // Colore del sistema (#46): Chromium dà sempre il suo blu (#0075FF) e la nota lo dice. Il colore
   // usato ne tiene la tinta, scurita in chiaro e schiarita in scuro perché si legga.
@@ -828,6 +848,7 @@ test("lettura: gli articoli senza testo completo si nascondono dalle Impostazion
 
   // Impostazioni → Lettura.
   await tab(page, "Impostazioni");
+  await section(page, "Lettura");
   const settings = page.locator(SETTINGS);
   const toggle = settings.getByRole("switch", { name: "Nascondi gli articoli senza testo completo" });
   await expect(toggle).toHaveAttribute("aria-checked", "false");
@@ -846,6 +867,7 @@ test("lettura: gli articoli senza testo completo si nascondono dalle Impostazion
 
   // Spenta di nuovo, per non cambiare gli altri test.
   await tab(page, "Impostazioni");
+  await section(page, "Lettura");
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-checked", "false");
 });
@@ -1017,11 +1039,12 @@ test("profilo: statistiche, nome e avatar, ricerca nelle impostazioni e colore p
   await sheet.getByRole("button", { name: "Salva" }).click();
   await expect(prof.locator(".me-card span.avatar")).toHaveText("A");
 
-  // Ricerca nelle impostazioni (#67): dal Profilo si apre con il cursore nel campo.
-  await prof.getByRole("button", { name: "Cerca nelle impostazioni" }).click();
+  // Ricerca nelle impostazioni (#67), in cima al sottomenù (#102): cerca in tutte le sezioni.
+  await prof.locator(".shortcuts").getByRole("button", { name: "Impostazioni" }).click();
   await expect(page).toHaveURL(/\/impostazioni$/);
+  await expect(page.locator(".settings-menu .section-t b")).toHaveText(["Edizioni", "Notifiche", "AI", "Aspetto", "Lettura", "Server e dati", "Informazioni"]);
   const search = page.locator(".settings-search.main input");
-  await expect(search).toBeFocused();
+  await expect(search).not.toBeFocused();
   await search.fill("dark");
   const settings = page.locator(SETTINGS);
   await expect(settings.getByRole("group", { name: "Tema", exact: true })).toBeVisible();
@@ -1034,7 +1057,8 @@ test("profilo: statistiche, nome e avatar, ricerca nelle impostazioni e colore p
   await search.fill("zzz");
   await expect(page.locator(".search-count")).toContainText("Nessuna impostazione");
   await search.fill("");
-  await expect(settings.getByRole("switch", { name: "Nascondi gli articoli senza testo completo" })).toBeVisible();
+  await expect(page.locator(".settings-menu")).toBeVisible();
+  await expect(settings.getByRole("switch", { name: "Nascondi gli articoli senza testo completo" })).toBeHidden();
 
   // Su uno schermo stretto (o con il testo ingrandito) la barra resta nei margini della pagina (#84).
   await page.setViewportSize({ width: 300, height: 700 });
@@ -1044,17 +1068,24 @@ test("profilo: statistiche, nome e avatar, ricerca nelle impostazioni e colore p
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(300);
   await page.setViewportSize(PHONE);
 
-  // «Impostazioni» nel Profilo (#81): sul telefono scorre alle sezioni qui sotto invece di aprire la
-  // pagina, e il cursore non torna nella ricerca riaprendo le Impostazioni.
+  // La scheda dell'account apre Account (#103); «Indietro» torna al Profilo. L'elenco delle
+  // Impostazioni non è più in fondo al Profilo (#102).
   await tab(page, "Profilo");
-  await prof.locator(".shortcuts").getByRole("button", { name: "Impostazioni" }).click();
-  await expect(page).toHaveURL(/\/profilo$/);
-  await expect(prof.locator("#h-imp")).toBeFocused();
-  await expect(prof.locator("#h-imp")).toBeInViewport();
-  await prof.locator(".profilo-settings").getByRole("button", { name: /^Aspetto/ }).click();
+  await expect(prof.locator(".section-row")).toHaveCount(0);
+  await prof.locator(".me-account").click();
   await expect(page).toHaveURL(/\/impostazioni$/);
+  await expect(page.locator("section[aria-label='Impostazioni'] .page-head h2")).toHaveText("Account");
+  await expect(settings.getByRole("button", { name: /Cambia password/ })).toBeVisible();
+  await expect(settings.getByRole("group", { name: "Tema", exact: true })).toBeHidden();
+  await page.locator("section[aria-label='Impostazioni'] .page-head .back-btn").click();
+  await expect(page).toHaveURL(/\/profilo$/);
+
+  // Una sezione dal sottomenù: «Indietro» torna al sottomenù.
+  await tab(page, "Impostazioni");
+  await section(page, "Aspetto");
   await expect(settings.getByRole("group", { name: "Tema", exact: true })).toBeVisible();
-  await expect(search).not.toBeFocused();
+  await expect(settings.getByRole("button", { name: /Cambia password/ })).toBeHidden();
+  await expect(search).toBeHidden();
 
   // Colore personalizzato (#74): l'ultimo pallino apre il selettore; l'app adatta il colore.
   const saved = page.waitForResponse((r) => r.url().endsWith("/api/me") && r.request().method() === "PATCH" && r.request().postData().includes("accent_custom"));
@@ -1080,6 +1111,7 @@ test("aggiornamenti: la versione nuova si annuncia e si attiva con «Aggiorna» 
 
   // In Impostazioni → Informazioni c'è la versione dell'app.
   await tab(page, "Impostazioni");
+  await section(page, "Informazioni");
   const pkg = JSON.parse(fs.readFileSync(path.join(path.dirname(sw), "..", "package.json"), "utf8"));
   await expect(page.locator(SETTINGS).locator(".set-row", { hasText: "Versione dell'app" })).toContainText(pkg.version);
   await page.locator(SETTINGS).getByRole("button", { name: "Cerca aggiornamenti" }).click();
@@ -1165,6 +1197,7 @@ test("computer: scorciatoie da tastiera (#94)", async ({ page }) => {
 test("lettura: le notizie lette si nascondono dalle Impostazioni (#95)", async ({ page }) => {
   await login(page, PHONE);
   await tab(page, "Impostazioni");
+  await section(page, "Lettura");
   const toggle = page.locator(SETTINGS).getByRole("switch", { name: "Nascondi le notizie lette" });
   await expect(toggle).toHaveAttribute("aria-checked", "false");
   await toggle.click();
@@ -1195,6 +1228,7 @@ test("lettura: le notizie lette si nascondono dalle Impostazioni (#95)", async (
 
   // Spenta di nuovo, per non cambiare gli altri test.
   await tab(page, "Impostazioni");
+  await section(page, "Lettura");
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-checked", "false");
 });
