@@ -26,17 +26,17 @@ jobs:
       run:
         working-directory: app-android
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "21"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
           cache: npm
           cache-dependency-path: app-android/package-lock.json
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
       - run: npm ci
       - run: npx cap sync android
       # Con i secret della chiave l'APK è firmato sempre con la stessa chiave e si aggiorna sopra
@@ -65,7 +65,7 @@ jobs:
           v="$(cat ../VERSION)"
           mv app.apk "galactic-feed-${v}.apk"
           echo "APK=galactic-feed-${v}.apk" >> "$GITHUB_ENV"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: galactic-feed-apk
           path: app-android/${{ env.APK }}
