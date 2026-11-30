@@ -7,7 +7,7 @@ devono restare uguali (lo controllano i test), e prepara le note di una release.
 
     python3 scripts/release.py check              # VERSION, pacchetti e CHANGELOG coincidono?
     python3 scripts/release.py check v0.4.0       # …e coincidono anche con questo tag?
-    python3 scripts/release.py bump 0.4.0         # nuova versione in tutti i file (e «Da pubblicare» → 0.4.0)
+    python3 scripts/release.py bump 0.4.0         # nuova versione in tutti i file (e «Unreleased» → 0.4.0)
     python3 scripts/release.py bump minor         # la prossima minore (0.3.1 → 0.4.0); anche «patch» e «major»
     python3 scripts/release.py notes 0.4.0        # note della versione, prese da CHANGELOG.md
 
@@ -33,6 +33,7 @@ COMPOSE = ROOT / "docker-compose.yml"
 # Guscio Android (#99): l'APK prende la stessa versione (versionName lo legge da VERSION).
 ANDROID = ROOT / "app-android" / "package.json"
 ANDROID_LOCK = ROOT / "app-android" / "package-lock.json"
+UNRELEASED = "## [Unreleased]"
 
 
 def read_version() -> str:
@@ -120,12 +121,15 @@ def bump(version: str) -> None:
             encoding="utf-8",
         )
     text = CHANGELOG.read_text(encoding="utf-8")
-    if not notes(version) and "## [Da pubblicare]" in text:
-        # Le novità raccolte durante lo sviluppo diventano quelle della versione.
-        CHANGELOG.write_text(text.replace("## [Da pubblicare]", f"## [{version}] – {date.today().isoformat()}", 1), encoding="utf-8")
-        print(f"La sezione «Da pubblicare» di CHANGELOG.md ora è la {version}.")
+    pending = next((h for h in (UNRELEASED, "## [Da pubblicare]") if h in text), None)
+    if not notes(version) and pending:
+        # Le voci raccolte durante lo sviluppo diventano quelle della versione; «Unreleased» resta in cima,
+        # vuota (standard comune, .github/standard/versioni.md).
+        head = f"{UNRELEASED}\n\n## [{version}] - {date.today().isoformat()}"
+        CHANGELOG.write_text(text.replace(pending, head, 1), encoding="utf-8")
+        print(f"Le voci di «Unreleased» in CHANGELOG.md ora sono la {version}.")
     elif not notes(version):
-        head = f"## [{version}] – {date.today().isoformat()}\n\n- …\n\n"
+        head = f"## [{version}] - {date.today().isoformat()}\n\n- …\n\n"
         first = text.find("\n## [")
         text = text[: first + 1] + head + text[first + 1 :] if first >= 0 else text + "\n" + head
         CHANGELOG.write_text(text, encoding="utf-8")
