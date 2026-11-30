@@ -3,7 +3,7 @@
   // con etichetta dalle regole, «da leggere», data, quante notizie ha e il nome grande sopra la
   // foto; sotto il titolo d'apertura. Tocco: si apre come un articolo.
   import { cover } from "../lib/art.js";
-  import { openEdition, ui } from "../lib/store.svelte.js";
+  import { openEditionFrom, ui } from "../lib/store.svelte.js";
   import Icon from "./Icon.svelte";
 
   let { ed } = $props();
@@ -13,7 +13,7 @@
   const count = $derived(ed.count === 1 ? "1 notizia" : `${ed.count} notizie`);
 </script>
 
-<button type="button" class="ed-card glass tap" class:is-current={ui.edition === ed.id} class:is-read={ed.count && !ed.unread} onclick={() => openEdition(ed.id)}
+<button type="button" class="ed-card glass tap" class:is-current={ui.edition === ed.id} class:is-read={ed.count && !ed.unread} data-ed={ed.id} onclick={(e) => openEditionFrom(ed.id, e.currentTarget)}
   aria-label="{ed.name}, {day}, {count}{ed.unread ? `, ${ed.unread} da leggere` : ''}">
   <span class="ed-media">
     <img class="ed-cover" src={img} alt="" decoding="async" loading="lazy" onerror={() => (failed = true)} />

@@ -2,6 +2,7 @@
   // Impostazioni personali, con le stesse sezioni del mockup. Quelle di tutta l'istanza
   // (utenti, accesso, AI, archivio…) sono nel pannello Amministrazione (Admin.svelte).
   import { tick } from "svelte";
+  import { navigate } from "../lib/motion.js";
   import Avatar from "../components/Avatar.svelte";
   import Icon from "../components/Icon.svelte";
   import Page from "../components/Page.svelte";
@@ -68,8 +69,10 @@
   }
 
   function openSection(key) {
-    focus = key;
-    focusFromProfile = false;
+    navigate("push", () => {
+      focus = key;
+      focusFromProfile = false;
+    });
   }
   async function jump(key) {
     if (page !== "main") {
@@ -250,7 +253,12 @@
   const aiLabel = $derived(ai?.enabled ? `${ai.kind === "locale" ? "Locale" : "Cloud"} · ${ai.label}` : "Spenta");
   const TITLES = { main: "Impostazioni", password: identities && !identities.has_password ? "Scegli una password" : "Cambia password", sessions: "Dispositivi collegati", identities: "Account collegati" };
 
+  // Le sottopagine (password, dispositivi…) entrano da destra; «Indietro» le anima in Page (#104).
   function go(p) {
+    navigate(p === "main" ? null : "push", () => goNow(p));
+  }
+
+  function goNow(p) {
     page = p;
     if (p === "sessions") loadSessions();
     if (p === "identities" || p === "password") loadIdentities();

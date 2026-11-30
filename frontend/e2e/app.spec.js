@@ -23,10 +23,21 @@ async function barClick(button) {
   await button.click();
 }
 
+// Le animazioni di navigazione (#104): durante il passaggio i tocchi non arrivano alla pagina, come
+// su iOS. Si aspetta che finisca.
+async function settle(page) {
+  await expect(page.locator("html")).not.toHaveAttribute("data-vt", /.*/);
+}
+
 // Su telefono e tablet la Dock ha Oggi, Notiziario (con le Edizioni), Cerca e Profilo; Fonti,
 // Interessi, Salvati, Impostazioni e Amministrazione si aprono dal Profilo (#64). Sul computer
 // sono tutte nella barra in alto (#65).
 async function tab(page, name) {
+  await openTab(page, name);
+  await settle(page);
+}
+
+async function openTab(page, name) {
   if ((page.viewportSize()?.width || 0) >= 1100) {
     const nav = page.locator(".tabbar");
     if (name === "Impostazioni") return nav.locator(".nav-settings").click();
@@ -38,6 +49,7 @@ async function tab(page, name) {
   const dock = page.locator(".dock");
   if (["Oggi", "Notiziario", "Cerca", "Profilo"].includes(name)) return barClick(dock.getByRole("button", { name, exact: true }));
   await barClick(dock.getByRole("button", { name: "Profilo", exact: true }));
+  await settle(page);
   await page.locator(".shortcuts").getByRole("button", { name: new RegExp(`^${name}`) }).click();
 }
 
@@ -46,8 +58,13 @@ async function tab(page, name) {
 async function section(page, name) {
   if ((page.viewportSize()?.width || 0) >= 1100) return;
   // Un'altra sezione aperta: «Indietro» riporta al sottomenù.
-  const menu = page.locator(".settings-menu");
-  if (name !== "Account" && !(await menu.isVisible())) await page.locator("section[aria-label='Impostazioni'] .page-head .back-btn").click();
+  // Si aspetta che la pagina sia arrivata: con le animazioni (#104) cambia a transizione partita.
+  const head = page.locator("section[aria-label='Impostazioni'] .page-head h2");
+  if (name !== "Account") {
+    await expect(head).toBeVisible();
+    if ((await head.textContent()) !== "Impostazioni") await page.locator("section[aria-label='Impostazioni'] .page-head .back-btn").click();
+    await expect(head).toHaveText("Impostazioni");
+  }
   if (name === "Account") {
     await tab(page, "Profilo");
     await page.locator(".me-account").click();
@@ -55,6 +72,7 @@ async function section(page, name) {
     await page.locator(".settings-menu").getByRole("button", { name: new RegExp(`^${name}`) }).click();
   }
   await expect(page.locator("section[aria-label='Impostazioni'] .page-head h2")).toHaveText(name);
+  await settle(page);
 }
 
 // Un preset del Notiziario (#68), dalla riga sopra le notizie.
