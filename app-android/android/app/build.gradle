@@ -23,8 +23,23 @@ android {
     buildFeatures {
         buildConfig = true
     }
+    // Firma fissa (#99): Android aggiorna un'app solo se il nuovo APK ha la stessa firma.
+    // La chiave arriva dai secret del workflow (vedi .github/workflows/android.yml); senza, resta
+    // la chiave di debug, diversa su ogni computer o esecuzione.
+    def keystore = System.getenv('ANDROID_KEYSTORE_FILE')
+    signingConfigs {
+        if (keystore) {
+            galactic {
+                storeFile file(keystore)
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ANDROID_KEY_ALIAS')
+                keyPassword System.getenv('ANDROID_KEY_PASSWORD') ?: System.getenv('ANDROID_KEYSTORE_PASSWORD')
+            }
+        }
+    }
     buildTypes {
         release {
+            if (keystore) signingConfig signingConfigs.galactic
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

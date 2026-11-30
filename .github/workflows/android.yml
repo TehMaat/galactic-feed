@@ -1,7 +1,7 @@
 name: App Android
 
 # Costruisce l'APK del guscio Capacitor (app-android/, #99) e lo allega all'esecuzione come artifact.
-# Per ora è un APK di prova firmato con la chiave di debug: la firma per le release arriva dopo.
+# Con i secret ANDROID_KEYSTORE_* è firmato sempre con la stessa chiave (vedi docs/sviluppo.md, «App Android»).
 
 on:
   pull_request:
@@ -20,6 +20,8 @@ on:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    env:
+      KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
     defaults:
       run:
         working-directory: app-android
@@ -37,14 +39,32 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: npm ci
       - run: npx cap sync android
-      - name: APK di prova
+      # Con i secret della chiave l'APK è firmato sempre con la stessa chiave e si aggiorna sopra
+      # quello installato. Senza (per esempio nelle PR da un fork) resta l'APK con la chiave di debug.
+      - name: APK firmato
+        if: ${{ env.KEYSTORE != '' }}
         working-directory: app-android/android
-        run: ./gradlew --no-daemon assembleDebug
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/galactic-feed.jks"
+          ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/galactic-feed.jks" ./gradlew --no-daemon assembleRelease
+          rm "$RUNNER_TEMP/galactic-feed.jks"
+          mv app/build/outputs/apk/release/app-release.apk ../app.apk
+      - name: APK con la chiave di debug
+        if: ${{ env.KEYSTORE == '' }}
+        working-directory: app-android/android
+        run: |
+          echo "::warning::Mancano i secret ANDROID_KEYSTORE_*: l'APK ha la chiave di debug e non si aggiorna sopra quello installato."
+          ./gradlew --no-daemon assembleDebug
+          mv app/build/outputs/apk/debug/app-debug.apk ../app.apk
       - name: Nome con la versione
         run: |
           v="$(cat ../VERSION)"
-          mv android/app/build/outputs/apk/debug/app-debug.apk "galactic-feed-${v}-prova.apk"
-          echo "APK=galactic-feed-${v}-prova.apk" >> "$GITHUB_ENV"
+          mv app.apk "galactic-feed-${v}.apk"
+          echo "APK=galactic-feed-${v}.apk" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v4
         with:
           name: galactic-feed-apk

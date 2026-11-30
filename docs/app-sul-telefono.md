@@ -31,7 +31,7 @@ C'è anche un'app Android vera, un APK costruito con Capacitor (#99). È ancora 
 
 L'app carica l'interfaccia dal server: quando aggiorni l'immagine Docker si aggiorna anche lei, senza un APK nuovo. Disegna anche sotto la barra di stato, con le icone chiare o scure secondo il tema, e con **Colore del sistema** (Impostazioni → Aspetto) usa il colore di Material You del telefono (Android 12 e successivi). Se il server non risponde propone **Riprova** o **Cambia server**; in **Impostazioni → Informazioni** trovi la versione dell'app, il server in uso e **Cambia server**.
 
-Gli APK di prova sono firmati con una chiave di debug diversa a ogni costruzione: per installarne uno nuovo togli prima quello vecchio.
+Un APK nuovo si installa sopra quello vecchio, tenendo server e accesso, solo se è firmato con la stessa chiave. Se Android dice «App non installata», l'APK installato ha una firma diversa (per esempio uno di prova con la chiave di debug): togli quello vecchio e installa il nuovo.
 
 ## Computer (Chrome, Edge)
 

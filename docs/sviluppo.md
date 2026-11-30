@@ -180,6 +180,26 @@ cd app-android && npm ci && npx cap sync android
 cd app-android/android && ./gradlew assembleDebug
 ```
 
+### Firma dell'APK
+
+Android aggiorna un'app solo se il nuovo APK ha la stessa firma. Il workflow firma l'APK con la chiave nei secret del repository (**Settings → Secrets and variables → Actions**); senza secret usa la chiave di debug, diversa a ogni esecuzione, e l'APK non si installa sopra quello vecchio.
+
+La chiave si crea una volta sola, sul proprio computer, e va tenuta al sicuro: se si perde, chi ha l'app deve toglierla e reinstallarla.
+
+```bash
+keytool -genkeypair -v -keystore galactic-feed.jks -alias galactic-feed -keyalg RSA -keysize 4096 -validity 10000 -storetype PKCS12
+```
+
+```bash
+base64 -w0 galactic-feed.jks
+```
+
+| Secret | Valore |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | Il file `.jks` in base64 (il comando qui sopra) |
+| `ANDROID_KEYSTORE_PASSWORD` | La password scelta con `keytool` |
+| `ANDROID_KEY_ALIAS` | L'alias, `galactic-feed` nell'esempio |
+
 L'APK prende la versione da `VERSION` (`versionName`, e `versionCode` = MAGGIORE×10000 + MINORE×100 + CORRETTIVA); `scripts/release.py bump` aggiorna anche `app-android/package.json`.
 
 ## Immagini Docker
