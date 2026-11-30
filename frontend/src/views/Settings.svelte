@@ -23,12 +23,17 @@
   // A ogni apertura si riparte dalla prima schermata.
   $effect(() => {
     ui.pageTick;
-    if (active) page = "main";
+    if (active) {
+      page = "main";
+      focus = null;
+      focusFromProfile = false;
+    }
   });
 
   // Indice delle sezioni, a sinistra sul computer.
+  // Il sottomenù delle Impostazioni (#102): sul computer nella colonna a sinistra, su telefono e tablet
+  // al posto della pagina lunga. Account si apre dalla scheda in cima al Profilo (#103).
   const NAV = [
-    ["account", "user", "Account"],
     ["edizioni", "edition", "Edizioni"],
     ["notifiche", "bell", "Notifiche"],
     ["ai", "spark", "AI"],
@@ -37,7 +42,35 @@
     ["server", "devices", "Server e dati"],
     ["info", "refresh", "Informazioni"],
   ];
-  let section = $state("account");
+  const MENU = {
+    edizioni: "Rassegne, orari, fuso orario",
+    notifiche: "Su questo dispositivo",
+    ai: "Fornitore e riassunti",
+    aspetto: "Tema, palette, colore, font",
+    lettura: "Preset all'apertura, articoli",
+    server: "Indirizzo, esporta le fonti",
+    info: "Versione e aggiornamenti",
+  };
+  const SECTION_TITLES = { account: "Account", ...Object.fromEntries(NAV.map(([k, , t]) => [k, t])) };
+  let section = $state("edizioni");
+
+  // Su telefono e tablet (sotto i 1100px) si vede una sezione per volta: «focus» è quella aperta,
+  // null il sottomenù. Cercando si vedono tutte le voci che corrispondono, come sul computer.
+  const wideQuery = typeof window !== "undefined" ? window.matchMedia("(min-width: 1100px)") : null;
+  let wide = $state(wideQuery?.matches ?? true);
+  wideQuery?.addEventListener("change", (e) => (wide = e.matches));
+  let focus = $state(null);
+  let focusFromProfile = $state(false);
+  const searching = $derived(!!ui.settingsQuery?.trim());
+  const view = $derived(wide || searching ? "all" : focus || "menu");
+  function shows(key) {
+    return view === "all" || view === key;
+  }
+
+  function openSection(key) {
+    focus = key;
+    focusFromProfile = false;
+  }
   async function jump(key) {
     if (page !== "main") {
       page = "main";
@@ -47,14 +80,24 @@
     document.getElementById(`set-${key}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  // Dal Profilo: si apre direttamente una sezione (openPage("impostazioni", "aspetto")).
+  // Dal Profilo: si apre direttamente una sezione (openPage("impostazioni", "account")).
   $effect(() => {
     const key = ui.pageArg;
-    if (active && key && NAV.some(([k]) => k === key)) {
+    if (active && key && key in SECTION_TITLES) {
       ui.pageArg = null;
-      tick().then(() => setTimeout(() => jump(key), 50));
+      if (wide) tick().then(() => setTimeout(() => jump(key), 50));
+      else {
+        focus = key;
+        focusFromProfile = true;
+      }
     }
   });
+
+  // «Indietro»: dalle sottopagine alla sezione, dalla sezione al sottomenù (o al Profilo, se si è
+  // arrivati da lì).
+  const back = $derived(
+    page !== "main" ? () => go("main") : view !== "all" && focus ? () => (focusFromProfile ? switchTab("profilo") : (focus = null)) : null,
+  );
 
   const me = $derived(session.user);
 
@@ -291,21 +334,32 @@
 
 {#snippet searchInNav()}{#if page === "main"}<SettingsSearch place="nav" />{/if}{/snippet}
 
-<Page label="Impostazioni" title={TITLES[page]} {active} back={page === "main" ? null : () => go("main")} nav={NAV} current={page === "main" ? section : "account"} onnav={jump} scrollKey={page} navTop={searchInNav}>
+<Page label="Impostazioni" title={page === "main" && view !== "all" && focus ? SECTION_TITLES[focus] : TITLES[page]} {active} {back} nav={NAV} current={page === "main" ? section : "account"} onnav={jump} scrollKey={`${page}-${focus}`} navTop={searchInNav}>
   {#if me}
     {#if page === "main"}
-      <SettingsSearch />
+      {#if view === "menu" || view === "all"}<SettingsSearch />{/if}
+      {#if view === "menu"}
+        <div class="set-group glass-group settings-menu">
+          {#each NAV as [key, icon, title] (key)}
+            <button type="button" class="set-row as-button section-row" onclick={() => openSection(key)}>
+              <span class="section-ico"><Icon name={icon} /></span>
+              <span class="section-t"><b>{title}</b><small>{MENU[key]}</small></span>
+              <Icon name="chevron" />
+            </button>
+          {/each}
+        </div>
+      {/if}
       <!-- Su telefono e tablet Fonti non sta nella Dock: si apre da qui (sul computer è nella barra in alto). -->
-      <div class="set-label compact-only" id="set-fonti">Fonti</div>
-      <div class="set-group compact-only">
+      <div hidden={!shows("fonti")} class="set-label compact-only" id="set-fonti">Fonti</div>
+      <div hidden={!shows("fonti")} class="set-group compact-only">
         <button type="button" class="set-row as-button" onclick={() => switchTab("fonti")}>
           <span>Le tue fonti</span><span class="val">{data.sources.length === 1 ? "1 fonte" : `${data.sources.length} fonti`}</span>
         </button>
         <button type="button" class="link-row" onclick={() => openSheet("add")}><Icon name="plus" />Aggiungi una fonte</button>
       </div>
 
-      <div class="set-label" id="set-account">Account</div>
-      <div class="set-group">
+      <div hidden={!shows("account")} class="set-label" id="set-account">Account</div>
+      <div hidden={!shows("account")} class="set-group">
         <div class="set-row">
           <span class="who"><Avatar user={me} size="sm" /><span><b>{me.display_name}</b><br /><small>{me.is_admin ? "amministratore" : "utente"} · @{me.username}</small></span></span>
           <button type="button" class="btn-secondary small" onclick={() => openSheet("profile")}><Icon name="edit" />Nome e avatar</button>
@@ -320,10 +374,10 @@
         <button type="button" class="link-row" onclick={() => go("sessions")}><Icon name="devices" />Dispositivi collegati</button>
         <button type="button" class="link-row" onclick={logout}><Icon name="logout" />Esci</button>
       </div>
-      <p class="set-note">Ogni utente ha fonti, interessi, letti e salvati propri. I feed in comune vengono scaricati una volta sola.</p>
+      <p hidden={!shows("account")} class="set-note">Ogni utente ha fonti, interessi, letti e salvati propri. I feed in comune vengono scaricati una volta sola.</p>
 
-      <div class="set-label" id="set-edizioni">Edizioni</div>
-      <div class="set-group">
+      <div hidden={!shows("edizioni")} class="set-label" id="set-edizioni">Edizioni</div>
+      <div hidden={!shows("edizioni")} class="set-group">
         {#each editionConfigs.list as c (c.id)}
           <div class="set-row">
             <button type="button" class="preset-name" onclick={() => openSheet("edition-config", c)}>
@@ -343,10 +397,10 @@
           </select>
         </div>
       </div>
-      <p class="set-note">{editionConfigs.list.length ? "Ogni Edizione è una selezione delle notizie con nome, regole (tag, cartelle, nazioni, gruppi di parole) e uscite proprie: ogni giorno, in alcuni giorni della settimana o una volta al mese. Si leggono in Oggi." : "Una selezione delle notizie per te, agli orari che scegli, da leggere nell'app (niente email). Senza Edizioni, Oggi mostra solo il Notiziario."}</p>
+      <p hidden={!shows("edizioni")} class="set-note">{editionConfigs.list.length ? "Ogni Edizione è una selezione delle notizie con nome, regole (tag, cartelle, nazioni, gruppi di parole) e uscite proprie: ogni giorno, in alcuni giorni della settimana o una volta al mese. Si leggono in Oggi." : "Una selezione delle notizie per te, agli orari che scegli, da leggere nell'app (niente email). Senza Edizioni, Oggi mostra solo il Notiziario."}</p>
 
-      <div class="set-label" id="set-notifiche">Notifiche</div>
-      <div class="set-group">
+      <div hidden={!shows("notifiche")} class="set-label" id="set-notifiche">Notifiche</div>
+      <div hidden={!shows("notifiche")} class="set-group">
         <div class="set-row"><span>Notifiche su questo dispositivo</span>
           <button type="button" class="switch" role="switch" aria-checked={pushOn} aria-label="Notifiche su questo dispositivo" disabled={pushBusy} onclick={togglePush}></button>
         </div>
@@ -369,20 +423,20 @@
           <button type="button" class="set-row as-button" onclick={testPush}><span>Invia una notifica di prova</span><Icon name="bell" /></button>
         {/if}
       </div>
-      <p class="set-note">{pushNote}</p>
+      <p hidden={!shows("notifiche")} class="set-note">{pushNote}</p>
 
-      <div class="set-label" id="set-ai">AI</div>
-      <div class="set-group">
+      <div hidden={!shows("ai")} class="set-label" id="set-ai">AI</div>
+      <div hidden={!shows("ai")} class="set-group">
         {#if me.is_admin}
           <button type="button" class="set-row as-button" onclick={() => openPage("amministrazione", "ai")}><span>Fornitore</span><span class="val">{aiLabel}</span></button>
         {:else}
           <div class="set-row"><span>Fornitore</span><span class="val">{aiLabel}</span></div>
         {/if}
       </div>
-      <p class="set-note">{ai?.enabled ? "Filtri e riassunti si scelgono negli Interessi." : me.is_admin ? "Filtri e riassunti con un modello locale (Ollama) o con un servizio cloud: si configura in Amministrazione." : "L'AI la configura l'amministratore."}</p>
+      <p hidden={!shows("ai")} class="set-note">{ai?.enabled ? "Filtri e riassunti si scelgono negli Interessi." : me.is_admin ? "Filtri e riassunti con un modello locale (Ollama) o con un servizio cloud: si configura in Amministrazione." : "L'AI la configura l'amministratore."}</p>
 
-      <div class="set-label" id="set-aspetto">Aspetto</div>
-      <div class="set-group">
+      <div hidden={!shows("aspetto")} class="set-label" id="set-aspetto">Aspetto</div>
+      <div hidden={!shows("aspetto")} class="set-group">
         <div class="set-row"><span>Tema</span>
           <div class="segmented" style="--cols:3" role="group" aria-label="Tema">
             {#each [["auto", "Auto"], ["light", "Chiaro"], ["dark", "Scuro"]] as [k, l]}
@@ -427,14 +481,14 @@
           </div>
         </div>
       </div>
-      <p class="set-note">
+      <p hidden={!shows("aspetto")} class="set-note">
         {accent === "system"
           ? SYSTEM_NOTES[systemAccent]
           : "Tema, colore, font e dimensione del testo valgono su tutti i tuoi dispositivi. La variante «Scuro» vale con il tema Scuro e con Auto quando il dispositivo è in modo scuro; «Nero» spegne i pixel degli schermi OLED. L'ultimo pallino dei colori apre il selettore: l'app adatta il colore scelto perché si legga in chiaro e in scuro. «Galactic» usa Plus Jakarta Sans per i titoli, Inter per il resto e Newsreader per gli articoli; «Classico» un serif per titoli e articoli; «Sistema» il font del dispositivo ovunque. Sui telefoni Android il browser usa Roboto: i font scelti nelle impostazioni del telefono non arrivano alle app web."}
       </p>
 
-      <div class="set-label" id="set-lettura">Lettura</div>
-      <div class="set-group">
+      <div hidden={!shows("lettura")} class="set-label" id="set-lettura">Lettura</div>
+      <div hidden={!shows("lettura")} class="set-group">
         <div class="set-block">
           <span class="label" id="start-label">Preset all'apertura del Notiziario</span>
           <div class="tags" role="group" aria-labelledby="start-label">
@@ -444,20 +498,20 @@
           </div>
         </div>
       </div>
-      <p class="set-note">I preset si creano e si cancellano dal pannello Filtri del Notiziario. Se non scegli niente, si parte da «Per te».</p>
-      <div class="set-group">
+      <p hidden={!shows("lettura")} class="set-note">I preset si creano e si cancellano dal pannello Filtri del Notiziario. Se non scegli niente, si parte da «Per te».</p>
+      <div hidden={!shows("lettura")} class="set-group">
         <div class="set-row"><span>Nascondi le notizie lette</span>
           <button type="button" class="switch" role="switch" aria-checked={!!me.prefs.hide_read} aria-label="Nascondi le notizie lette" onclick={toggleHideRead}></button>
         </div>
       </div>
-      <p class="set-note">Il Notiziario mostra solo le notizie da leggere, con qualsiasi preset o filtro. Quelle che leggi restano dove sono finché non aggiorni l'elenco, così non spariscono mentre scorri. Salvati, Cerca ed Edizioni mostrano anche quelle lette.</p>
-      <div class="set-group">
+      <p hidden={!shows("lettura")} class="set-note">Il Notiziario mostra solo le notizie da leggere, con qualsiasi preset o filtro. Quelle che leggi restano dove sono finché non aggiorni l'elenco, così non spariscono mentre scorri. Salvati, Cerca ed Edizioni mostrano anche quelle lette.</p>
+      <div hidden={!shows("lettura")} class="set-group">
         <div class="set-row"><span>Nascondi gli articoli senza testo completo</span>
           <button type="button" class="switch" role="switch" aria-checked={!!me.prefs.hide_partial} aria-label="Nascondi gli articoli senza testo completo" onclick={toggleHidePartial}></button>
         </div>
       </div>
-      <p class="set-note">Alcuni siti mettono nel feed solo un estratto e non lasciano leggere qui il resto. Con questa opzione i loro articoli non compaiono nel Notiziario, nelle Edizioni e nelle notifiche. Gli articoli salvati restano visibili e quelli appena arrivati si vedono subito, mentre il server prova a scaricare il testo completo.</p>
-      <div class="set-group">
+      <p hidden={!shows("lettura")} class="set-note">Alcuni siti mettono nel feed solo un estratto e non lasciano leggere qui il resto. Con questa opzione i loro articoli non compaiono nel Notiziario, nelle Edizioni e nelle notifiche. Gli articoli salvati restano visibili e quelli appena arrivati si vedono subito, mentre il server prova a scaricare il testo completo.</p>
+      <div hidden={!shows("lettura")} class="set-group">
         <div class="set-row"><span>Articolo sul computer</span>
           <div class="segmented" style="--cols:2" role="group" aria-label="Articolo sul computer">
             {#each [["colonne", "Accanto"], ["pagina", "Pagina intera"]] as [k, l]}
@@ -466,20 +520,20 @@
           </div>
         </div>
       </div>
-      <p class="set-note">Sul computer l'articolo può stare accanto all'elenco, sempre visibile, oppure aprirsi a pagina intera sopra l'elenco, con più spazio per leggere; «Indietro» o Esc riportano all'elenco. Su telefono e tablet si apre sempre a pagina intera.</p>
+      <p hidden={!shows("lettura")} class="set-note">Sul computer l'articolo può stare accanto all'elenco, sempre visibile, oppure aprirsi a pagina intera sopra l'elenco, con più spazio per leggere; «Indietro» o Esc riportano all'elenco. Su telefono e tablet si apre sempre a pagina intera.</p>
 
-      <div class="set-label" id="set-server">Server</div>
-      <div class="set-group">
+      <div hidden={!shows("server")} class="set-label" id="set-server">Server</div>
+      <div hidden={!shows("server")} class="set-group">
         <div class="set-row"><span>Indirizzo</span><span class="val">{location.host}</span></div>
         <div class="set-row"><span>Controllo delle fonti</span><span class="val">da 15 min a 24 h</span></div>
         <div class="set-row"><span>Ultimo controllo</span><span class="val">{lastCheck ? timeAgoLong(lastCheck) : "—"}</span></div>
       </div>
 
-      <div class="set-label">Dati</div>
-      <div class="set-group"><a class="link-row" href="/api/opml/export" download><Icon name="download" />Esporta le fonti (OPML)</a></div>
-      <p class="set-note">Sola lettura: niente commenti né voti, solo il link all'articolo originale.</p>
-      <div class="set-label" id="set-info">Informazioni</div>
-      <div class="set-group">
+      <div hidden={!shows("server")} class="set-label">Dati</div>
+      <div hidden={!shows("server")} class="set-group"><a class="link-row" href="/api/opml/export" download><Icon name="download" />Esporta le fonti (OPML)</a></div>
+      <p hidden={!shows("server")} class="set-note">Sola lettura: niente commenti né voti, solo il link all'articolo originale.</p>
+      <div hidden={!shows("info")} class="set-label" id="set-info">Informazioni</div>
+      <div hidden={!shows("info")} class="set-group">
         <div class="set-row"><span>Versione dell'app</span><span class="val">{APP_VERSION || "—"}</span></div>
         {#if session.version && session.version !== APP_VERSION}
           <div class="set-row"><span>Versione del server</span><span class="val">{session.version}</span></div>
@@ -490,7 +544,7 @@
           <button type="button" class="link-row" disabled={pwa.checking} onclick={() => checkForUpdate(true)}><Icon name="refresh" />{pwa.checking ? "Cerco aggiornamenti…" : "Cerca aggiornamenti"}</button>
         {/if}
       </div>
-      <p class="set-note">
+      <p hidden={!shows("info")} class="set-note">
         {pwa.ready
           ? "La nuova versione è già scaricata: con «Aggiorna» l'app si ricarica e la usa subito."
           : pwa.checked && !pwa.checking

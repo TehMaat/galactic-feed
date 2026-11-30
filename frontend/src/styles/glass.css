@@ -224,8 +224,16 @@ html, body { background: var(--app-bg); }
 .avatar.xl { width: 96px; height: 96px; font-size: 32px; }
 .profilo-grid { display: grid; gap: 28px; }
 .profilo-side, .profilo-main { display: grid; gap: 16px; align-content: start; min-width: 0; }
-.me-card { display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: 24px; }
-.me-edit { position: relative; flex: none; border-radius: 50%; }
+.me-card { position: relative; display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: 24px; }
+.me-edit { position: relative; z-index: 1; flex: none; border-radius: 50%; }
+/* La scheda apre l'account (#103): il pulsante del nome copre tutta la scheda, la matita resta sopra. */
+.me-account { font: inherit; color: inherit; text-align: inherit; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.me-account::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.me-account:focus-visible { outline: none; }
+.me-card:has(.me-account:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.me-card:has(.me-account:active) { transform: scale(0.985); transition: transform 0.15s ease; }
+.me-go { margin-left: auto; flex: none; display: grid; place-items: center; color: var(--ink-3); }
+.me-go .ico { width: 18px; height: 18px; }
 .me-pen { position: absolute; right: -3px; bottom: -3px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--app-bg); box-shadow: 0 0 0 2px var(--app-bg); }
 .me-pen .ico { width: 13px; height: 13px; }
 .me-text { display: grid; gap: 4px; min-width: 0; }
@@ -239,7 +247,6 @@ html, body { background: var(--app-bg); }
 .shortcut .ico { width: 19px; height: 19px; flex: none; color: var(--accent); }
 .shortcut span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .shortcut b { margin-left: auto; font-size: 12.5px; font-weight: 600; color: var(--ink-3); font-variant-numeric: tabular-nums; }
-.profilo-settings { display: grid; gap: 12px; margin-top: 16px; }
 /* La scorciatoia «Impostazioni» scorre fin qui (#81): il titolo non finisce sotto la barra in alto. */
 #h-imp { scroll-margin-top: calc(var(--appbar-h) + 12px); }
 #h-imp:focus { outline: none; }
@@ -363,6 +370,7 @@ html, body { background: var(--app-bg); }
   .profilo-view > .profilo-grid { max-width: 1080px; margin-inline: auto; grid-template-columns: 300px minmax(0, 1fr); align-items: start; }
   .profilo-side { position: sticky; top: 0; }
   .me-card { flex-direction: column; text-align: center; padding: 24px; }
+  .me-go { display: none; }
   .me-card .avatar.lg { width: 96px; height: 96px; font-size: 32px; }
   .me-who { justify-content: center; }
   .shortcuts { grid-template-columns: minmax(0, 1fr); }

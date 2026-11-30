@@ -163,6 +163,11 @@ for (const scheme of ["light", "dark"]) {
       await page.locator(".settings-search.main input").fill("dark");
       await page.waitForTimeout(600);
       await shot(page, "impostazioni-ricerca-telefono-chiaro");
+      // Il sottomenù delle Impostazioni (#102).
+      await page.locator(".settings-search.main input").fill("");
+      await expect(page.locator(".settings-menu")).toBeVisible();
+      await page.waitForTimeout(400);
+      await shot(page, "impostazioni-telefono-chiaro");
     }
     await page.goto("/profilo");
     await expect(page.locator(".stat-grid")).toBeVisible();
