@@ -4,6 +4,14 @@ Tutte le versioni di Galactic Feed, dalla più recente. I numeri seguono [semver
 
 Per aggiornare basta scaricare la nuova immagine: le modifiche al database si applicano da sole all'avvio. Prima di saltare a una nuova versione minore conviene fare una copia del volume `/data` (vedi [Aggiornare e backup](docs/aggiornare-e-backup.md)).
 
+## [0.18.0] – 2026-11-30
+
+### Novità
+- **Animazioni come su iPhone** (#104): un'Edizione si apre allargandosi dalla sua scheda e con «Indietro» ci torna; le pagine aperte dal Profilo (Impostazioni, Fonti, Interessi, Salvati, Amministrazione) e le sottopagine entrano da destra, e tornando indietro (anche con il tasto Indietro del telefono) escono a destra; tra le sezioni della Dock e sul computer una dissolvenza breve. Le barre restano ferme. Con «Riduci movimento» del sistema solo dissolvenze; i browser senza View Transitions cambiano pagina come prima.
+
+### Da sapere per aggiornare
+- Il `docker-compose.yml` d'esempio ora usa `:0.18`: chi ha `:0.17` deve cambiare il numero per ricevere le novità (con `:0.17` arrivano solo le correzioni della 0.17).
+
 ## [0.17.0] – 2026-11-30
 
 ### Novità

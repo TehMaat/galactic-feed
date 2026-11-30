@@ -154,6 +154,7 @@ Con una tastiera (sul computer, ma anche su un tablet) si legge senza mouse. Le 
 - **Telefono**: in alto il nome dell'app e la data, in basso la Dock a pillola con **Oggi**, **Notiziario** (solo se hai Edizioni: scorre fino alle notizie e si accende quando ci arrivi), **Cerca** e **Profilo**. Fonti, Interessi, Salvati, Impostazioni e Amministrazione si aprono dal Profilo. Scorrendo verso il basso le barre escono dallo schermo e rientrano tornando su.
 - **Tablet**: come il telefono, con contenuti più larghi.
 - **Computer**: barra in vetro in alto con Oggi, Fonti, Interessi e Salvati a sinistra, Cerca, Impostazioni, Amministrazione e il tuo avatar (il Profilo) a destra. Elenco a sinistra e lettura o Edizione a destra, oppure articolo a pagina intera.
+- **Animazioni**, come su iPhone: un'Edizione si allarga dalla sua scheda e, con «Indietro», ci torna; le pagine che si aprono dal Profilo e le sottopagine delle Impostazioni e dell'Amministrazione entrano da destra e con «Indietro» (anche quello del telefono) escono a destra; tra le sezioni della Dock e sul computer c'è solo una dissolvenza breve. Con **Riduci movimento** acceso nel sistema restano solo le dissolvenze. Servono le View Transitions del browser (Chrome, Edge, Safari da iOS 18): dove mancano le pagine cambiano senza animazione.
 
 <p align="center">
   <img src="img/screenshot/oggi-computer-chiaro.webp" width="720" alt="Sul computer: Edizioni e Notiziario a sinistra, l'articolo aperto a destra">

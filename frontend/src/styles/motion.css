@@ -46,9 +46,18 @@
 :root[data-vt="pop"]::view-transition-old(root) { box-shadow: -12px 0 32px rgba(0, 0, 0, 0.12); }
 
 /* Zoom dell'Edizione: la scheda e il pannello hanno lo stesso nome (gf-zoom) prima e dopo; il browser
-   ne anima posizione e dimensione. Il resto della pagina si dissolve. */
+   ne anima posizione e dimensione. Dentro, la foto vecchia sparisce in fretta e quella nuova arriva,
+   così non si vedono due pagine sovrapposte. Il resto della pagina si dissolve; le barre vanno con lei,
+   perché il pannello dell'Edizione le copre. */
+:root[data-vt^="zoom"] .dock,
+:root[data-vt^="zoom"] .appbar,
+:root[data-vt^="zoom"] .tabbar { view-transition-name: none; }
 :root[data-vt^="zoom"]::view-transition-group(gf-zoom) { animation-duration: var(--vt-zoom); animation-timing-function: var(--vt-spring); overflow: hidden; border-radius: 24px; }
 :root[data-vt^="zoom"]::view-transition-old(gf-zoom),
-:root[data-vt^="zoom"]::view-transition-new(gf-zoom) { animation-duration: var(--vt-zoom); animation-timing-function: var(--vt-spring); height: 100%; object-fit: cover; }
+:root[data-vt^="zoom"]::view-transition-new(gf-zoom) { height: 100%; object-fit: cover; object-position: top; }
+:root[data-vt^="zoom"]::view-transition-old(gf-zoom) { animation: vt-fade-out 0.16s ease both; }
+:root[data-vt^="zoom"]::view-transition-new(gf-zoom) { animation: vt-fade-in 0.26s ease both; }
 :root[data-vt^="zoom"]::view-transition-old(root),
-:root[data-vt^="zoom"]::view-transition-new(root) { animation-duration: var(--vt-zoom); }
+:root[data-vt^="zoom"]::view-transition-new(root) { animation-duration: 0.3s; }
+@keyframes vt-fade-out { to { opacity: 0; } }
+@keyframes vt-fade-in { from { opacity: 0; } }
