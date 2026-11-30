@@ -1,0 +1,11 @@
+{
+  "appId": "io.github.tehmaat.galacticfeed",
+  "appName": "Galactic Feed",
+  "webDir": "www",
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}

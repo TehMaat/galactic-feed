@@ -110,7 +110,7 @@ e fallisce se:
 - un diagramma è cambiato senza rigenerare le sue immagini, o un'immagine non ha più il suo sorgente;
 - compaiono dati che sembrano veri: indirizzi IP fuori da quelli di documentazione (`192.0.2.x`, `198.51.100.x`, `203.0.113.x`; ammessi anche `127.0.0.1` e le reti di Docker `172.16.0.0/12`), email non `@example.org`, host di una rete di casa (`.lan`, `.local`, `.home`…);
 - manca il badge «Full Vibe Coded» nel README o in [docs/README.md](README.md);
-- la serie consigliata scritta nelle docs (`galactic-feed:0.16`, «`0.16` (consigliata)») non è quella di `VERSION`.
+- la serie consigliata scritta nelle docs (`galactic-feed:0.17`, «`0.17` (consigliata)») non è quella di `VERSION`.
 
 Negli esempi si usano sempre dati inventati: domini `example.org`, persone e testate di fantasia, chiavi palesemente false.
 
@@ -164,11 +164,29 @@ Il workflow [Pulizia dei branch](../.github/workflows/pulizia-branch.yml) cancel
 
 Il giro completo parte ogni lunedì notte. Lanciato a mano da **Actions → Pulizia dei branch → Run workflow** parte in **prova**: il riepilogo del job elenca cosa cancellerebbe e perché, senza cancellare; togli la spunta «prova» per farlo davvero. I numeri di giorni e i prefissi stanno in cima al workflow. Per tenere un branch per sempre, chiamalo `keep/…`.
 
+## App Android
+
+Il guscio Android (#99) sta in [`app-android/`](../app-android/): un progetto [Capacitor](https://capacitorjs.com/) che non contiene l'interfaccia. Al primo avvio mostra `app-android/www/index.html` per scegliere il server, poi carica l'interfaccia da lì, così l'app si aggiorna con l'immagine Docker. La parte nativa è in `app-android/android/app/src/main/java/`: `MainActivity` costruisce la configurazione con il server salvato, il plugin `GalacticServer` lo legge, lo salva e lo toglie.
+
+Il frontend sa di essere nell'app da `window.Capacitor` ([`frontend/src/lib/native.js`](../frontend/src/lib/native.js)): fuori dall'app non cambia niente.
+
+Il workflow [App Android](../.github/workflows/android.yml) costruisce l'APK a ogni PR che tocca `app-android/` o `VERSION` e lo allega come artifact. In locale servono Node, JDK 21 e l'Android SDK:
+
+```bash
+cd app-android && npm ci && npx cap sync android
+```
+
+```bash
+cd app-android/android && ./gradlew assembleDebug
+```
+
+L'APK prende la versione da `VERSION` (`versionName`, e `versionCode` = MAGGIORE×10000 + MINORE×100 + CORRETTIVA); `scripts/release.py bump` aggiorna anche `app-android/package.json`.
+
 ## Immagini Docker
 
 Le immagini sono su GitHub Container Registry: `ghcr.io/tehmaat/galactic-feed`.
 
-- `0.16` e `0.16.0`: le versioni pubblicate (vedi [Aggiornare e backup](aggiornare-e-backup.md#versioni-e-serie));
+- `0.17` e `0.17.0`: le versioni pubblicate (vedi [Aggiornare e backup](aggiornare-e-backup.md#versioni-e-serie));
 - `latest`: l'ultima versione del ramo principale;
 - `sha-xxxxxxx`: un commit preciso.
 

@@ -1,0 +1,52 @@
+name: App Android
+
+# Costruisce l'APK del guscio Capacitor (app-android/, #99) e lo allega all'esecuzione come artifact.
+# Per ora è un APK di prova firmato con la chiave di debug: la firma per le release arriva dopo.
+
+on:
+  pull_request:
+    paths:
+      - "app-android/**"
+      - "VERSION"
+      - ".github/workflows/android.yml"
+  push:
+    branches: [main]
+    paths:
+      - "app-android/**"
+      - "VERSION"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app-android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: app-android/package-lock.json
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - run: npx cap sync android
+      - name: APK di prova
+        working-directory: app-android/android
+        run: ./gradlew --no-daemon assembleDebug
+      - name: Nome con la versione
+        run: |
+          v="$(cat ../VERSION)"
+          mv android/app/build/outputs/apk/debug/app-debug.apk "galactic-feed-${v}-prova.apk"
+          echo "APK=galactic-feed-${v}-prova.apk" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: galactic-feed-apk
+          path: app-android/${{ env.APK }}
+          retention-days: 14

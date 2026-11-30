@@ -10,6 +10,7 @@
   import { disablePush, enablePush, isIos, isStandalone, syncPush, testPush as sendTestPush } from "../lib/push.js";
   import { api } from "../lib/api.js";
   import { APP_VERSION, applyUpdate, checkForUpdate, pwa } from "../lib/pwa.svelte.js";
+  import { changeServer, isNativeApp, nativeServer } from "../lib/native.js";
   import { ACCENTS, DARK_STYLES, LIGHT_STYLES, FONTS, SIZES, countryName, timeAgoLong } from "../lib/format.js";
   import { allPresets, ask, data, editionConfigs, loadEditionConfigs, logout, openPage, openSheet, savePrefs, session, setEditionConfigs, setFilter, switchTab, systemAccentState, toast, ui } from "../lib/store.svelte.js";
 
@@ -19,6 +20,9 @@
   let sessions = $state([]);
   let pw = $state({ current: "", next: "", repeat: "" });
   let pwError = $state("");
+  // App Android (#99): server in uso e versione dell'app installata.
+  let native = $state(null);
+  if (isNativeApp) nativeServer().then((info) => (native = info));
 
   // A ogni apertura si riparte dalla prima schermata.
   $effect(() => {
@@ -483,6 +487,11 @@
         <div class="set-row"><span>Versione dell'app</span><span class="val">{APP_VERSION || "—"}</span></div>
         {#if session.version && session.version !== APP_VERSION}
           <div class="set-row"><span>Versione del server</span><span class="val">{session.version}</span></div>
+        {/if}
+        {#if native}
+          <div class="set-row"><span>App Android</span><span class="val">{native.version || "—"}</span></div>
+          <div class="set-row"><span>Server</span><span class="val">{native.url?.replace(/^https?:\/\//, "")}</span></div>
+          <button type="button" class="link-row" onclick={() => ask("L'app torna alla schermata iniziale per scegliere un altro indirizzo.", { title: "Cambiare server?", action: "Cambia server", danger: false }).then((ok) => ok && changeServer())}><Icon name="devices" />Cambia server</button>
         {/if}
         {#if pwa.ready}
           <button type="button" class="link-row" onclick={applyUpdate}><Icon name="refresh" />Aggiorna alla nuova versione</button>

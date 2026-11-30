@@ -4,6 +4,14 @@ Tutte le versioni di Galactic Feed, dalla più recente. I numeri seguono [semver
 
 Per aggiornare basta scaricare la nuova immagine: le modifiche al database si applicano da sole all'avvio. Prima di saltare a una nuova versione minore conviene fare una copia del volume `/data` (vedi [Aggiornare e backup](docs/aggiornare-e-backup.md)).
 
+## [0.17.0] – 2026-11-30
+
+### Novità
+- **App Android, prima prova** (#99): un APK costruito con Capacitor che apre Galactic Feed dal tuo server. Al primo avvio chiede l'indirizzo (per esempio `https://notizie.example.org`), poi carica l'interfaccia da lì: quando aggiorni l'immagine Docker si aggiorna anche l'app. Disegna sotto la barra di stato, con le icone chiare o scure secondo il tema; se il server non risponde propone «Riprova» o «Cambia server», e in **Impostazioni → Informazioni** ci sono la versione dell'app, il server in uso e **Cambia server**. Per ora è un APK di prova, senza notifiche: si scarica dalla pull request e serve a provare il guscio sui telefoni veri.
+
+### Da sapere per aggiornare
+- Il `docker-compose.yml` d'esempio ora usa `:0.17`: chi ha `:0.16` deve cambiare il numero per ricevere le novità (con `:0.16` arrivano solo le correzioni della 0.16).
+
 ## [0.16.0] – 2026-11-27
 
 ### Novità

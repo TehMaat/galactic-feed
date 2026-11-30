@@ -30,6 +30,9 @@ PACKAGE = ROOT / "frontend" / "package.json"
 LOCK = ROOT / "frontend" / "package-lock.json"
 CHANGELOG = ROOT / "CHANGELOG.md"
 COMPOSE = ROOT / "docker-compose.yml"
+# Guscio Android (#99): l'APK prende la stessa versione (versionName lo legge da VERSION).
+ANDROID = ROOT / "app-android" / "package.json"
+ANDROID_LOCK = ROOT / "app-android" / "package-lock.json"
 
 
 def read_version() -> str:
@@ -40,11 +43,15 @@ def package_versions() -> dict[str, str]:
     """La versione scritta in ogni file che ne ha una copia."""
     pyproject = re.search(r'^version\s*=\s*"([^"]+)"', PYPROJECT.read_text(encoding="utf-8"), re.M)
     lock = json.loads(LOCK.read_text(encoding="utf-8"))
+    android_lock = json.loads(ANDROID_LOCK.read_text(encoding="utf-8"))
     return {
         "backend/pyproject.toml": pyproject.group(1) if pyproject else "",
         "frontend/package.json": json.loads(PACKAGE.read_text(encoding="utf-8"))["version"],
         "frontend/package-lock.json": lock["version"],
         "frontend/package-lock.json (packages)": lock["packages"][""]["version"],
+        "app-android/package.json": json.loads(ANDROID.read_text(encoding="utf-8"))["version"],
+        "app-android/package-lock.json": android_lock["version"],
+        "app-android/package-lock.json (packages)": android_lock["packages"][""]["version"],
     }
 
 
@@ -97,13 +104,14 @@ def bump(version: str) -> None:
         re.sub(r'^version\s*=\s*"[^"]+"', f'version = "{version}"', PYPROJECT.read_text(encoding="utf-8"), count=1, flags=re.M),
         encoding="utf-8",
     )
-    package = json.loads(PACKAGE.read_text(encoding="utf-8"))
-    package["version"] = version
-    PACKAGE.write_text(json.dumps(package, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    lock = json.loads(LOCK.read_text(encoding="utf-8"))
-    lock["version"] = version
-    lock["packages"][""]["version"] = version
-    LOCK.write_text(json.dumps(lock, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    for package_file, lock_file in ((PACKAGE, LOCK), (ANDROID, ANDROID_LOCK)):
+        package = json.loads(package_file.read_text(encoding="utf-8"))
+        package["version"] = version
+        package_file.write_text(json.dumps(package, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        lock = json.loads(lock_file.read_text(encoding="utf-8"))
+        lock["version"] = version
+        lock["packages"][""]["version"] = version
+        lock_file.write_text(json.dumps(lock, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     # Il docker-compose.yml d'esempio usa la serie MAGGIORE.MINORE (riceve le correttive da solo).
     major, minor = SEMVER.match(version).groups()[:2]
     if not SEMVER.match(version).group(4):

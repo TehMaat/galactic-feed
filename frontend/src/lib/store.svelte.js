@@ -5,6 +5,7 @@ import { disablePush, setBadge } from "./push.js";
 import { clearAll, enqueue, flushQueue, hasPending, overlay, prepareForUser, refreshCopy, syncSaved } from "./offline.js";
 import { accentVars, applyCustomAccent } from "./color.js";
 import { neighbour } from "./keys.js";
+import { syncSystemBars } from "./native.js";
 
 // Le Impostazioni e l'Amministrazione sono pagine come le altre sezioni (non finestre sopra l'app).
 const TABS = {
@@ -367,6 +368,7 @@ export function applyTheme(theme, dark = "notte", light = "neutro") {
   remember("gf-theme", theme || "auto");
   remember("gf-dark", dark);
   remember("gf-light", light);
+  syncSystemBars();
 }
 
 // Aspetto (data-* su <html>, letti dal CSS in base.css). Il valore predefinito toglie l'attributo.
