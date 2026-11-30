@@ -1,0 +1,14 @@
+sequenceDiagram
+  actor U as User
+  participant A as Galactic Feed
+  participant P as OIDC provider
+  U->>A: Taps «Sign in with …»
+  Note over A: Prepares state,<br/>nonce and PKCE
+  A->>P: Redirects to the sign-in page
+  U->>P: Signs in with their account
+  P->>A: Comes back with a one-time code
+  A->>P: Exchanges the code (client secret + PKCE)
+  P-->>A: Signed ID token
+  Note over A: Checks signature, issuer,<br/>audience and nonce
+  Note over A: Finds the account,<br/>links it or creates it
+  A-->>U: Session open

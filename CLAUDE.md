@@ -21,16 +21,18 @@ Queste regole valgono in tutti i repo di TehMaat e arrivano da `TehMaat/unified-
 
 Galactic Feed è un lettore di notizie self-hosted: backend Python in `backend/`, PWA in `frontend/`, app Android (Capacitor) in `app-android/`, un solo container Docker.
 
-- **Versione**: si alza con `python3 scripts/release.py bump minor|patch` (vedi le eccezioni). Con una versione minore si aggiornano i numeri della serie consigliata (`0.19`, «da 0.18 a 0.19»…) nel `README.md`, in `docs/installazione.md`, `docs/aggiornare-e-backup.md` e `docs/sviluppo.md`, e «Upgrade notes» dice che il `docker-compose.yml` usa la serie nuova. Controlli: `python3 scripts/release.py check` e `python3 scripts/docs.py check`. Il job «versione» del workflow Test fallisce se una PR che cambia l'app (`backend/app`, `frontend/src`, `frontend/public`, `frontend/index.html`, `Dockerfile`, dipendenze) non alza la versione.
-- **Docs** (indice `docs/README.md`), controllate da `python3 scripts/docs.py check` nel job «documenti»:
-  - ogni variabile letta in `backend/app` sta nella tabella di `docs/configurazione.md`, con predefinito, uso ed esempio;
-  - diagrammi in Mermaid in `docs/diagrammi/<nome>.mmd`, rigenerati con `python3 scripts/docs.py diagrammi` (con un Chromium già installato `PUPPETEER_EXECUTABLE_PATH`); nelle pagine con `<picture>`, `-scuro.svg` e `-chiaro.svg`. Se non riesci, il workflow «Diagrammi» li disegna sulla PR;
-  - screenshot: `cd frontend && npm run build && npx playwright test -c playwright.screenshots.config.js` (in `docs/img/screenshot/`); una schermata nuova è uno `shot()` in `frontend/screenshots/screenshots.spec.js`. Dopo il merge il workflow «Screenshot» li rifà e apre una PR se cambiano;
-  - `docs/come-e-fatto.md` si aggiorna quando cambia il modo di lavorare.
+- **Versione**: si alza con `python3 scripts/release.py bump minor|patch` (vedi le eccezioni). Con una versione minore si aggiornano i numeri della serie consigliata (`0.19`, «da 0.18 a 0.19»…) nei due README e in `installation.md`, `upgrade-and-backup.md` e `development.md` di `docs/en/` e `docs/it/`, e «Upgrade notes» dice che il `docker-compose.yml` usa la serie nuova. Controlli: `python3 scripts/release.py check` e `python3 scripts/docs.py check`. Il job «versione» del workflow Test fallisce se una PR che cambia l'app (`backend/app`, `frontend/src`, `frontend/public`, `frontend/index.html`, `Dockerfile`, dipendenze) non alza la versione.
+- **Docs** in inglese e in italiano (indici `docs/en/README.md` e `docs/it/README.md`, stessi nomi di file), controllate da `python3 scripts/docs.py check` nel job «documenti»:
+  - ogni variabile letta in `backend/app` sta nella tabella di `configuration.md`, in tutte e due le lingue, con predefinito, uso ed esempio;
+  - diagrammi in Mermaid in `docs/diagrams/<nome>.<lingua>.mmd`, rigenerati con `python3 scripts/docs.py diagrammi` (con un Chromium già installato `PUPPETEER_EXECUTABLE_PATH`) in `docs/img/diagrams/<nome>.<lingua>-light.svg` e `-dark.svg`; nelle pagine con `<picture>`. Se non riesci, il workflow «Diagrammi» li disegna sulla PR;
+  - screenshot: `cd frontend && npm run build && npx playwright test -c playwright.screenshots.config.js` (in `docs/img/screenshot/it/`); una schermata nuova è uno `shot()` in `frontend/screenshots/screenshots.spec.js`. Dopo il merge il workflow «Screenshot» li rifà e apre una PR se cambiano;
+  - `how-its-made.md` si aggiorna quando cambia il modo di lavorare;
+  - banner e anteprima del link: dati in `.github/progetto.json`, `node .github/standard/immagini.mjs`.
 - **Rilascio**: al merge su `main` il workflow «Immagine Docker» pubblica le immagini `X.Y.Z`, `X.Y` e `latest`, il tag e la release.
 
 ## Eccezioni allo standard
 
 - **Bump con `scripts/release.py`** invece di `bump.py`: aggiorna anche `backend/pyproject.toml`, l'app Android e la serie del `docker-compose.yml` d'esempio. `bump.py controlla` resta valido.
-- **Una lingua sola**: README, docs e interfaccia sono solo in italiano finché non si chiude #109. Fino ad allora le docs mantengono i nomi e la struttura di oggi (`docs/*.md`, `docs/img/screenshot/`, `docs/img/diagrammi/`).
+- **Interfaccia e screenshot solo in italiano** finché non si chiude #116: le docs in inglese usano gli screenshot di `docs/img/screenshot/it/`.
+- **`docs/storia/`** (l'analisi iniziale) resta in italiano: è un documento d'archivio.
 - **CHANGELOG**: le voci fino alla 0.19.0 restano in italiano; dalla versione successiva si scrivono in inglese.

@@ -3,7 +3,7 @@ import { defineConfig } from "@playwright/test";
 // Screenshot della documentazione (#55), con dati inventati (vedi screenshots/server.mjs).
 // Prima serve la PWA compilata: npm run build. Poi:
 //   npx playwright test -c playwright.screenshots.config.js
-// Le immagini finiscono in docs/img/screenshot/.
+// Le immagini finiscono in docs/img/screenshot/it/.
 export default defineConfig({
   testDir: "screenshots",
   fullyParallel: false,

@@ -1,14 +1,14 @@
 name: Diagrammi
 
-# Sulle PR che cambiano un diagramma (docs/diagrammi/*.mmd) rigenera le immagini SVG chiare e
-# scure in docs/img/diagrammi/ e le aggiunge al branch della PR (#55). Così il job «documenti»
+# Sulle PR che cambiano un diagramma (docs/diagrams/*.mmd) rigenera le immagini SVG chiare e
+# scure in docs/img/diagrams/ e le aggiunge al branch della PR (#55). Così il job «documenti»
 # del workflow Test, che controlla che immagini e sorgenti coincidano, torna verde da solo.
 # A mano rigenera i diagrammi del branch scelto.
 
 on:
   pull_request:
     paths:
-      - docs/diagrammi/**
+      - docs/diagrams/**
       - scripts/docs.py
   workflow_dispatch:
 
@@ -45,7 +45,7 @@ jobs:
       - name: Commit sul branch, se sono cambiati
         id: commit
         run: |
-          git add docs/img/diagrammi
+          git add docs/img/diagrams
           if git diff --cached --quiet; then
             echo "Diagrammi già aggiornati."
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -53,7 +53,7 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Diagrammi rigenerati dai sorgenti in docs/diagrammi"
+          git commit -m "Diagrammi rigenerati dai sorgenti in docs/diagrams"
           git push
           echo "changed=true" >> "$GITHUB_OUTPUT"
       - name: Test sul branch

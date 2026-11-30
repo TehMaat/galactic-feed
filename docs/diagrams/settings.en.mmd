@@ -1,0 +1,5 @@
+flowchart LR
+  q1{"Chosen in<br/>Administration?"} -- yes --> p("The panel's value wins")
+  q1 -- no --> q2{"Is the environment<br/>variable set?"}
+  q2 -- yes --> e("The variable wins")
+  q2 -- no --> d("The default applies")

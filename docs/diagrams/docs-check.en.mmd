@@ -1,0 +1,10 @@
+flowchart LR
+  pr("A PR changes the app") --> regole("CLAUDE.md:<br/>docs in the same PR")
+  regole --> job{"«documenti» job"}
+  job --> v("Variables in the code<br/>= table in the docs")
+  job --> l("Links and images<br/>that exist")
+  job --> d("Diagrams regenerated<br/>from their sources")
+  job --> a("Made-up data only")
+  job --> s("Recommended series<br/>= VERSION")
+  job --> lang("README and docs<br/>in both languages")
+  pr -. "on merge, if the<br/>interface changes" .-> foto("Screenshot workflow<br/>opens a PR")

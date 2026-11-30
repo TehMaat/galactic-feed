@@ -1,6 +1,6 @@
 # Galactic Feed · analisi
 
-> **Documento d'archivio.** L'analisi da cui è partito il progetto, a ottobre 2026. Alcune decisioni sono cambiate dopo (per esempio l'accesso con OIDC); com'è fatta l'app oggi è in [Architettura](../ARCHITETTURA.md) e nel resto della [documentazione](../README.md).
+> **Documento d'archivio.** L'analisi da cui è partito il progetto, a ottobre 2026. Alcune decisioni sono cambiate dopo (per esempio l'accesso con OIDC); com'è fatta l'app oggi è in [Architettura](../it/architecture.md) e nel resto della [documentazione](../it/README.md).
 
 Stato: **requisiti confermati il 31/10/2026**, dopo le risposte alle domande della prima bozza. La strada scelta è la **A: tutto su misura**.
 
@@ -39,8 +39,8 @@ Un lettore di notizie self-hosted, multiutente e di sola lettura:
 Il telefono non fa lavoro pesante: su iOS una PWA non può aggiornarsi in background. Il server scarica, filtra e compone; la PWA mostra il risultato e riceve le notifiche.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../img/diagrammi/architettura-scuro.svg">
-  <img alt="Architettura di Galactic Feed: dispositivi, reverse proxy, container e servizi su Internet" src="../img/diagrammi/architettura-chiaro.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="../img/diagrams/architecture.it-dark.svg">
+  <img alt="Architettura di Galactic Feed: dispositivi, reverse proxy, container e servizi su Internet" src="../img/diagrams/architecture.it-light.svg">
 </picture>
 
 Ogni feed viene scaricato **una volta sola** anche se lo seguono più utenti. Filtri, edizioni e notifiche invece sono calcolati per ogni utente.

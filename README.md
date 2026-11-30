@@ -1,44 +1,51 @@
-# Galactic Feed
+<p align="right"><b>English</b> · <a href="README.it.md">Italiano</a></p>
 
-[![Versione](https://img.shields.io/github/v/release/TehMaat/galactic-feed?label=versione&color=0B6E5F)](CHANGELOG.md)
-[![Test](https://github.com/TehMaat/galactic-feed/actions/workflows/test.yml/badge.svg)](https://github.com/TehMaat/galactic-feed/actions/workflows/test.yml)
-[![Immagine Docker](https://img.shields.io/badge/ghcr.io-galactic--feed-1B2236)](docs/installazione.md)
-[![Licenza AGPL-3.0](https://img.shields.io/badge/licenza-AGPL--3.0-blue)](LICENSE)
-[![Full Vibe Coded](https://img.shields.io/badge/Full-Vibe%20Coded-8a2be2)](docs/come-e-fatto.md)
-
-Lettore di notizie self-hosted e multiutente. Il server raccoglie feed RSS/Atom e canali YouTube, sceglie le notizie che ti interessano con parole chiave o con l'AI e toglie i doppioni. Se vuoi, agli orari che scegli compone un'**Edizione** in stile giornale e ti avvisa con una notifica. Le leggi da una PWA per telefono, tablet e computer, anche offline.
+<p align="center"><img src="docs/img/banner.en.jpg" alt="Galactic Feed: a self-hosted, multi-user news reader, with feeds and YouTube channels picked by keywords or AI and served as a newspaper-style Edition"></p>
 
 <p align="center">
-  <img src="docs/img/screenshot/oggi-telefono-chiaro.webp" width="230" alt="Oggi sul telefono, tema chiaro: un'Edizione e il Notiziario">
-  <img src="docs/img/screenshot/edizione-telefono-chiaro.webp" width="230" alt="L'Edizione del mattino sul telefono">
-  <img src="docs/img/screenshot/articolo-telefono-scuro.webp" width="230" alt="Un articolo aperto sul telefono, tema scuro">
+  <a href="https://github.com/TehMaat/galactic-feed/releases"><img src="https://img.shields.io/github/v/release/TehMaat/galactic-feed?label=version&color=0B6E5F" alt="Version"></a>
+  <a href="https://github.com/TehMaat/galactic-feed/actions/workflows/test.yml"><img src="https://github.com/TehMaat/galactic-feed/actions/workflows/test.yml/badge.svg" alt="Tests"></a>
+  <a href="docs/en/installation.md"><img src="https://img.shields.io/badge/ghcr.io-galactic--feed-1B2236" alt="Docker image"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="License AGPL-3.0"></a>
+  <a href="docs/en/how-its-made.md"><img src="https://img.shields.io/badge/Full-Vibe%20Coded-8a2be2" alt="Full Vibe Coded"></a>
+</p>
+
+> [!NOTE]
+> **Full Vibe Coded.** Galactic Feed is written entirely with AI (Claude Code), while a person decides what to do, tries it and approves it. [How it's made](docs/en/how-its-made.md).
+
+<p align="center">
+  <img src="docs/img/screenshot/it/oggi-telefono-light.webp" width="230" alt="Today on the phone, light theme: an Edition and the News feed">
+  <img src="docs/img/screenshot/it/edizione-telefono-light.webp" width="230" alt="The morning Edition on the phone">
+  <img src="docs/img/screenshot/it/articolo-telefono-dark.webp" width="230" alt="An open article on the phone, dark theme">
 </p>
 
 <p align="center">
-  <img src="docs/img/screenshot/oggi-computer-scuro.webp" width="700" alt="Notiziario e lettura affiancati sul computer, tema scuro">
+  <img src="docs/img/screenshot/it/oggi-computer-dark.webp" width="700" alt="News feed and reader side by side on the computer, dark theme">
 </p>
 
-<sub>Screenshot con dati inventati: testate, articoli e persone non esistono.</sub>
+<sub>Screenshots with made-up data: newspapers, articles and people don't exist. The interface is in Italian for now.</sub>
 
-## Cosa sa fare
+## What it does
 
-- **Fonti**: siti, feed RSS/Atom e canali YouTube, in cartelle, con import ed export OPML. Ogni feed si scarica una volta sola, anche se lo seguono in tanti.
-- **Per te**: interessi con parole chiave e gruppi di parole pronti, parole silenziate, filtro con l'AI (locale o cloud), unione dei doppioni.
-- **Edizioni**: una selezione in stile giornale, agli orari e nei giorni che scegli, con regole per tag, cartelle, nazioni e argomenti.
-- **Lettura**: testo completo anche quando il feed dà solo un estratto, riassunti con l'AI, salvati e ultimi 300 letti disponibili offline.
-- **Notifiche** push per le cartelle importanti, con il numero di non letti sull'icona.
-- **Multiutente**: inviti, amministrazione da GUI, accesso con un provider OIDC (Authentik, Authelia, Keycloak, Pocket ID…).
-- **Aspetto**: tema chiaro, scuro e nero per OLED, otto colori, font ad alta leggibilità.
-- **Un solo container** Docker per amd64, arm64 (Raspberry Pi 4/5, Mac Apple Silicon) e armv7. I dati stanno in un file SQLite nel volume `/data`.
+A self-hosted, multi-user news reader. The server collects RSS/Atom feeds and YouTube channels, picks the news you care about with keywords or AI and removes duplicates. If you like, at the times you choose it puts together a newspaper-style **Edition** and sends you a notification. You read them in a PWA for phone, tablet and computer, offline too.
 
-Interfaccia e documentazione in italiano.
+- **Sources**: sites, RSS/Atom feeds and YouTube channels, in folders, with OPML import and export. Every feed is downloaded once, even if many people follow it.
+- **For you**: interests with keywords and ready-made word groups, muted words, AI filter (local or cloud), merging of duplicates.
+- **Editions**: a newspaper-style selection, at the times and on the days you choose, with rules for tags, folders, countries and topics.
+- **Reading**: full text even when the feed only gives an excerpt, AI summaries, saved articles and the last 300 read available offline.
+- **Push notifications** for the important folders, with the unread count on the icon.
+- **Multi-user**: invitations, administration from the interface, sign-in with an OIDC provider (Authentik, Authelia, Keycloak, Pocket ID…).
+- **Look**: light, dark and black-for-OLED themes, eight colors, a high-legibility font.
+- **One Docker container** for amd64, arm64 (Raspberry Pi 4/5, Apple Silicon Macs) and armv7. The data lives in an SQLite file in the `/data` volume.
 
-## Installazione in 3 passi
+Documentation in English and Italian; the interface is in Italian for now.
 
-Serve Docker con il plugin Compose.
+## Quick start
 
-1. Scarica il [`docker-compose.yml`](docker-compose.yml) in una cartella e cambia `PUBLIC_URL` con l'indirizzo da cui aprirai l'app (per esempio `https://notizie.example.org`). L'immagine è `ghcr.io/tehmaat/galactic-feed:0.19`.
-2. Avvia e leggi il codice di primo avvio nel log:
+You need Docker with the Compose plugin.
+
+1. Download [`docker-compose.yml`](docker-compose.yml) into a folder and set `PUBLIC_URL` to the address you'll open the app from (for example `https://news.example.org`). The image is `ghcr.io/tehmaat/galactic-feed:0.19`.
+2. Start it and read the first-start code in the log:
 
    ```bash
    docker compose up -d
@@ -48,32 +55,32 @@ Serve Docker con il plugin Compose.
    docker compose logs galactic-feed
    ```
 
-3. Apri l'indirizzo, inserisci il codice e crea il tuo account: sei l'amministratore. Gli altri li inviti da **Amministrazione → Utenti e inviti**.
+3. Open the address, enter the code and create your account: you are the administrator. You invite the others from **Amministrazione → Utenti e inviti** (Administration → Users and invitations).
 
-Tutti i modi di installarlo (volume o cartella, `docker run`, Raspberry Pi, dietro un reverse proxy, da sorgente) sono in [docs/installazione.md](docs/installazione.md).
+Every way to install it (volume or folder, `docker run`, Raspberry Pi, behind a reverse proxy, from source) is in [docs/en/installation.md](docs/en/installation.md).
 
-## Dove trovo…
+## Documentation
 
-| Cerco | Pagina |
+| Looking for | Page |
 |---|---|
-| Installare, primo avvio, Raspberry Pi | [Installazione](docs/installazione.md) |
-| Variabili d'ambiente e impostazioni | [Configurazione](docs/configurazione.md) |
-| Aggiornare, copia dei dati, ripristino | [Aggiornare e backup](docs/aggiornare-e-backup.md) |
-| HTTPS, Caddy, Nginx, Traefik, proxy con login | [Dietro un reverse proxy](docs/reverse-proxy.md) |
-| Entrare con Authentik, Authelia, Keycloak… | [Accesso con OIDC](docs/accesso-oidc.md) |
-| AI, Edizioni e notifiche | [AI, Edizioni e notifiche](docs/ai-edizioni-notifiche.md) |
-| Interessi, tag, nazioni, aspetto, lettura | [Usare l'app](docs/usare-l-app.md) |
-| Installare l'app su iPhone e Android | [L'app sul telefono](docs/app-sul-telefono.md) |
-| Qualcosa non va | [Risoluzione dei problemi](docs/risoluzione-problemi.md) |
-| Come è fatto il codice | [Architettura](docs/ARCHITETTURA.md) · [Sviluppo](docs/sviluppo.md) |
-| Novità di ogni versione | [CHANGELOG.md](CHANGELOG.md) |
+| Installing, first start, Raspberry Pi | [Installation](docs/en/installation.md) |
+| Environment variables and settings | [Configuration](docs/en/configuration.md) |
+| Upgrading, copying the data, restoring | [Upgrading and backup](docs/en/upgrade-and-backup.md) |
+| HTTPS, Caddy, Nginx, Traefik, proxy with a login | [Behind a reverse proxy](docs/en/reverse-proxy.md) |
+| Signing in with Authentik, Authelia, Keycloak… | [Sign-in with OIDC](docs/en/oidc-login.md) |
+| AI, Editions and notifications | [AI, Editions and notifications](docs/en/ai-editions-notifications.md) |
+| Interests, tags, countries, look, reading | [Using the app](docs/en/usage.md) |
+| Installing the app on iPhone and Android | [The app on your phone](docs/en/phone-app.md) |
+| Something doesn't work | [Troubleshooting](docs/en/troubleshooting.md) |
+| How the code is made | [Architecture](docs/en/architecture.md) · [Development](docs/en/development.md) |
+| What's new in each version | [CHANGELOG.md](CHANGELOG.md) |
 
-L'indice completo è in [docs/README.md](docs/README.md).
+The full index is in [docs/en/README.md](docs/en/README.md).
 
-## Come è fatto
+## How it's made
 
-Galactic Feed è **Full Vibe Coded**: codice, test, workflow e documentazione li scrive l'AI (Claude Code), mentre una persona decide cosa fare, prova e approva. Ogni modifica parte da una issue e arriva come pull request, con test automatici, numero di versione e note nel [CHANGELOG](CHANGELOG.md) obbligatori; le regole per l'AI sono in [`CLAUDE.md`](CLAUDE.md). È un progetto personale: usalo sapendo com'è fatto. I dettagli sono in [Come è fatto](docs/come-e-fatto.md).
+Galactic Feed is **Full Vibe Coded**: code, tests, workflows and documentation are written by AI (Claude Code), while a person decides what to do, tries it and approves it. Every change starts from an issue and arrives as a pull request, with automated tests, a version number and changelog notes required; the rules for the AI are in [`CLAUDE.md`](CLAUDE.md). It is a personal project: use it knowing how it's made. The details are in [How it's made](docs/en/how-its-made.md).
 
-## Licenza
+## License
 
-[AGPL-3.0](LICENSE): puoi usare, studiare, modificare e condividere Galactic Feed; se distribuisci una versione modificata, o la offri come servizio in rete, ne condividi il codice con la stessa licenza.
+[AGPL-3.0](LICENSE): you can use, study, change and share Galactic Feed; if you distribute a changed version, or offer it as a service over a network, you share its source code under the same license.

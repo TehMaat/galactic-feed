@@ -42,7 +42,7 @@ jobs:
           echo "Versione $before → $after."
 
   # La documentazione non resta indietro (#55): variabili, link, diagrammi, dati inventati, badge,
-  # serie consigliata. Vedi docs/sviluppo.md, «Documentazione sempre aggiornata».
+  # serie consigliata. Vedi docs/it/development.md, «Documentazione sempre aggiornata».
   documenti:
     runs-on: ubuntu-latest
     steps:

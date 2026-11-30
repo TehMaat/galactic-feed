@@ -1,0 +1,35 @@
+flowchart TB
+  subgraph dispositivi["Devices"]
+    direction LR
+    tel("Phone and tablet<br/>installed PWA")
+    pc("Computer<br/>browser or PWA")
+  end
+
+  proxy("Reverse proxy · HTTPS<br/>Caddy, Traefik, Nginx…")
+
+  subgraph container["galactic-feed container · port 8080"]
+    direction TB
+    web("REST API and PWA<br/>accounts · sessions · manifest · sw.js")
+    sched("Scheduler<br/>every minute")
+    fetch("Fetcher<br/>RSS · Atom · YouTube")
+    filtri("Filters for each user<br/>keywords · AI · duplicates")
+    ediz("Editions<br/>at the chosen times")
+    push("Web Push")
+    db[("SQLite + FTS5 search<br/>/data volume")]
+    sched --> fetch --> filtri --> db
+    filtri --> ediz
+    filtri --> push
+    web <--> db
+  end
+
+  subgraph internet["Internet"]
+    direction LR
+    siti("Sites and channels<br/>public feeds")
+    ai("Optional AI<br/>Ollama · Anthropic · OpenAI")
+    servizi("Browser<br/>push services")
+  end
+
+  dispositivi <--> proxy <--> web
+  fetch --> siti
+  filtri -.-> ai
+  push --> servizi

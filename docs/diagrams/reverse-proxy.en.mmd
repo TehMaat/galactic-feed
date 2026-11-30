@@ -1,0 +1,5 @@
+flowchart LR
+  utente("Browser or PWA<br/>news.example.org") -- HTTPS --> proxy("Reverse proxy<br/>HTTPS certificate")
+  proxy -- "HTTP · Host<br/>X-Forwarded-Proto<br/>X-Forwarded-For" --> app("galactic-feed:8080")
+  proxy -. "if the proxy asks for a login,<br/>always leave open" .-> aperti("/manifest.webmanifest<br/>/sw.js<br/>/icons/*")
+  aperti -.-> app

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Documentazione di Galactic Feed: diagrammi e controlli (#55).
 
-    python3 scripts/docs.py diagrammi     # docs/diagrammi/*.mmd → docs/img/diagrammi/*-chiaro.svg e *-scuro.svg
+    python3 scripts/docs.py diagrammi     # docs/diagrams/<nome>.<lingua>.mmd → docs/img/diagrams/<nome>.<lingua>-light.svg e -dark.svg
     python3 scripts/docs.py diagrammi --tutti   # …ridisegnando anche quelli già aggiornati
     python3 scripts/docs.py check         # le docs sono in ordine? (lo fa anche il job «documenti» dei test)
 
-I diagrammi si scrivono in Mermaid in docs/diagrammi/ e diventano immagini SVG, una per il tema
+I diagrammi si scrivono in Mermaid in docs/diagrams/, uno per lingua, e diventano immagini SVG, una per il tema
 chiaro e una per lo scuro, che si vedono ovunque (GitHub, GHCR, un editor, offline). Per
 disegnarli serve Node: lo script usa @mermaid-js/mermaid-cli con npx, oppure il comando
 indicato in MMDC. Con un Chromium già installato si indica in PUPPETEER_EXECUTABLE_PATH.
@@ -14,10 +14,10 @@ Ogni SVG porta l'impronta (sha256) del suo sorgente e del tema: il controllo si 
 diagramma è cambiato senza rigenerare le immagini, senza bisogno di ridisegnarlo.
 
 Il controllo verifica anche:
-- che ogni variabile d'ambiente letta dal server sia nella tabella di docs/configurazione.md, e viceversa;
+- che ogni variabile d'ambiente letta dal server sia nella tabella di docs/en/configuration.md e docs/it/configuration.md, e viceversa;
 - che i link interni (file, immagini, ancore) di README e docs portino da qualche parte;
 - che non ci siano dati reali: indirizzi IP fuori da quelli di documentazione, email e host di casa;
-- che il badge «Full Vibe Coded» ci sia nel README e nell'indice delle docs (#53);
+- che il badge «Full Vibe Coded» ci sia nei due README e nei due indici delle docs (#53);
 - che la serie consigliata (per esempio 0.10) scritta nelle docs sia quella di VERSION.
 """
 
@@ -37,14 +37,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
-SOURCES = DOCS / "diagrammi"
-IMAGES = DOCS / "img" / "diagrammi"
+SOURCES = DOCS / "diagrams"
+IMAGES = DOCS / "img" / "diagrams"
 MERMAID_CLI = "@mermaid-js/mermaid-cli@11.4.2"
 
 # Colori presi dall'app: verde petrolio come colore principale, blu notte per lo scuro.
 FONT = "Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
 THEMES = {
-    "chiaro": {
+    "light": {
         "theme": "base",
         "themeVariables": {
             "fontFamily": FONT,
@@ -78,7 +78,7 @@ THEMES = {
             "activationBorderColor": "#0B6E5F",
         },
     },
-    "scuro": {
+    "dark": {
         "theme": "base",
         "themeVariables": {
             "darkMode": True,
@@ -176,7 +176,7 @@ def render(everything: bool = False) -> int:
                 subprocess.run(cmd, check=True)
                 svg = out.read_text(encoding="utf-8")
                 # Id stabile (mmdc mette «my-svg»): uno per file, così più SVG nella stessa pagina non si pestano i piedi.
-                svg = svg.replace("my-svg", f"gf-{source.stem}-{tone}")
+                svg = svg.replace("my-svg", f"gf-{source.stem.replace('.', '-')}-{tone}")
                 rel = source.relative_to(ROOT).as_posix()
                 stamp = f"<!-- galactic-feed: {rel} sha256={fingerprint(source, tone)} -->\n"
                 out.write_text(stamp + svg.lstrip(), encoding="utf-8")
@@ -187,7 +187,7 @@ def render(everything: bool = False) -> int:
 # ---------- Controlli ----------
 
 def doc_files() -> list[Path]:
-    files = [ROOT / "README.md", ROOT / "CLAUDE.md", ROOT / "CHANGELOG.md"]
+    files = [ROOT / "README.md", ROOT / "README.it.md", ROOT / "CLAUDE.md", ROOT / "CHANGELOG.md"]
     files += sorted(p for p in DOCS.rglob("*.md"))
     return [p for p in files if p.exists()]
 
@@ -208,7 +208,7 @@ def check_diagrams() -> list[str]:
                 errors.append(f"{rel} non corrisponde a {source.relative_to(ROOT)}: rigenera con «python3 scripts/docs.py diagrammi».")
     for svg in sorted(IMAGES.glob("*.svg")):
         if svg not in expected:
-            errors.append(f"{svg.relative_to(ROOT)} non ha più il suo sorgente in docs/diagrammi/: toglilo.")
+            errors.append(f"{svg.relative_to(ROOT)} non ha più il suo sorgente in docs/diagrams/: toglilo.")
     return errors
 
 
@@ -229,18 +229,23 @@ def env_in_code() -> set[str]:
     return names
 
 
-def env_in_docs() -> set[str]:
-    """Le variabili nella prima colonna delle tabelle di docs/configurazione.md."""
-    path = DOCS / "configurazione.md"
+CONFIG_PAGES = [DOCS / "en" / "configuration.md", DOCS / "it" / "configuration.md"]
+
+
+def env_in_docs(path: Path) -> set[str]:
+    """Le variabili nella prima colonna delle tabelle di una pagina della configurazione."""
     if not path.exists():
         return set()
     return set(re.findall(r"^\|\s*`([A-Z][A-Z0-9_]+)`\s*\|", path.read_text(encoding="utf-8"), re.M))
 
 
 def check_env() -> list[str]:
-    code, docs = env_in_code(), env_in_docs()
-    errors = [f"La variabile {n} è letta dal server ma non è nella tabella di docs/configurazione.md." for n in sorted(code - docs)]
-    errors += [f"La variabile {n} è in docs/configurazione.md ma il server non la legge più." for n in sorted(docs - code)]
+    code = env_in_code()
+    errors = []
+    for page in CONFIG_PAGES:
+        docs, rel = env_in_docs(page), page.relative_to(ROOT)
+        errors += [f"La variabile {n} è letta dal server ma non è nella tabella di {rel}." for n in sorted(code - docs)]
+        errors += [f"La variabile {n} è in {rel} ma il server non la legge più." for n in sorted(docs - code)]
     return errors
 
 
@@ -338,7 +343,7 @@ BADGE = "Full Vibe Coded"
 
 def check_badge() -> list[str]:
     errors = []
-    for path in (ROOT / "README.md", DOCS / "README.md"):
+    for path in (ROOT / "README.md", ROOT / "README.it.md", DOCS / "en" / "README.md", DOCS / "it" / "README.md"):
         if not path.exists() or BADGE not in path.read_text(encoding="utf-8"):
             errors.append(f"{path.relative_to(ROOT)}: manca il badge «{BADGE}» (#53).")
     return errors
@@ -360,7 +365,7 @@ def check_series() -> list[str]:
         for found in re.findall(r"ghcr\.io/tehmaat/galactic-feed:(\d+\.\d+)(?![\d.])", text):
             if found != series:
                 errors.append(f"{where}: l'immagine usa la serie {found}, ma la versione è {version}: scrivi {series}.")
-        for found in re.findall(r"`(\d+\.\d+)` \(consigliata\)", text):
+        for found in re.findall(r"`(\d+\.\d+)` \((?:consigliata|recommended)\)", text):
             if found != series:
                 errors.append(f"{where}: la serie consigliata è scritta {found}, ma la versione è {version}: scrivi {series}.")
     return errors

@@ -62,7 +62,7 @@ jobs:
         uses: peter-evans/create-pull-request@v8
         with:
           branch: docs/screenshot
-          add-paths: docs/img/screenshot/*.webp
+          add-paths: docs/img/screenshot/**/*.webp
           commit-message: "Screenshot della documentazione aggiornati"
           title: "Screenshot aggiornati"
           body: |

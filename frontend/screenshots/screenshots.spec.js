@@ -1,6 +1,7 @@
 // Screenshot della documentazione (#55). Prepara un'istanza con dati inventati (utenti, cartelle,
 // fonti, interessi, un'Edizione) e fotografa le schermate principali su telefono e computer, in
-// chiaro e in scuro. Le immagini vanno in docs/img/screenshot/ in WebP, senza metadati.
+// chiaro e in scuro. Le immagini vanno in docs/img/screenshot/it/ in WebP, senza metadati, come
+// <schermata>-<dispositivo>-light|dark.webp (standard comune, .github/standard/readme.md).
 //
 //   npm run build && npx playwright test -c playwright.screenshots.config.js
 
@@ -11,7 +12,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const OUT = path.resolve(here, "..", "..", "docs", "img", "screenshot");
+const OUT = path.resolve(here, "..", "..", "docs", "img", "screenshot", "it");
 const LOG = path.join(os.tmpdir(), "galactic-feed-screenshots", "server.log");
 const SITE = "http://127.0.0.1:8198";
 const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
@@ -38,7 +39,8 @@ async function shot(page, name) {
     canvas.getContext("2d").drawImage(img, 0, 0);
     return canvas.toDataURL("image/webp", 0.86).split(",")[1];
   }, png.toString("base64"));
-  fs.writeFileSync(path.join(OUT, `${name}.webp`), Buffer.from(webp, "base64"));
+  const file = name.replace(/-chiaro$/, "-light").replace(/-scuro$/, "-dark");
+  fs.writeFileSync(path.join(OUT, `${file}.webp`), Buffer.from(webp, "base64"));
 }
 
 async function api(request, method, url, data) {
