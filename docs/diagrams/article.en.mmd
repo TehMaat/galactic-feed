@@ -1,0 +1,28 @@
+flowchart TB
+  start(["Every minute the scheduler<br/>picks the sources to check"])
+  scarica("Downloads the feed once<br/>even if many people follow it")
+  nuovi{"New articles?"}
+  fine(["Until the next check"])
+  testo{"Does the feed have<br/>the full text?"}
+  estrai("Extracts the text<br/>from the site's page")
+  doppi("Merges duplicates<br/>same link or similar title")
+  utenti("For each user<br/>who follows the source")
+  regole{"Interests,<br/>muted words, AI"}
+  perte("For you")
+  flusso("In the News feed")
+  zitto("Muted")
+  notifica("Notification<br/>if the folder is important")
+  edizione("In the next Edition")
+
+  start --> scarica --> nuovi
+  nuovi -- no --> fine
+  nuovi -- yes --> testo
+  testo -- yes --> doppi
+  testo -- no --> estrai --> doppi
+  doppi --> utenti --> regole
+  regole -- matches an interest --> perte
+  regole -- no rule --> flusso
+  regole -- muted word --> zitto
+  perte --> notifica
+  perte --> edizione
+  flusso --> edizione

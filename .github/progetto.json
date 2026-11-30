@@ -1,0 +1,10 @@
+{
+  "nome": "Galactic Feed",
+  "repo": "TehMaat/galactic-feed",
+  "logo": "docs/img/logo.svg",
+  "colori": ["#0f766e", "#042f2e", "#5eead4"],
+  "descrizione": {
+    "en": "A self-hosted, multi-user news reader: feeds and YouTube channels, picked by keywords or AI, served as a newspaper-style Edition.",
+    "it": "Un lettore di notizie self-hosted e multiutente: feed e canali YouTube, scelti con parole chiave o con l'AI, raccolti in un'Edizione in stile giornale."
+  }
+}

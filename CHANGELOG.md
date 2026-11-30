@@ -2,11 +2,12 @@
 
 Every version of Galactic Feed, newest first. Versions follow [semver](https://semver.org): `MAJOR.MINOR.PATCH`. While the version starts with `0.` the app is young: new features come with minor versions, fixes with patch versions.
 
-To upgrade, pull the new image: database changes apply by themselves at start. Before moving to a new minor version, make a copy of the `/data` volume (see [Aggiornare e backup](docs/aggiornare-e-backup.md)). Entries up to 0.19.0 are in Italian.
+To upgrade, pull the new image: database changes apply by themselves at start. Before moving to a new minor version, make a copy of the `/data` volume (see [Aggiornare e backup](docs/it/upgrade-and-backup.md)). Entries up to 0.19.0 are in Italian.
 
 ## [Unreleased]
 
 ### New
+- **Documentation in English**: README and every page of the docs in English and Italian, with a banner, the diagrams in both languages and a new logo (#114, #115).
 - **License**: Galactic Feed is released under the [AGPL-3.0](LICENSE) (#108).
 
 ## [0.19.0] – 2026-11-30

@@ -1,0 +1,15 @@
+flowchart TB
+  b(["A branch"]) --> p{"Main branch,<br/>protected or keep/*?"}
+  p -- yes --> resta1("Kept")
+  p -- no --> aperta{"Does it have an open PR?"}
+  aperta -- yes --> resta2("Kept")
+  aperta -- no --> recente{"Commits in the<br/>last 7 days?"}
+  recente -- yes --> resta3("Kept")
+  recente -- no --> merged{"PR merged, or everything<br/>already in main?"}
+  merged -- yes --> via1("Deleted")
+  merged -- no --> chiusa{"PR closed<br/>without merging?"}
+  chiusa -- "for 14 days" --> via2("Deleted")
+  chiusa -- "for less" --> resta4("Kept")
+  chiusa -- "no PR" --> vecchio{"Work branch<br/>idle for 30 days?"}
+  vecchio -- yes --> via3("Deleted")
+  vecchio -- no --> resta5("Kept")

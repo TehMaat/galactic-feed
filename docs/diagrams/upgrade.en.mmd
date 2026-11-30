@@ -1,0 +1,9 @@
+flowchart TB
+  q{"What changes?"}
+  q -- "fixes in the same series<br/>e.g. 0.10.0 → 0.10.1" --> pull("docker compose pull<br/>docker compose up -d")
+  q -- "new series<br/>e.g. 0.9 → 0.10" --> leggi("Read the CHANGELOG<br/>and «Upgrade notes»")
+  leggi --> copia("Copy the data<br/>of the /data volume")
+  copia --> tag("Change the number<br/>in docker-compose.yml")
+  tag --> pull
+  pull --> db("At start the database<br/>updates itself")
+  db --> pwa("Installed apps<br/>get the new version")

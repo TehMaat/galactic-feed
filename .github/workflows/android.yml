@@ -1,7 +1,7 @@
 name: App Android
 
 # Costruisce l'APK del guscio Capacitor (app-android/, #99) e lo allega all'esecuzione come artifact.
-# Con i secret ANDROID_KEYSTORE_* è firmato sempre con la stessa chiave (vedi docs/sviluppo.md, «App Android»).
+# Con i secret ANDROID_KEYSTORE_* è firmato sempre con la stessa chiave (vedi docs/it/development.md, «App Android»).
 
 on:
   pull_request:

@@ -1,0 +1,3 @@
+flowchart LR
+  a("Copy<br/>docker-compose.yml") --> b("Set<br/>PUBLIC_URL") --> c("docker compose up -d") --> d("Read the first-start<br/>code in the log") --> e("Open the app and create<br/>the administrator") --> f("Invite the other<br/>users")
+  f -.-> g("Optional:<br/>HTTPS reverse proxy,<br/>OIDC, AI, notifications")

@@ -1,0 +1,9 @@
+flowchart LR
+  issue("Issue") --> ramo("Branch and PR<br/>written with AI")
+  ramo --> controlli{"Tests · version<br/>docs"}
+  controlli -- "something is wrong" --> ramo
+  controlli -- "all green" --> merge("Merge on main")
+  merge --> immagini("Docker images<br/>:X.Y.Z · :X.Y · latest")
+  immagini --> release("Tag vX.Y.Z<br/>and GitHub release")
+  merge --> foto("New screenshots<br/>if the interface changes")
+  merge --> pulizia("The branch<br/>is deleted")
