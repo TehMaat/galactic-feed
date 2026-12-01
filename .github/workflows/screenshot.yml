@@ -1,6 +1,7 @@
 name: Screenshot
 
-# Rifà gli screenshot della documentazione (#55) con i dati inventati di frontend/screenshots/
+# Rifà gli screenshot della documentazione (#55), in italiano e in inglese (#116), con i dati
+# inventati di frontend/screenshots/
 # dopo ogni merge su main che cambia l'interfaccia, o a mano. Se le immagini sono cambiate apre
 # (o aggiorna) la PR «Screenshot aggiornati» dal branch docs/screenshot. È una PR di soli
 # documenti: nessuna versione nuova.
@@ -51,8 +52,8 @@ jobs:
         working-directory: frontend
       - run: npx playwright install --with-deps chromium
         working-directory: frontend
-      - name: Screenshot con dati inventati
-        run: npx playwright test -c playwright.screenshots.config.js
+      - name: Screenshot con dati inventati, in italiano e in inglese
+        run: npm run screenshots
         working-directory: frontend
         env:
           GF_PYTHON: python

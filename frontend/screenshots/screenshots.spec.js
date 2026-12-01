@@ -1,9 +1,10 @@
 // Screenshot della documentazione (#55). Prepara un'istanza con dati inventati (utenti, cartelle,
 // fonti, interessi, un'Edizione) e fotografa le schermate principali su telefono e computer, in
-// chiaro e in scuro. Le immagini vanno in docs/img/screenshot/it/ in WebP, senza metadati, come
+// chiaro e in scuro. Le immagini vanno in docs/img/screenshot/<lingua>/ in WebP, senza metadati, come
 // <schermata>-<dispositivo>-light|dark.webp (standard comune, .github/standard/readme.md).
+// Una lingua per volta (#116): SHOT_LANG=en per l'inglese, con dati e interfaccia in inglese.
 //
-//   npm run build && npx playwright test -c playwright.screenshots.config.js
+//   npm run build && npm run screenshots
 
 import { expect, test } from "@playwright/test";
 import fs from "node:fs";
@@ -12,9 +13,27 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const OUT = path.resolve(here, "..", "..", "docs", "img", "screenshot", "it");
-const LOG = path.join(os.tmpdir(), "galactic-feed-screenshots", "server.log");
-const SITE = "http://127.0.0.1:8198";
+const LANG = process.env.SHOT_LANG === "en" ? "en" : "it";
+const PORT = LANG === "en" ? 8297 : 8197;
+const BASE = `http://127.0.0.1:${PORT}`;
+const OUT = path.resolve(here, "..", "..", "docs", "img", "screenshot", LANG);
+const LOG = path.join(os.tmpdir(), `galactic-feed-screenshots-${LANG}`, "server.log");
+const SITE = `http://127.0.0.1:${PORT + 1}`;
+const LOCALE = LANG === "en" ? { locale: "en-GB", timezoneId: "Europe/London" } : { locale: "it-IT", timezoneId: "Europe/Rome" };
+// I testi che servono per trovare i pulsanti e i dati demo, nelle due lingue.
+const L = {
+  it: {
+    username: "Nome utente", signIn: "Entra", today: "Oggi", firstStart: /Primo avvio/, news: "Notiziario", filters: "Filtri",
+    look: "Aspetto", users: "Utenti e inviti", folders: ["Spazio", "Tecnologia", "Tempo libero"], presets: ["Scienza", "Tecnologia"],
+    keyword: "Luna", edition: "Il Mattino", morning: "Mattina", spaceOnly: "Solo spazio", noteTeo: "Per Teo", noteNora: "Per Nora",
+  },
+  en: {
+    username: "Username", signIn: "Sign in", today: "Today", firstStart: /First start/, news: "News feed", filters: "Filters",
+    look: "Look", users: "Users and invitations", folders: ["Space", "Technology", "Free time"], presets: ["Science", "Technology"],
+    keyword: "Moon", edition: "The Morning", morning: "Morning", spaceOnly: "Space only", noteTeo: "For Teo", noteNora: "For Nora",
+  },
+}[LANG];
+const TODAY = `section[aria-label='${L.today}']`;
 const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 const COMPUTER = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 };
 const ADMIN = { username: "livia", display_name: "Livia Ferraris", password: "una-password-di-prova" };
@@ -50,22 +69,22 @@ async function api(request, method, url, data) {
 }
 
 async function newPage(browser, device, scheme) {
-  const context = await browser.newContext({ ...device, colorScheme: scheme, baseURL: "http://127.0.0.1:8197", locale: "it-IT", timezoneId: "Europe/Rome" });
+  const context = await browser.newContext({ ...device, colorScheme: scheme, baseURL: BASE, ...LOCALE });
   return context.newPage();
 }
 
 async function login(page, who = ADMIN) {
   await page.goto("/");
-  await page.getByLabel("Nome utente").fill(who.username);
+  await page.getByLabel(L.username).fill(who.username);
   await page.getByLabel("Password", { exact: true }).fill(who.password);
-  await page.getByRole("button", { name: "Entra", exact: true }).click();
-  await expect(page.locator("section[aria-label='Oggi']")).toBeVisible();
+  await page.getByRole("button", { name: L.signIn, exact: true }).click();
+  await expect(page.locator(TODAY)).toBeVisible();
 }
 
 test("primo avvio e dati demo", async ({ browser }) => {
   const page = await newPage(browser, PHONE, "light");
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /Primo avvio/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: L.firstStart })).toBeVisible();
   await shot(page, "primo-avvio-telefono-chiaro");
 
   const code = fs.readFileSync(LOG, "utf8").match(/Codice di primo avvio: (\d{6})/)[1];
@@ -73,13 +92,14 @@ test("primo avvio e dati demo", async ({ browser }) => {
   await api(r, "POST", "/auth/setup", { ...ADMIN, code });
 
   const folders = {};
-  for (const name of ["Spazio", "Tecnologia", "Tempo libero"]) {
+  const [space, tech, free] = L.folders;
+  for (const name of L.folders) {
     folders[name] = (await api(r, "POST", "/folders", { name })).folder.id;
   }
   const sources = [
-    ["orione.xml", "Spazio"], ["gazzettino.xml", "Spazio"],
-    ["officina.xml", "Tecnologia"], ["circuiti.xml", "Tecnologia"],
-    ["pedale.xml", "Tempo libero"],
+    ["orione.xml", space], ["gazzettino.xml", space],
+    ["officina.xml", tech], ["circuiti.xml", tech],
+    ["pedale.xml", free],
   ];
   for (const [file, folder] of sources) {
     await api(r, "POST", "/sources", { url: `${SITE}/${file}`, folder_id: folders[folder] });
@@ -88,23 +108,23 @@ test("primo avvio e dati demo", async ({ browser }) => {
   // Interessi: due gruppi pronti accesi e una parola chiave importante.
   const interests = await api(r, "GET", "/interests");
   const presets = interests.presets || [];
-  for (const name of ["Scienza", "Tecnologia"]) {
+  for (const name of L.presets) {
     const preset = presets.find((p) => p.name === name);
     if (preset) await api(r, "POST", "/groups", { preset_id: preset.id, mode: "interest", level: "media" });
   }
-  await api(r, "POST", "/interests/keywords", { keyword: "Luna", level: "alta" });
+  await api(r, "POST", "/interests/keywords", { keyword: L.keyword, level: "alta" });
 
   // Un'Edizione del mattino, con un'uscita già pronta.
-  const created = await api(r, "POST", "/edition-configs", { name: "Il Mattino", active: true });
-  const config = created.configs.find((c) => c.name === "Il Mattino").id;
+  const created = await api(r, "POST", "/edition-configs", { name: L.edition, active: true });
+  const config = created.configs.find((c) => c.name === L.edition).id;
   await api(r, "POST", "/editions", { config_id: config });
 
   // Profilo (#76) e preset del Notiziario (#68): un colore per le iniziali e due preset.
   await api(r, "PATCH", "/me", {
     avatar_color: 0,
-    prefs: { presets: [
-      { id: "mattina", name: "Mattina", filter: { scope: "perte", unread: true, inc: [], exc: [] } },
-      { id: "solo-spazio", name: "Solo spazio", filter: { scope: "tutte", unread: false, inc: [`f:${folders.Spazio}`], exc: [] } },
+    prefs: { lang: LANG, presets: [
+      { id: "mattina", name: L.morning, filter: { scope: "perte", unread: true, inc: [], exc: [] } },
+      { id: "solo-spazio", name: L.spaceOnly, filter: { scope: "tutte", unread: false, inc: [`f:${folders[space]}`], exc: [] } },
     ] },
   });
   // Qualche articolo aperto, per le statistiche (#78).
@@ -112,13 +132,13 @@ test("primo avvio e dati demo", async ({ browser }) => {
   for (const a of list.items.slice(2, 7)) await api(r, "PUT", `/articles/${a.id}/read`);
 
   // Un secondo utente, invitato dall'amministratrice.
-  const invite = await api(r, "POST", "/admin/invites", { note: "Per Teo" });
+  const invite = await api(r, "POST", "/admin/invites", { note: L.noteTeo });
   const token = invite.invite.url.split("/").pop();
-  const other = await browser.newContext({ baseURL: "http://127.0.0.1:8197" });
+  const other = await browser.newContext({ baseURL: BASE, ...LOCALE });
   await api(other.request, "POST", `/invites/${token}/accept`, SECOND);
   await other.close();
   // E un invito ancora da usare, per la lista in Amministrazione.
-  await api(r, "POST", "/admin/invites", { note: "Per Nora" });
+  await api(r, "POST", "/admin/invites", { note: L.noteNora });
   await page.context().close();
 });
 
@@ -128,7 +148,7 @@ for (const scheme of ["light", "dark"]) {
   test(`telefono, ${tone}`, async ({ browser }) => {
     const page = await newPage(browser, PHONE, scheme);
     await login(page);
-    const oggi = page.locator("section[aria-label='Oggi']");
+    const oggi = page.locator(TODAY);
     await expect(oggi.locator(".card").first()).toBeVisible();
     await expect(oggi.locator(".ed-card").first()).toBeVisible();
     await shot(page, `oggi-telefono-${tone}`);
@@ -148,9 +168,9 @@ for (const scheme of ["light", "dark"]) {
     await page.waitForTimeout(400);
 
     if (scheme === "light") {
-      await page.getByRole("button", { name: "Notiziario" }).click();
+      await page.getByRole("button", { name: L.news }).click();
       await page.waitForTimeout(800);
-      await page.getByRole("button", { name: "Filtri", exact: true }).click();
+      await page.getByRole("button", { name: L.filters, exact: true }).click();
       await page.waitForTimeout(700);
       await shot(page, "filtri-telefono-chiaro");
       await page.keyboard.press("Escape");
@@ -195,12 +215,12 @@ for (const scheme of ["light", "dark"]) {
   test(`computer, ${tone}`, async ({ browser }) => {
     const page = await newPage(browser, COMPUTER, scheme);
     await login(page);
-    await expect(page.locator("section[aria-label='Oggi'] .card").first()).toBeVisible();
-    await page.locator("section[aria-label='Oggi'] .card").first().click();
+    await expect(page.locator(`${TODAY} .card`).first()).toBeVisible();
+    await page.locator(`${TODAY} .card`).first().click();
     await page.waitForTimeout(800);
     await shot(page, `oggi-computer-${tone}`);
     if (scheme === "dark") {
-      await page.locator("section[aria-label='Oggi'] .ed-card").first().click();
+      await page.locator(`${TODAY} .ed-card`).first().click();
       await page.waitForTimeout(800);
       await shot(page, "edizione-computer-scuro");
     }
@@ -211,12 +231,12 @@ for (const scheme of ["light", "dark"]) {
 
     if (scheme === "light") {
       await page.goto("/impostazioni");
-      await page.locator(".page-nav").getByRole("button", { name: "Aspetto" }).click();
+      await page.locator(".page-nav").getByRole("button", { name: L.look }).click();
       await page.waitForTimeout(600);
       await shot(page, "impostazioni-aspetto-computer-chiaro");
     } else {
       await page.goto("/amministrazione");
-      await page.locator(".page-nav").getByRole("button", { name: "Utenti e inviti" }).click();
+      await page.locator(".page-nav").getByRole("button", { name: L.users }).click();
       await expect(page.getByText("Teo Marchetti").first()).toBeVisible();
       await page.waitForTimeout(600);
       await shot(page, "amministrazione-computer-scuro");
@@ -228,7 +248,7 @@ for (const scheme of ["light", "dark"]) {
 test("accesso", async ({ browser }) => {
   const page = await newPage(browser, PHONE, "dark");
   await page.goto("/");
-  await expect(page.getByLabel("Nome utente")).toBeVisible();
+  await expect(page.getByLabel(L.username)).toBeVisible();
   await shot(page, "accesso-telefono-scuro");
   await page.context().close();
 });

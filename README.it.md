@@ -35,16 +35,16 @@ Lettore di notizie self-hosted e multiutente. Il server raccoglie feed RSS/Atom 
 - **Lettura**: testo completo anche quando il feed dà solo un estratto, riassunti con l'AI, salvati e ultimi 300 letti disponibili offline.
 - **Notifiche** push per le cartelle importanti, con il numero di non letti sull'icona.
 - **Multiutente**: inviti, amministrazione da GUI, accesso con un provider OIDC (Authentik, Authelia, Keycloak, Pocket ID…).
-- **Aspetto**: tema chiaro, scuro e nero per OLED, otto colori, font ad alta leggibilità.
+- **Aspetto**: tema chiaro, scuro e nero per OLED, otto colori, font ad alta leggibilità. Interfaccia in italiano e in inglese.
 - **Un solo container** Docker per amd64, arm64 (Raspberry Pi 4/5, Mac Apple Silicon) e armv7. I dati stanno in un file SQLite nel volume `/data`.
 
-Documentazione in italiano e in inglese; l'interfaccia per ora è in italiano.
+Interfaccia e documentazione in italiano e in inglese.
 
 ## Avvio rapido
 
 Serve Docker con il plugin Compose.
 
-1. Scarica il [`docker-compose.yml`](docker-compose.yml) in una cartella e cambia `PUBLIC_URL` con l'indirizzo da cui aprirai l'app (per esempio `https://notizie.example.org`). L'immagine è `ghcr.io/tehmaat/galactic-feed:0.26`.
+1. Scarica il [`docker-compose.yml`](docker-compose.yml) in una cartella e cambia `PUBLIC_URL` con l'indirizzo da cui aprirai l'app (per esempio `https://notizie.example.org`). L'immagine è `ghcr.io/tehmaat/galactic-feed:0.27`.
 2. Avvia e leggi il codice di primo avvio nel log:
 
    ```bash

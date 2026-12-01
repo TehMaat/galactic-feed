@@ -68,7 +68,7 @@ The [Test](../../.github/workflows/test.yml) workflow runs them on every pull re
 
 ## Translations
 
-The interface will be in Italian and English (#116). Every visible text goes through a function of [`frontend/src/lib/i18n.svelte.js`](../../frontend/src/lib/i18n.svelte.js): `t("Italian text")`, with `{name}` placeholders (`t("{n} da leggere", { n })`), `tn(n, "1 notizia", "{n} notizie")` for singular and plural, and `tk("text")` to mark the texts of constants, which are then translated with `t()` when shown. Dates and numbers use `locale()`. The Italian text is the key: the English translation lives in [`frontend/src/lib/i18n/en.js`](../../frontend/src/lib/i18n/en.js). The `frontend/tests/i18n.test.js` test fails if a text has no translation or if the placeholders don't match.
+The interface is in Italian and English (#116). Every visible text goes through a function of [`frontend/src/lib/i18n.svelte.js`](../../frontend/src/lib/i18n.svelte.js): `t("Italian text")`, with `{name}` placeholders (`t("{n} da leggere", { n })`), `tn(n, "1 notizia", "{n} notizie")` for singular and plural, and `tk("text")` to mark the texts of constants, which are then translated with `t()` when shown. Dates and numbers use `locale()`. The Italian text is the key: the English translation lives in [`frontend/src/lib/i18n/en.js`](../../frontend/src/lib/i18n/en.js). The `frontend/tests/i18n.test.js` test fails if a text has no translation or if the placeholders don't match.
 
 The server works the same way, in [`backend/app/i18n/`](../../backend/app/i18n/): messages stay in Italian in the code and are marked with `tk("Fonte non trovata.")` or `tk("Al massimo {n} orari.", n=MAX_TIMES)`; they are translated in one place, with `tr()`, when they leave towards the app (the error handlers and the texts saved in the database, such as source errors). Notifications, which leave without a request, use `t(text, lang)` with the user's language. The language of a request comes from the app in the `X-Lang` header, or from the `gf_lang` cookie for pages opened without the app. The English translations are in `backend/app/i18n/en.py` and `backend/tests/test_i18n.py` checks them. The log stays in Italian.
 
@@ -120,7 +120,7 @@ and fails if:
 - a diagram changed without regenerating its images, or an image no longer has its source;
 - data that looks real appears: IP addresses outside the documentation ones (`192.0.2.x`, `198.51.100.x`, `203.0.113.x`; `127.0.0.1` and the Docker networks `172.16.0.0/12` are allowed too), emails not `@example.org`, home-network hosts (`.lan`, `.local`, `.home`…);
 - the «Full Vibe Coded» badge is missing in one of the two READMEs or of the two docs indexes;
-- the recommended series written in the docs (`galactic-feed:0.26`, «`0.26` (recommended)») isn't the one in `VERSION`.
+- the recommended series written in the docs (`galactic-feed:0.27`, «`0.27` (recommended)») isn't the one in `VERSION`.
 
 The shared standard's check (`python3 .github/standard/lingue.py`, in the Standard workflow) also verifies that README and docs exist in both languages.
 
@@ -128,10 +128,10 @@ The examples always use made-up data: `example.org` domains, invented people and
 
 ## Screenshots
 
-The screenshots in [`docs/img/screenshot/it/`](../img/screenshot/it/) are taken by Playwright on an instance prepared for the purpose, with made-up data: the administrator «Livia Ferraris», the user «Teo Marchetti», five newspapers that don't exist («Cronache di Orione», «Il Gazzettino Stellare», «Officina Byte», «Rete & Circuiti», «Pedale Lento») served by a local fake site, interests and an Edition «Il Mattino». Phone and computer, light and dark theme, in WebP without metadata. The interface is in Italian for now, so there are no English screenshots yet (#116).
+The screenshots in [`docs/img/screenshot/it/`](../img/screenshot/it/) and [`docs/img/screenshot/en/`](../img/screenshot/en/) are taken by Playwright on an instance prepared for the purpose, with made-up data: the administrator «Livia Ferraris», the user «Teo Marchetti», five newspapers that don't exist («Orion Chronicles», «The Stellar Gazette», «Byte Workshop», «Networks & Circuits», «Slow Pedal»; in Italian «Cronache di Orione», «Il Gazzettino Stellare»…) served by a local fake site, interests and an Edition «The Morning» («Il Mattino»). Phone and computer, light and dark theme, in WebP without metadata, one language at a time: `npm run screenshots` takes both (`SHOT_LANG=en` for English only).
 
 ```bash
-cd frontend && npm run build && npx playwright test -c playwright.screenshots.config.js
+cd frontend && npm run build && npm run screenshots
 ```
 
 The script is in `frontend/screenshots/`; for a new screen add a `shot(page, "name")` and use it in the docs. The [Screenshot](../../.github/workflows/screenshot.yml) workflow takes them again by itself after every merge on `main` that changes the interface and, if they changed, opens (or updates) the «Screenshot aggiornati» pull request; it can also be run by hand. To let it open the pull request, «Allow GitHub Actions to create and approve pull requests» must be on in the repository's **Settings → Actions → General**. Pull requests opened by the workflow don't start the tests by themselves: to run them close and reopen the pull request, or add a commit.
@@ -241,7 +241,7 @@ The catalogue contains real outlets because they are the data that makes the sea
 
 The images are on GitHub Container Registry: `ghcr.io/tehmaat/galactic-feed`.
 
-- `0.26` and `0.26.0`: the published versions (see [Upgrading and backup](upgrade-and-backup.md#versions-and-series));
+- `0.27` and `0.27.0`: the published versions (see [Upgrading and backup](upgrade-and-backup.md#versions-and-series));
 - `latest`: the latest version of the main branch;
 - `sha-xxxxxxx`: a specific commit.
 

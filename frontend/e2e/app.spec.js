@@ -1324,3 +1324,25 @@ test("lettura: le notizie lette si nascondono dalle Impostazioni (#95)", async (
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-checked", "false");
 });
+
+test("lingua: si sceglie in Impostazioni → Aspetto e vale anche per il server (#116)", async ({ page }) => {
+  await login(page, { width: 1440, height: 900 });
+  await expect(page.locator("section[aria-label='Oggi']")).toBeVisible();
+  await page.goto("/impostazioni");
+  await page.locator(".page-nav").getByRole("button", { name: "Aspetto" }).click();
+
+  // English: la pagina si ricarica in inglese, preferenza salvata.
+  await page.getByRole("group", { name: "Lingua" }).getByRole("button", { name: "English" }).click();
+  await expect(page.locator(".page-nav").getByRole("button", { name: "Look" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.lang)).toBe("en");
+  const me = await page.evaluate(() => fetch("/api/me").then((r) => r.json()));
+  expect(me.user.prefs.lang).toBe("en");
+  // I messaggi del server seguono la lingua (il cookie gf_lang vale anche fuori dall'app).
+  const err = await page.evaluate(() => fetch("/api/sources/999999", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: "{}" }).then((r) => r.json()));
+  expect(err.detail).toBe("Source not found.");
+
+  // E di nuovo in italiano.
+  await page.locator(".page-nav").getByRole("button", { name: "Look" }).click();
+  await page.getByRole("group", { name: "Language" }).getByRole("button", { name: "Italiano" }).click();
+  await expect(page.locator(".page-nav").getByRole("button", { name: "Aspetto" })).toBeVisible();
+});

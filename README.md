@@ -14,16 +14,16 @@
 > **Full Vibe Coded.** Galactic Feed is written entirely with AI (Claude Code), while a person decides what to do, tries it and approves it. [How it's made](docs/en/how-its-made.md).
 
 <p align="center">
-  <img src="docs/img/screenshot/it/oggi-telefono-light.webp" width="230" alt="Today on the phone, light theme: an Edition and the News feed">
-  <img src="docs/img/screenshot/it/edizione-telefono-light.webp" width="230" alt="The morning Edition on the phone">
-  <img src="docs/img/screenshot/it/articolo-telefono-dark.webp" width="230" alt="An open article on the phone, dark theme">
+  <img src="docs/img/screenshot/en/oggi-telefono-light.webp" width="230" alt="Today on the phone, light theme: an Edition and the News feed">
+  <img src="docs/img/screenshot/en/edizione-telefono-light.webp" width="230" alt="The morning Edition on the phone">
+  <img src="docs/img/screenshot/en/articolo-telefono-dark.webp" width="230" alt="An open article on the phone, dark theme">
 </p>
 
 <p align="center">
-  <img src="docs/img/screenshot/it/oggi-computer-dark.webp" width="700" alt="News feed and reader side by side on the computer, dark theme">
+  <img src="docs/img/screenshot/en/oggi-computer-dark.webp" width="700" alt="News feed and reader side by side on the computer, dark theme">
 </p>
 
-<sub>Screenshots with made-up data: newspapers, articles and people don't exist. The interface is in Italian for now.</sub>
+<sub>Screenshots with made-up data: newspapers, articles and people don't exist.</sub>
 
 ## What it does
 
@@ -35,16 +35,16 @@ A self-hosted, multi-user news reader. The server collects RSS/Atom feeds and Yo
 - **Reading**: full text even when the feed only gives an excerpt, AI summaries, saved articles and the last 300 read available offline.
 - **Push notifications** for the important folders, with the unread count on the icon.
 - **Multi-user**: invitations, administration from the interface, sign-in with an OIDC provider (Authentik, Authelia, Keycloak, Pocket ID…).
-- **Look**: light, dark and black-for-OLED themes, eight colors, a high-legibility font.
+- **Look**: light, dark and black-for-OLED themes, eight colors, a high-legibility font. Interface in English and Italian.
 - **One Docker container** for amd64, arm64 (Raspberry Pi 4/5, Apple Silicon Macs) and armv7. The data lives in an SQLite file in the `/data` volume.
 
-Documentation in English and Italian; the interface is in Italian for now.
+Interface and documentation in English and Italian.
 
 ## Quick start
 
 You need Docker with the Compose plugin.
 
-1. Download [`docker-compose.yml`](docker-compose.yml) into a folder and set `PUBLIC_URL` to the address you'll open the app from (for example `https://news.example.org`). The image is `ghcr.io/tehmaat/galactic-feed:0.26`.
+1. Download [`docker-compose.yml`](docker-compose.yml) into a folder and set `PUBLIC_URL` to the address you'll open the app from (for example `https://news.example.org`). The image is `ghcr.io/tehmaat/galactic-feed:0.27`.
 2. Start it and read the first-start code in the log:
 
    ```bash
@@ -55,7 +55,7 @@ You need Docker with the Compose plugin.
    docker compose logs galactic-feed
    ```
 
-3. Open the address, enter the code and create your account: you are the administrator. You invite the others from **Amministrazione → Utenti e inviti** (Administration → Users and invitations).
+3. Open the address, enter the code and create your account: you are the administrator. You invite the others from **Administration → Users and invitations**.
 
 Every way to install it (volume or folder, `docker run`, Raspberry Pi, behind a reverse proxy, from source) is in [docs/en/installation.md](docs/en/installation.md).
 

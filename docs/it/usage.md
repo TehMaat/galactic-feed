@@ -11,6 +11,7 @@
 - [Interessi, gruppi di parole e doppioni](#interessi-gruppi-di-parole-e-doppioni)
 - [Tag e nazioni delle fonti](#tag-e-nazioni-delle-fonti)
 - [Leggere, salvare e offline](#leggere-salvare-e-offline)
+- [Lingua](#lingua)
 - [Aspetto](#aspetto)
 - [Scorciatoie da tastiera](#scorciatoie-da-tastiera)
 - [Telefono, tablet e computer](#telefono-tablet-e-computer)
@@ -134,9 +135,13 @@ In cima, il riquadro dice quante notizie delle ultime 24 ore sarebbero per te co
   <img src="../img/screenshot/it/articolo-telefono-dark.webp" width="280" alt="Lo stesso articolo nel tema scuro">
 </p>
 
+## Lingua
+
+L'interfaccia è in **italiano** e in **inglese**. Al primo accesso l'app usa la lingua del browser (l'italiano se non è nessuna delle due); la cambi in **Impostazioni → Aspetto → Lingua**, e la pagina si ricarica nella lingua nuova. La scelta vale su tutti i tuoi dispositivi e anche per quello che scrive il server: messaggi d'errore, notifiche, nomi predefiniti delle Edizioni e dei gruppi di parole pronti, orari delle Edizioni («ogni giorno alle 07:30»). Prima dell'accesso l'app usa la lingua dell'ultima volta su quel dispositivo, oppure quella del browser. Gli articoli restano nella lingua delle loro fonti.
+
 ## Aspetto
 
-In **Impostazioni → Aspetto** ognuno sceglie tema (automatico, chiaro, scuro), la variante dello scuro (Notte, Grigio, Nero per gli schermi OLED, o Solarized) e del chiaro (Neutro, Carta o Solarized), il colore principale, il font e la dimensione del testo. Le scelte valgono su tutti i suoi dispositivi. Le superfici sono in vetro sfocato sopra aloni di colore che cambiano con la variante; con Nero gli aloni non ci sono.
+In **Impostazioni → Aspetto** ognuno sceglie la lingua, il tema (automatico, chiaro, scuro), la variante dello scuro (Notte, Grigio, Nero per gli schermi OLED, o Solarized) e del chiaro (Neutro, Carta o Solarized), il colore principale, il font e la dimensione del testo. Le scelte valgono su tutti i suoi dispositivi. Le superfici sono in vetro sfocato sopra aloni di colore che cambiano con la variante; con Nero gli aloni non ci sono.
 
 <p align="center">
   <img src="../img/screenshot/it/impostazioni-aspetto-computer-light.webp" width="720" alt="Impostazioni, Aspetto: tema, varianti dello scuro e del chiaro, colori, font e dimensione del testo">

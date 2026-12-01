@@ -121,7 +121,8 @@ class Prefs(BaseModel):
     """Preferenze personali: aspetto, doppioni, Edizione, AI e notifiche."""
 
     # Lingua dell'interfaccia e dei testi del server (#116); si sceglie in Impostazioni → Aspetto.
-    lang: Literal["it", "en"] = "it"
+    # Vuota finché l'app non salva quella del browser, al primo accesso; intanto vale l'italiano.
+    lang: Literal["", "it", "en"] = ""
     theme: Literal["auto", "light", "dark"] = "auto"
     # Varianti dei due temi: scuro blu notte, grigio o nero (schermi OLED); chiaro neutro o carta.
     # Solarized (#73) in tutti e due i temi.

@@ -1,6 +1,6 @@
 {
   "name": "galactic-feed-pwa",
-  "version": "0.26.2",
+  "version": "0.27.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "e2e": "playwright test",
+    "screenshots": "playwright test -c playwright.screenshots.config.js && SHOT_LANG=en playwright test -c playwright.screenshots.config.js",
     "icons": "node scripts/icons.mjs"
   },
   "devDependencies": {

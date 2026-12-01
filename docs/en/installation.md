@@ -31,7 +31,7 @@ Galactic Feed is a single Docker container with the server and the app. It runs 
    ```yaml
    services:
      galactic-feed:
-       image: ghcr.io/tehmaat/galactic-feed:0.26
+       image: ghcr.io/tehmaat/galactic-feed:0.27
        container_name: galactic-feed
        restart: unless-stopped
        ports:
@@ -53,7 +53,7 @@ Galactic Feed is a single Docker container with the server and the app. It runs 
    docker compose up -d
    ```
 
-The `:0.26` tag gets the fixes of the 0.26 series by itself; how to move to the next series is in [Upgrading and backup](upgrade-and-backup.md).
+The `:0.27` tag gets the fixes of the 0.27 series by itself; how to move to the next series is in [Upgrading and backup](upgrade-and-backup.md).
 
 ## First start
 
@@ -71,11 +71,11 @@ Apri https://news.example.org e crea l'amministratore.
 Codice di primo avvio: 291619
 ```
 
-Open the address, enter the code and create your account: you are the administrator. You invite the other users from **Amministrazione → Utenti e inviti** (Administration → Users and invitations), with a link valid for 48 hours.
+Open the address, enter the code and create your account: you are the administrator. You invite the other users from **Administration → Users and invitations**, with a link valid for 48 hours.
 
 <p align="center">
-  <img src="../img/screenshot/it/primo-avvio-telefono-light.webp" width="260" alt="The first-start screen with the field for the code">
-  <img src="../img/screenshot/it/amministrazione-computer-dark.webp" width="560" alt="Administration, Users and invitations, with two users and a pending invitation">
+  <img src="../img/screenshot/en/primo-avvio-telefono-light.webp" width="260" alt="The first-start screen with the field for the code">
+  <img src="../img/screenshot/en/amministrazione-computer-dark.webp" width="560" alt="Administration, Users and invitations, with two users and a pending invitation">
 </p>
 
 The code changes at every restart, and after too many wrong attempts, until an account exists. It only serves to prevent someone else from creating the administrator before you.
@@ -99,7 +99,7 @@ docker volume create galactic-data
 ```
 
 ```bash
-docker run -d --name galactic-feed --restart unless-stopped -p 8080:8080 -e PUBLIC_URL=https://news.example.org -e TZ=Europe/Rome -v galactic-data:/data ghcr.io/tehmaat/galactic-feed:0.26
+docker run -d --name galactic-feed --restart unless-stopped -p 8080:8080 -e PUBLIC_URL=https://news.example.org -e TZ=Europe/Rome -v galactic-data:/data ghcr.io/tehmaat/galactic-feed:0.27
 ```
 
 The first-start code is read with `docker logs galactic-feed`.

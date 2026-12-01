@@ -114,7 +114,7 @@ Regole:
 
 ## Endpoint API
 
-Tutti sotto `/api`; salvo `auth`, `invites` e `health` richiedono l'accesso. Gli errori hanno sempre la forma `{"detail": "messaggio in italiano"}`.
+Tutti sotto `/api`; salvo `auth`, `invites` e `health` richiedono l'accesso. Gli errori hanno sempre la forma `{"detail": "messaggio"}`, nella lingua della richiesta (intestazione `X-Lang` o cookie `gf_lang`; altrimenti in italiano).
 
 | Area | Endpoint |
 |---|---|

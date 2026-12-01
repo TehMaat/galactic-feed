@@ -67,7 +67,7 @@ Il workflow [Test](../../.github/workflows/test.yml) li esegue su ogni PR, insie
 
 ## Traduzioni
 
-L'interfaccia sarà in italiano e in inglese (#116). Ogni testo visibile passa da una funzione di [`frontend/src/lib/i18n.svelte.js`](../../frontend/src/lib/i18n.svelte.js): `t("testo italiano")`, con i segnaposto `{nome}` (`t("{n} da leggere", { n })`), `tn(n, "1 notizia", "{n} notizie")` per singolare e plurale, e `tk("testo")` per segnare i testi delle costanti, che poi si traducono con `t()` quando si mostrano. Date e numeri usano `locale()`. Il testo italiano fa da chiave: la traduzione inglese sta in [`frontend/src/lib/i18n/en.js`](../../frontend/src/lib/i18n/en.js). Il test `frontend/tests/i18n.test.js` fallisce se un testo non ha la traduzione o se i segnaposto non coincidono.
+L'interfaccia è in italiano e in inglese (#116). Ogni testo visibile passa da una funzione di [`frontend/src/lib/i18n.svelte.js`](../../frontend/src/lib/i18n.svelte.js): `t("testo italiano")`, con i segnaposto `{nome}` (`t("{n} da leggere", { n })`), `tn(n, "1 notizia", "{n} notizie")` per singolare e plurale, e `tk("testo")` per segnare i testi delle costanti, che poi si traducono con `t()` quando si mostrano. Date e numeri usano `locale()`. Il testo italiano fa da chiave: la traduzione inglese sta in [`frontend/src/lib/i18n/en.js`](../../frontend/src/lib/i18n/en.js). Il test `frontend/tests/i18n.test.js` fallisce se un testo non ha la traduzione o se i segnaposto non coincidono.
 
 Il server fa lo stesso, in [`backend/app/i18n/`](../../backend/app/i18n/): i messaggi nel codice restano in italiano e si segnano con `tk("Fonte non trovata.")` o `tk("Al massimo {n} orari.", n=MAX_TIMES)`; si traducono in un punto solo, con `tr()`, quando escono verso l'app (gli handler degli errori e i testi salvati nel database, come gli errori delle fonti). Le notifiche, che partono senza una richiesta, usano `t(testo, lang)` con la lingua dell'utente. La lingua di una richiesta arriva dall'app nell'intestazione `X-Lang`, oppure dal cookie `gf_lang` per le pagine aperte senza l'app. Le traduzioni inglesi stanno in `backend/app/i18n/en.py` e le controlla `backend/tests/test_i18n.py`. Il log resta in italiano.
 
@@ -119,7 +119,7 @@ e fallisce se:
 - un diagramma è cambiato senza rigenerare le sue immagini, o un'immagine non ha più il suo sorgente;
 - compaiono dati che sembrano veri: indirizzi IP fuori da quelli di documentazione (`192.0.2.x`, `198.51.100.x`, `203.0.113.x`; ammessi anche `127.0.0.1` e le reti di Docker `172.16.0.0/12`), email non `@example.org`, host di una rete di casa (`.lan`, `.local`, `.home`…);
 - manca il badge «Full Vibe Coded» in uno dei due README o dei due indici delle docs;
-- la serie consigliata scritta nelle docs (`galactic-feed:0.26`, «`0.26` (consigliata)») non è quella di `VERSION`.
+- la serie consigliata scritta nelle docs (`galactic-feed:0.27`, «`0.27` (consigliata)») non è quella di `VERSION`.
 
 Il controllo dello standard comune (`python3 .github/standard/lingue.py`, nel workflow Standard) verifica anche che README e docs ci siano in tutte e due le lingue.
 
@@ -127,10 +127,10 @@ Negli esempi si usano sempre dati inventati: domini `example.org`, persone e tes
 
 ## Screenshot
 
-Gli screenshot in [`docs/img/screenshot/it/`](../img/screenshot/it/) li scatta Playwright su un'istanza preparata apposta, con dati inventati: l'amministratrice «Livia Ferraris», l'utente «Teo Marchetti», cinque testate che non esistono («Cronache di Orione», «Il Gazzettino Stellare», «Officina Byte», «Rete & Circuiti», «Pedale Lento») servite da un sito finto locale, interessi e un'Edizione «Il Mattino». Telefono e computer, tema chiaro e scuro, in WebP senza metadati.
+Gli screenshot in [`docs/img/screenshot/it/`](../img/screenshot/it/) e [`docs/img/screenshot/en/`](../img/screenshot/en/) li scatta Playwright su un'istanza preparata apposta, con dati inventati: l'amministratrice «Livia Ferraris», l'utente «Teo Marchetti», cinque testate che non esistono («Cronache di Orione», «Il Gazzettino Stellare», «Officina Byte», «Rete & Circuiti», «Pedale Lento») servite da un sito finto locale, interessi e un'Edizione «Il Mattino»; in inglese testate e dati sono in inglese («Orion Chronicles», «The Morning»…). Telefono e computer, tema chiaro e scuro, in WebP senza metadati, una lingua per volta: `npm run screenshots` le fa tutte e due (`SHOT_LANG=en` solo l'inglese).
 
 ```bash
-cd frontend && npm run build && npx playwright test -c playwright.screenshots.config.js
+cd frontend && npm run build && npm run screenshots
 ```
 
 Lo script è in `frontend/screenshots/`; per una schermata nuova aggiungi uno `shot(page, "nome")` e usala nelle docs. Il workflow [Screenshot](../../.github/workflows/screenshot.yml) li rifà da solo dopo ogni merge su `main` che cambia l'interfaccia e, se sono cambiati, apre (o aggiorna) la PR «Screenshot aggiornati»; si può lanciare anche a mano. Perché possa aprire la PR, in **Settings → Actions → General** del repository va acceso «Allow GitHub Actions to create and approve pull requests». Le PR aperte dal workflow non fanno partire i test da sole: per farli girare chiudi e riapri la PR, o aggiungi un commit.
@@ -240,7 +240,7 @@ Il catalogo contiene testate vere perché sono i dati che fanno funzionare la ri
 
 Le immagini sono su GitHub Container Registry: `ghcr.io/tehmaat/galactic-feed`.
 
-- `0.26` e `0.26.0`: le versioni pubblicate (vedi [Aggiornare e backup](upgrade-and-backup.md#versioni-e-serie));
+- `0.27` e `0.27.0`: le versioni pubblicate (vedi [Aggiornare e backup](upgrade-and-backup.md#versioni-e-serie));
 - `latest`: l'ultima versione del ramo principale;
 - `sha-xxxxxxx`: un commit preciso.
 

@@ -1,5 +1,5 @@
 <script>
-  import { locale, t, tn } from "../lib/i18n.svelte.js";
+  import { i18n, locale, setLang, t, tn } from "../lib/i18n.svelte.js";
   import { glide } from "../lib/glide.js";
   // Impostazioni personali, con le stesse sezioni del mockup. Quelle di tutta l'istanza
   // (utenti, accesso, AI, archivio…) sono nel pannello Amministrazione (Admin.svelte).
@@ -58,6 +58,15 @@
     server: t("Indirizzo, esporta le fonti"),
     info: t("Versione e aggiornamenti"),
   };
+  // Lingua (#116): ognuna con il suo nome, che non si traduce. Cambiandola la pagina si ricarica.
+  const LANG_NAMES = [["it", "Italiano"], ["en", "English"]];
+  async function chooseLang(lang) {
+    if (lang === i18n.lang) return;
+    if (await savePrefs({ lang })) {
+      setLang(lang);
+      location.reload();
+    }
+  }
   const SECTION_TITLES = { account: t("Account"), ...Object.fromEntries(NAV.map(([k, , label]) => [k, label])) };
   let section = $state("edizioni");
 
@@ -341,7 +350,7 @@
   <div class="theme-styles" role="group" aria-label={label}>
     {#each list as [k, name, bg, card, ink] (k)}
       <button type="button" class="theme-style" aria-pressed={value === k} onclick={() => onpick(k)} style="--ts-bg:{bg};--ts-card:{card};--ts-ink:{ink}">
-        <span class="theme-preview" aria-hidden="true"><i></i><i></i></span>{name}
+        <span class="theme-preview" aria-hidden="true"><i></i><i></i></span>{t(name)}
       </button>
     {/each}
   </div>
@@ -349,7 +358,7 @@
 
 {#snippet searchInNav()}{#if page === "main"}<SettingsSearch place="nav" />{/if}{/snippet}
 
-<Page label="Impostazioni" title={page === "main" && view !== "all" && focus ? SECTION_TITLES[focus] : TITLES[page]} {active} {back} nav={NAV} current={page === "main" ? section : "account"} onnav={jump} scrollKey={`${page}-${focus}`} navTop={searchInNav}>
+<Page label={t("Impostazioni")} title={page === "main" && view !== "all" && focus ? SECTION_TITLES[focus] : TITLES[page]} {active} {back} nav={NAV} current={page === "main" ? section : "account"} onnav={jump} scrollKey={`${page}-${focus}`} navTop={searchInNav}>
   {#if me}
     {#if page === "main"}
       {#if view === "menu" || view === "all"}<SettingsSearch />{/if}
@@ -452,6 +461,13 @@
 
       <div hidden={!shows("aspetto")} class="set-label" id="set-aspetto">{t("Aspetto")}</div>
       <div hidden={!shows("aspetto")} class="set-group">
+        <div class="set-row"><span>{t("Lingua")}</span>
+          <div use:glide class="segmented" style="--cols:2" role="group" aria-label={t("Lingua")}>
+            {#each LANG_NAMES as [k, l]}
+              <button type="button" lang={k} aria-pressed={i18n.lang === k} onclick={() => chooseLang(k)}>{l}</button>
+            {/each}
+          </div>
+        </div>
         <div class="set-row"><span>{t("Tema")}</span>
           <div use:glide class="segmented" style="--cols:3" role="group" aria-label={t("Tema")}>
             {#each [["auto", t("Auto")], ["light", t("Chiaro")], ["dark", t("Scuro")]] as [k, l]}
@@ -471,7 +487,7 @@
           <span class="label" id="accent-label">{t("Colore")}</span>
           <div class="swatches one-row" role="group" aria-labelledby="accent-label">
             {#each ACCENTS as c (c.key)}
-              <button type="button" class="swatch" style="--sw-l:{c.light};--sw-d:{c.dark}" aria-pressed={accent === c.key} aria-label={c.name} title={c.name} onclick={() => savePrefs({ accent: c.key })}><Icon name="check" /></button>
+              <button type="button" class="swatch" style="--sw-l:{c.light};--sw-d:{c.dark}" aria-pressed={accent === c.key} aria-label={t(c.name)} title={t(c.name)} onclick={() => savePrefs({ accent: c.key })}><Icon name="check" /></button>
             {/each}
             <button type="button" class="swatch is-system" aria-pressed={accent === "system"} aria-label={t("Colore del sistema")} title={t("Colore del sistema")} onclick={() => savePrefs({ accent: "system" })}><Icon name="check" /></button>
             <label class="swatch is-custom" class:is-on={accent === "custom"} style="--sw-c:{me.prefs.accent_custom}" title={t("Colore personalizzato")}>
@@ -484,14 +500,14 @@
           <span class="label" id="font-label">{t("Font dell'interfaccia e degli articoli")}</span>
           <div class="tags" role="group" aria-labelledby="font-label">
             {#each FONTS as [k, label, family] (k)}
-              <button type="button" class="tag" style="font-family:{family}" aria-pressed={font === k} onclick={() => savePrefs({ font: k })}>{label}</button>
+              <button type="button" class="tag" style="font-family:{family}" aria-pressed={font === k} onclick={() => savePrefs({ font: k })}>{t(label)}</button>
             {/each}
           </div>
         </div>
         <div class="set-row"><span>{t("Dimensione del testo")}</span>
           <div use:glide class="segmented" style="--cols:3" role="group" aria-label={t("Dimensione del testo")}>
             {#each SIZES as [v, l]}
-              <button type="button" aria-pressed={(me.prefs.text_size || 1) === v} onclick={() => savePrefs({ text_size: v })}>{l}</button>
+              <button type="button" aria-pressed={(me.prefs.text_size || 1) === v} onclick={() => savePrefs({ text_size: v })}>{t(l)}</button>
             {/each}
           </div>
         </div>
@@ -499,7 +515,7 @@
       <p hidden={!shows("aspetto")} class="set-note">
         {accent === "system"
           ? SYSTEM_NOTES[systemAccent]
-          : t("Tema, colore, font e dimensione del testo valgono su tutti i tuoi dispositivi. La variante «Scuro» vale con il tema Scuro e con Auto quando il dispositivo è in modo scuro; «Nero» spegne i pixel degli schermi OLED. L'ultimo pallino dei colori apre il selettore: l'app adatta il colore scelto perché si legga in chiaro e in scuro. «Galactic» usa Plus Jakarta Sans per i titoli, Inter per il resto e Newsreader per gli articoli; «Classico» un serif per titoli e articoli; «Sistema» il font del dispositivo ovunque. Sui telefoni Android il browser usa Roboto: i font scelti nelle impostazioni del telefono non arrivano alle app web.")}
+          : t("Lingua, tema, colore, font e dimensione del testo valgono su tutti i tuoi dispositivi. La variante «Scuro» vale con il tema Scuro e con Auto quando il dispositivo è in modo scuro; «Nero» spegne i pixel degli schermi OLED. L'ultimo pallino dei colori apre il selettore: l'app adatta il colore scelto perché si legga in chiaro e in scuro. «Galactic» usa Plus Jakarta Sans per i titoli, Inter per il resto e Newsreader per gli articoli; «Classico» un serif per titoli e articoli; «Sistema» il font del dispositivo ovunque. Sui telefoni Android il browser usa Roboto: i font scelti nelle impostazioni del telefono non arrivano alle app web.")}
       </p>
 
       <div hidden={!shows("lettura")} class="set-label" id="set-lettura">{t("Lettura")}</div>
