@@ -51,3 +51,15 @@ def test_day_lists_saved_that_day_and_news_of_that_day(admin, app):
 
 def test_day_must_be_a_date(admin):
     assert admin.get("/api/articles", params={"day": "ieri"}).status_code == 422
+
+
+def test_calendar_by_year_and_years(admin, app):
+    ids = feed(app, admin, "https://orbita.example/feed.xml", [entry("Luna"), entry("Marte"), entry("Giove")], title="Orbita")
+    _save(app, admin, ids[0], _ts("2025-03-10", 10))
+    _save(app, admin, ids[1], _ts("2026-11-03", 9))
+    _save(app, admin, ids[2], _ts("2026-01-01", 0))  # mezzanotte e qualcosa a Roma: ancora 2025 in UTC
+    assert admin.get("/api/articles/calendar", params={"year": "2026"}).json()["saved"] == {"2026-01": 1, "2026-11": 1}
+    assert admin.get("/api/articles/calendar", params={"year": "2025"}).json()["saved"] == {"2025-03": 1}
+    assert admin.get("/api/articles/calendar/years").json()["saved"] == {"2025": 1, "2026": 2}
+    assert admin.get("/api/articles/calendar").status_code == 422
+    assert admin.get("/api/articles/calendar", params={"year": "duemila"}).status_code == 422

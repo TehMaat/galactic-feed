@@ -100,6 +100,9 @@ export const stream = $state({
   hiddenPartial: 0,
   serverTime: null,
   done: false,
+  // Cambiando preset l'elenco nuovo entra di lato (#127): «right» se il preset è più a destra.
+  enterDir: null,
+  enterTick: 0,
 });
 
 export const saved = $state({ items: [], cursor: null, loading: false, error: "", done: false });
@@ -513,6 +516,10 @@ export async function loadStream(reset = false) {
     if (ticket !== streamRequest) return;
     overlay(r.items);
     stream.items = reset ? r.items : [...stream.items, ...r.items];
+    if (reset && stream.enterDir) {
+      stream.enterTick += 1;
+      setTimeout(() => (stream.enterDir = null), 450);
+    }
     stream.cursor = r.next_cursor;
     stream.done = !r.next_cursor;
     if (reset) {
@@ -583,8 +590,13 @@ export function dropFilterKey(key) {
 }
 
 export function applyPreset(id) {
-  const p = allPresets().find((x) => x.id === id);
-  if (p) changeFilter(structuredClone($state.snapshot(p.filter)));
+  const list = allPresets();
+  const p = list.find((x) => x.id === id);
+  if (!p) return;
+  const from = list.findIndex((x) => x.id === currentPreset(stream.filter)?.id);
+  const to = list.indexOf(p);
+  stream.enterDir = from < 0 || from === to ? null : to > from ? "right" : "left";
+  changeFilter(structuredClone($state.snapshot(p.filter)));
 }
 
 /** Stato di una chiave nel filtro in uso: «inc», «exc» o "". */
@@ -990,7 +1002,27 @@ export function goTab(tab) {
 
 // ---------- Calendario (#129) ----------
 
-export const calendar = $state({ month: null, saved: {}, today: null, loading: false });
+export const calendar = $state({ month: null, saved: {}, today: null, loading: false, year: null, months: {}, years: {} });
+
+/** I mesi dell'anno (AAAA) con notizie salvate (#132). */
+export async function loadCalendarYear(year) {
+  calendar.year = year;
+  try {
+    const r = await api("/articles/calendar" + qs({ year }));
+    if (calendar.year === year) calendar.months = r.saved;
+  } catch {
+    if (calendar.year === year) calendar.months = {};
+  }
+}
+
+/** Gli anni con notizie salvate (#132). */
+export async function loadCalendarYears() {
+  try {
+    calendar.years = (await api("/articles/calendar/years")).saved;
+  } catch {
+    calendar.years = {};
+  }
+}
 export const dayView = $state({ day: null, saved: [], news: [], cursor: null, done: false, loading: false, error: "" });
 
 /** I giorni del mese (AAAA-MM) con notizie salvate, per i puntini del calendario. */

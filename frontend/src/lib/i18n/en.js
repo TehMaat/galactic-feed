@@ -1004,4 +1004,12 @@ export default {
   "Fonti da aggiungere": "Sources to add",
   "Mostra tutte le {n} fonti da aggiungere": "Show all {n} sources to add",
   "Mostra meno": "Show less",
+
+  // Calendario: swipe e livelli (#131, #132)
+  "Anno precedente": "Previous year",
+  "Anno successivo": "Next year",
+  "{title}: vedi i mesi": "{title}: see the months",
+  "{title}: vedi gli anni": "{title}: see the years",
+  "Mesi con notizie salvate": "Months with saved articles",
+  "Anni con notizie salvate": "Years with saved articles",
 };

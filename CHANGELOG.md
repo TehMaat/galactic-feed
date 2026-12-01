@@ -6,6 +6,25 @@ To upgrade, pull the new image: database changes apply by themselves at start. B
 
 ## [Unreleased]
 
+## [0.26.0] - 2026-12-01
+
+### New
+- **Calendar: swipe and years** (#131, #132): swipe left or right to change month (the month follows your finger); tap the title to see the months of the year, tap it again to see the years, with a dot where you saved articles, and tap a year or a month to go back down.
+
+### Upgrade notes
+- The example `docker-compose.yml` now uses `:0.26`: if you have `:0.25`, change the number to get the new features (with `:0.25` you only get the fixes of 0.25).
+
+## [0.25.0] - 2026-12-01
+
+### New
+- **Animated filters** (#127): in the News feed the chosen preset slides to the one you tap and the new list comes in from that side; in Sources, filtering the sources that don't work or a country shrinks the others away while the remaining ones slide into place. With «Reduce motion» nothing moves.
+
+### Fixed
+- **Sources: folder names no longer cut off** (#124): next to each folder there's only a small number with how many sources it holds, instead of «N sources · N unread».
+
+### Upgrade notes
+- The example `docker-compose.yml` now uses `:0.25`: if you have `:0.24`, change the number to get the new features (with `:0.24` you only get the fixes of 0.24).
+
 ## [0.24.0] - 2026-12-01
 
 ### New
