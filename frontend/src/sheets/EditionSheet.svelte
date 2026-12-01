@@ -1,5 +1,6 @@
 <script>
   import { t, tn } from "../lib/i18n.svelte.js";
+  import { glide } from "../lib/glide.js";
   // Un'Edizione (#18, #19): nome, quando esce, regole, quante notizie, notifica.
   // Ogni modifica si salva subito; l'anteprima dice quante notizie avrebbe adesso.
   import Icon from "../components/Icon.svelte";
@@ -170,7 +171,7 @@
 
       <div class="field">
         <span class="label">{t("Quando esce")}</span>
-        <div class="segmented" style="--cols:3" role="group" aria-label={t("Ricorrenza")}>
+        <div use:glide class="segmented" style="--cols:3" role="group" aria-label={t("Ricorrenza")}>
           {#each [["daily", t("Ogni giorno")], ["weekly", t("Ogni settimana")], ["monthly", t("Ogni mese")]] as [k, l]}
             <button type="button" aria-pressed={s.kind === k} onclick={() => setKind(k)}>{l}</button>
           {/each}
@@ -182,7 +183,7 @@
             {/each}
           </div>
         {:else if s.kind === "monthly"}
-          <div class="segmented" style="--cols:2" role="group" aria-label={t("Tipo di giorno del mese")}>
+          <div use:glide class="segmented" style="--cols:2" role="group" aria-label={t("Tipo di giorno del mese")}>
             <button type="button" aria-pressed={s.nth === undefined} onclick={() => s.nth !== undefined && setMonthly({ day: 1 })}>{t("Un giorno del mese")}</button>
             <button type="button" aria-pressed={s.nth !== undefined} onclick={() => s.nth === undefined && setMonthly({ nth: 1, weekday: 0 })}>{t("Un giorno della settimana")}</button>
           </div>

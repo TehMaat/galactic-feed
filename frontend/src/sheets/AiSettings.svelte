@@ -1,5 +1,6 @@
 <script>
   import { t } from "../lib/i18n.svelte.js";
+  import { glide } from "../lib/glide.js";
   // Configurazione dell'AI, solo per l'amministratore: spenta, locale (Ollama) o cloud
   // (Anthropic o un servizio compatibile con OpenAI). La chiave API non torna mai indietro
   // dal server: il campo resta vuoto e «vuoto» vuol dire «lascia quella salvata».
@@ -100,7 +101,7 @@
 {:else if cfg}
   <div class="set-group">
     <div class="set-row"><span>{t("AI")}</span>
-      <div class="segmented" style="--cols:3" role="group" aria-label={t("Fornitore AI")}>
+      <div use:glide class="segmented" style="--cols:3" role="group" aria-label={t("Fornitore AI")}>
         <button type="button" aria-pressed={form.kind === "off"} onclick={() => pick("off")}>{t("Spenta")}</button>
         <button type="button" aria-pressed={form.kind === "locale"} onclick={() => pick("locale")}>{t("Locale")}</button>
         <button type="button" aria-pressed={form.kind === "cloud"} onclick={() => pick("cloud")}>{t("Cloud")}</button>
@@ -108,7 +109,7 @@
     </div>
     {#if form.kind === "cloud"}
       <div class="set-row"><span>{t("Servizio")}</span>
-        <div class="segmented" role="group" aria-label={t("Servizio cloud")}>
+        <div use:glide class="segmented" role="group" aria-label={t("Servizio cloud")}>
           <button type="button" aria-pressed={form.service === "anthropic"} onclick={() => pick("cloud", "anthropic")}>{"Anthropic"}</button>
           <button type="button" aria-pressed={form.service === "openai"} onclick={() => pick("cloud", "openai")}>{"OpenAI"}</button>
         </div>

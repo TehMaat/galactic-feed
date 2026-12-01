@@ -27,7 +27,9 @@
 /* Durante il passaggio il pannello dell'articolo non fa la sua corsa da destra: lo anima la transizione. */
 :root[data-vt] .reader { transition: none !important; }
 
-/* Dissolvenza: tra le schede della Dock, sul computer e con «Riduci movimento». */
+/* Dissolvenza: con «Riduci movimento» al posto dei movimenti. Tra le sezioni allo stesso livello
+   (Dock, barra in alto) niente View Transition: basta l'entrata della sezione (.view.is-entering),
+   così la Dock resta viva e il suo evidenziatore scivola (#127). */
 :root[data-vt="fade"]::view-transition-old(root),
 :root[data-vt="fade"]::view-transition-new(root) { animation-duration: var(--vt-fade); animation-timing-function: ease; }
 
@@ -61,3 +63,48 @@
 :root[data-vt^="zoom"]::view-transition-new(root) { animation-duration: 0.3s; }
 @keyframes vt-fade-out { to { opacity: 0; } }
 @keyframes vt-fade-in { from { opacity: 0; } }
+
+/* ---------- La selezione che scivola (#127) ----------
+   Un solo evidenziatore per gruppo (::before), che lib/glide.js mette sotto la voce scelta con le
+   variabili --glide-*: scivola da una voce all'altra con la stessa molla delle pagine. La voce scelta
+   perde il suo sfondo, che ora è l'evidenziatore. */
+.has-glide { isolation: isolate; }
+.has-glide::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: -1;
+  width: var(--glide-w, 0);
+  height: var(--glide-h, 0);
+  transform: translate(var(--glide-x, 0), var(--glide-y, 0));
+  opacity: var(--glide-o, 0);
+  pointer-events: none;
+  transition: transform 0.34s var(--vt-spring), width 0.34s var(--vt-spring), height 0.34s var(--vt-spring), opacity 0.2s ease;
+}
+.has-glide.glide-still::before { transition: none; }
+
+.segmented.has-glide { position: relative; }
+.segmented.has-glide::before { border-radius: 9px; background: var(--surface); box-shadow: 0 1px 3px rgba(10, 12, 26, 0.16); }
+.segmented.has-glide > button[aria-pressed="true"],
+.segmented.has-glide > button[aria-selected="true"] { background: transparent; box-shadow: none; }
+
+.dock.has-glide::before { border-radius: 999px; background: color-mix(in srgb, var(--surface) 90%, transparent); box-shadow: inset 0 1px 0 var(--glass-hl), 0 1px 4px rgba(0, 0, 0, 0.12); }
+.dock.has-glide > button[aria-current="page"] { background: transparent; box-shadow: none; }
+
+@media (min-width: 1100px) {
+  .tabbar.has-glide::before { border-radius: 999px; background: color-mix(in srgb, var(--surface) 90%, transparent); box-shadow: inset 0 0 0 1px var(--glass-bd); }
+  .tabbar.has-glide > button[aria-current="page"]:not(.nav-me):not(.nav-search) { background: transparent; box-shadow: none; }
+}
+@media (max-width: 1099.98px) {
+  .tabbar.has-glide::before { display: none; }
+}
+
+/* Statistiche del Profilo: cambiando periodo le barre crescono dal basso; se cambia solo il valore,
+   l'altezza scorre fino a quello nuovo. */
+.bar { transform-origin: bottom; transition: height 0.34s var(--vt-spring); animation: bar-grow 0.42s var(--vt-spring) both; }
+@keyframes bar-grow { from { transform: scaleY(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .has-glide::before, .bar { transition: none; animation: none; }
+}

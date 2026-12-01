@@ -1,5 +1,6 @@
 <script>
   import { t } from "../lib/i18n.svelte.js";
+  import { glide } from "../lib/glide.js";
   // «Aggiungi una fonte»: dall'indirizzo di un sito o di un canale ai feed da seguire.
   import Icon from "../components/Icon.svelte";
   import Sheet from "../components/Sheet.svelte";
@@ -108,7 +109,7 @@
 
 <Sheet name="add" title={t("Aggiungi una fonte")}>
   <div class="form-stack">
-    <div class="segmented" role="group" aria-label={t("Tipo di fonte")}>
+    <div use:glide class="segmented" role="group" aria-label={t("Tipo di fonte")}>
       {#each Object.entries(TYPES) as [k, ty]}
         <button type="button" aria-pressed={type === k} onclick={() => setType(k)}>{ty.label}</button>
       {/each}

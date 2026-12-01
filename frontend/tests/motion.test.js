@@ -38,6 +38,16 @@ describe("tabMotion (#104)", () => {
 });
 
 describe("navigate (#104)", () => {
+  it("tra sezioni allo stesso livello niente View Transition (#127)", () => {
+    screen();
+    const start = vi.fn();
+    vi.stubGlobal("document", { visibilityState: "visible", documentElement: { dataset: {} }, startViewTransition: start });
+    const update = vi.fn();
+    navigate("fade", update);
+    expect(update).toHaveBeenCalledOnce();
+    expect(start).not.toHaveBeenCalled();
+  });
+
   it("senza View Transitions cambia lo stato subito", () => {
     screen();
     vi.stubGlobal("document", { visibilityState: "visible", documentElement: { dataset: {} } });
