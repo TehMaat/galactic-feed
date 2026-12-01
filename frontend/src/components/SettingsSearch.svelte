@@ -6,7 +6,7 @@
   // torna appena si risale; sul computer sta fermo nella colonna a sinistra.
   import { tick } from "svelte";
   import { ui } from "../lib/store.svelte.js";
-  import { t, tn } from "../lib/i18n.svelte.js";
+  import { i18n, t, tn } from "../lib/i18n.svelte.js";
   import Icon from "./Icon.svelte";
 
   let { place = "main" } = $props();
@@ -44,6 +44,36 @@
     ["nuova edizione", "crea rassegna giornale"],
     ["le tue fonti", "feed rss siti"],
     ["aggiungi una fonte", "feed rss sito nuova"],
+  ];
+  // Gli stessi in inglese: la voce si cerca nella lingua dell'interfaccia.
+  const SYNONYMS_EN = [
+    ["theme", "dark light night day mode"],
+    ["dark", "oled amoled black solarized palette variant"],
+    ["light", "white paper solarized palette variant"],
+    ["color", "colour accent tint colors custom"],
+    ["font", "typeface typography dyslexia text articles reading"],
+    ["text size", "size zoom text characters"],
+    ["preset", "filters opening default news feed stream"],
+    ["password", "sign in security credentials"],
+    ["devices", "sessions phone computer"],
+    ["linked accounts", "oidc sso login provider"],
+    ["sign out", "logout log out disconnect"],
+    ["name and avatar", "profile photo picture name"],
+    ["notifications", "push alerts"],
+    ["test notification", "test push"],
+    ["provider", "ai key api token model artificial intelligence"],
+    ["read news", "read seen unread"],
+    ["hide articles", "excerpt partial full text"],
+    ["article on the computer", "reader columns full page desktop"],
+    ["export", "opml backup"],
+    ["time zone", "time hour timezone"],
+    ["version", "update release"],
+    ["updates", "update version"],
+    ["address", "host domain url server"],
+    ["source check", "frequency update"],
+    ["new edition", "create digest newspaper"],
+    ["your sources", "feed rss sites"],
+    ["add a source", "feed rss site new"],
   ];
   const norm = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
@@ -90,14 +120,14 @@
           continue;
         }
         const own = words(rowText(row) + " " + (label?.textContent || ""));
-        const extra = " " + SYNONYMS.filter(([k]) => own.includes(" " + k)).map(([, w]) => w).join(" ") + " ";
+        const extra = " " + (i18n.lang === "en" ? SYNONYMS_EN : SYNONYMS).filter(([k]) => own.includes(" " + k)).map(([, w]) => w).join(" ") + " ";
         const ok = terms.every((t) => own.includes(" " + t) || extra.includes(" " + t));
         row.toggleAttribute("data-miss", !ok);
         if (!ok) continue;
         visible++;
         rows++;
         sections.add(label);
-        if (!terms.some((t) => own.includes(" " + t))) row.dataset.via = extra.split(" ").find((w) => terms.some((t) => w.startsWith(t))) || terms[0];
+        if (!terms.some((t) => own.includes(" " + t))) row.dataset.via = t("trovata per «{word}»", { word: extra.split(" ").find((w) => terms.some((x) => w.startsWith(x))) || terms[0] });
         collect(row, terms, ranges);
       }
       el.toggleAttribute("data-miss", terms.length > 0 && visible === 0);

@@ -1078,7 +1078,7 @@ test("profilo: statistiche, nome e avatar, ricerca nelle impostazioni e colore p
   await search.fill("dark");
   const settings = page.locator(SETTINGS);
   await expect(settings.getByRole("group", { name: "Tema", exact: true })).toBeVisible();
-  await expect(settings.locator("[data-via='dark']").first()).toBeVisible();
+  await expect(settings.locator("[data-via='trovata per «dark»']").first()).toBeVisible();
   await expect(settings.getByText("Fuso orario")).toBeHidden();
   await expect(page.locator(".search-count")).toContainText(/impostazion/);
   await search.fill("password");

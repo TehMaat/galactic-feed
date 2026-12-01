@@ -1,4 +1,5 @@
 <script>
+  import { t, tn } from "../lib/i18n.svelte.js";
   // Un'Edizione (#18, #19): nome, quando esce, regole, quante notizie, notifica.
   // Ogni modifica si salva subito; l'anteprima dice quante notizie avrebbe adesso.
   import Icon from "../components/Icon.svelte";
@@ -13,9 +14,9 @@
   let busy = $state(false);
   let previewTimer;
 
-  const WEEKDAYS = [["L", "lunedì"], ["M", "martedì"], ["M", "mercoledì"], ["G", "giovedì"], ["V", "venerdì"], ["S", "sabato"], ["D", "domenica"]];
-  const NTH = [[1, "Il primo"], [2, "Il secondo"], [3, "Il terzo"], [4, "Il quarto"], [-1, "L'ultimo"]];
-  const PERIODS = [["auto", "Dall'uscita precedente"], ["day", "Ultimo giorno"], ["week", "Ultima settimana"], ["month", "Ultimo mese"]];
+  const WEEKDAYS = ["lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica"].map((d) => [t(d).charAt(0).toUpperCase(), t(d)]);
+  const NTH = [[1, t("Il primo")], [2, t("Il secondo")], [3, t("Il terzo")], [4, t("Il quarto")], [-1, t("L'ultimo")]];
+  const PERIODS = [["auto", t("Dall'uscita precedente")], ["day", t("Ultimo giorno")], ["week", t("Ultima settimana")], ["month", t("Ultimo mese")]];
   const SIZES = [5, 10, 20, 30, 50, 80, 100];
 
   $effect(() => {
@@ -68,13 +69,13 @@
     if (kind === config.schedule.kind) return;
     const times = config.schedule.times;
     const sched = kind === "weekly" ? { kind, times, days: [0] } : kind === "monthly" ? { kind, times, day: 1 } : { kind, times };
-    save({ schedule: sched }, kind === "daily" ? "Esce ogni giorno" : kind === "weekly" ? "Esce ogni settimana" : "Esce ogni mese");
+    save({ schedule: sched }, kind === "daily" ? t("Esce ogni giorno") : kind === "weekly" ? t("Esce ogni settimana") : t("Esce ogni mese"));
   }
 
   function toggleDay(d) {
     const days = config.schedule.days || [];
     const next = days.includes(d) ? days.filter((x) => x !== d) : [...days, d].sort();
-    if (!next.length) return toast("Serve almeno un giorno");
+    if (!next.length) return toast(t("Serve almeno un giorno"));
     save({ schedule: { ...config.schedule, days: next } });
   }
 
@@ -86,13 +87,13 @@
   function addTime() {
     const times = config.schedule.times;
     if (!newTime || times.includes(newTime)) return;
-    save({ schedule: { ...config.schedule, times: [...times, newTime] } }, `Nuovo orario: ${newTime}`);
+    save({ schedule: { ...config.schedule, times: [...times, newTime] } }, t("Nuovo orario: {time}", { time: newTime }));
   }
 
-  function removeTime(t) {
+  function removeTime(time) {
     const times = config.schedule.times;
-    if (times.length === 1) return toast("Serve almeno un orario");
-    save({ schedule: { ...config.schedule, times: times.filter((x) => x !== t) } });
+    if (times.length === 1) return toast(t("Serve almeno un orario"));
+    save({ schedule: { ...config.schedule, times: times.filter((x) => x !== time) } });
   }
 
   // ---- Regole ----
@@ -113,7 +114,7 @@
       switchTab("oggi");
       await loadToday();
       openEdition(r.edition.id);
-      toast(`«${config.name}» composta adesso`);
+      toast(t("«{name}» composta adesso", { name: config.name }));
     } catch (err) {
       toast(err.message);
     } finally {
@@ -128,18 +129,18 @@
       const copy = r.configs.at(-1);
       config = copy;
       loadPreview(copy);
-      toast(`Copia creata, spenta: «${copy.name}»`);
+      toast(t("Copia creata, spenta: «{name}»", { name: copy.name }));
     } catch (err) {
       toast(err.message);
     }
   }
 
   async function remove() {
-    if (!(await ask("Si cancellano anche tutte le sue uscite. Per fermarla e basta, spegnila.", { title: `Eliminare «${config.name}»?` }))) return;
+    if (!(await ask(t("Si cancellano anche tutte le sue uscite. Per fermarla e basta, spegnila."), { title: t("Eliminare «{name}»?", { name: config.name }) }))) return;
     try {
       const r = await api(`/edition-configs/${config.id}`, { method: "DELETE" });
       await setEditionConfigs(r);
-      toast(`«${config.name}» eliminata`);
+      toast(t("«{name}» eliminata", { name: config.name }));
       closeSheet();
     } catch (err) {
       toast(err.message);
@@ -147,96 +148,96 @@
   }
 </script>
 
-<Sheet name="edition-config" title={config?.name || "Edizione"}>
+<Sheet name="edition-config" title={config?.name || t("Edizione")}>
   {#if config}
     {@const s = config.schedule}
     <div class="form-stack">
       <div class="field">
-        <label for="ed-name">Nome</label>
-        <input class="input" id="ed-name" value={config.name} maxlength="40" onchange={(e) => e.target.value.trim() && save({ name: e.target.value.trim() }, "Nome aggiornato")} />
+        <label for="ed-name">{t("Nome")}</label>
+        <input class="input" id="ed-name" value={config.name} maxlength="40" onchange={(e) => e.target.value.trim() && save({ name: e.target.value.trim() }, t("Nome aggiornato"))} />
       </div>
 
       <div class="set-group">
-        <div class="set-row"><span>Attiva</span>
-          <button type="button" class="switch" role="switch" aria-checked={config.active} aria-label="Edizione attiva" disabled={busy}
-            onclick={() => save({ active: !config.active }, config.active ? "Edizione spenta" : "Edizione accesa")}></button>
+        <div class="set-row"><span>{t("Attiva")}</span>
+          <button type="button" class="switch" role="switch" aria-checked={config.active} aria-label={t("Edizione attiva")} disabled={busy}
+            onclick={() => save({ active: !config.active }, config.active ? t("Edizione spenta") : t("Edizione accesa"))}></button>
         </div>
-        <div class="set-row"><span>Notifica quando è pronta</span>
-          <button type="button" class="switch" role="switch" aria-checked={config.notify} aria-label="Notifica quando è pronta" disabled={busy}
+        <div class="set-row"><span>{t("Notifica quando è pronta")}</span>
+          <button type="button" class="switch" role="switch" aria-checked={config.notify} aria-label={t("Notifica quando è pronta")} disabled={busy}
             onclick={() => save({ notify: !config.notify })}></button>
         </div>
       </div>
 
       <div class="field">
-        <span class="label">Quando esce</span>
-        <div class="segmented" style="--cols:3" role="group" aria-label="Ricorrenza">
-          {#each [["daily", "Ogni giorno"], ["weekly", "Ogni settimana"], ["monthly", "Ogni mese"]] as [k, l]}
+        <span class="label">{t("Quando esce")}</span>
+        <div class="segmented" style="--cols:3" role="group" aria-label={t("Ricorrenza")}>
+          {#each [["daily", t("Ogni giorno")], ["weekly", t("Ogni settimana")], ["monthly", t("Ogni mese")]] as [k, l]}
             <button type="button" aria-pressed={s.kind === k} onclick={() => setKind(k)}>{l}</button>
           {/each}
         </div>
         {#if s.kind === "weekly"}
-          <div class="weekdays" role="group" aria-label="Giorni della settimana">
+          <div class="weekdays" role="group" aria-label={t("Giorni della settimana")}>
             {#each WEEKDAYS as [short, long], d}
               <button type="button" class="day" aria-pressed={s.days.includes(d)} aria-label={long} title={long} onclick={() => toggleDay(d)}>{short}</button>
             {/each}
           </div>
         {:else if s.kind === "monthly"}
-          <div class="segmented" style="--cols:2" role="group" aria-label="Tipo di giorno del mese">
-            <button type="button" aria-pressed={s.nth === undefined} onclick={() => s.nth !== undefined && setMonthly({ day: 1 })}>Un giorno del mese</button>
-            <button type="button" aria-pressed={s.nth !== undefined} onclick={() => s.nth === undefined && setMonthly({ nth: 1, weekday: 0 })}>Un giorno della settimana</button>
+          <div class="segmented" style="--cols:2" role="group" aria-label={t("Tipo di giorno del mese")}>
+            <button type="button" aria-pressed={s.nth === undefined} onclick={() => s.nth !== undefined && setMonthly({ day: 1 })}>{t("Un giorno del mese")}</button>
+            <button type="button" aria-pressed={s.nth !== undefined} onclick={() => s.nth === undefined && setMonthly({ nth: 1, weekday: 0 })}>{t("Un giorno della settimana")}</button>
           </div>
           {#if s.nth === undefined}
-            <select class="input" aria-label="Giorno del mese" value={s.day} onchange={(e) => setMonthly({ day: Number(e.target.value) })}>
-              {#each Array.from({ length: 31 }, (_, i) => i + 1) as n}<option value={n}>Il giorno {n}{n > 28 ? " (o l'ultimo, nei mesi più corti)" : ""}</option>{/each}
-              <option value={-1}>L'ultimo giorno del mese</option>
+            <select class="input" aria-label={t("Giorno del mese")} value={s.day} onchange={(e) => setMonthly({ day: Number(e.target.value) })}>
+              {#each Array.from({ length: 31 }, (_, i) => i + 1) as n}<option value={n}>{n > 28 ? t("Il giorno {n} (o l'ultimo, nei mesi più corti)", { n }) : t("Il giorno {n}", { n })}</option>{/each}
+              <option value={-1}>{t("L'ultimo giorno del mese")}</option>
             </select>
           {:else}
             <div class="two-selects">
-              <select class="input" aria-label="Quale" value={s.nth} onchange={(e) => setMonthly({ nth: Number(e.target.value), weekday: s.weekday })}>
+              <select class="input" aria-label={t("Quale")} value={s.nth} onchange={(e) => setMonthly({ nth: Number(e.target.value), weekday: s.weekday })}>
                 {#each NTH as [n, l]}<option value={n}>{l}</option>{/each}
               </select>
-              <select class="input" aria-label="Giorno della settimana" value={s.weekday} onchange={(e) => setMonthly({ nth: s.nth, weekday: Number(e.target.value) })}>
+              <select class="input" aria-label={t("Giorno della settimana")} value={s.weekday} onchange={(e) => setMonthly({ nth: s.nth, weekday: Number(e.target.value) })}>
                 {#each WEEKDAYS as [, long], d}<option value={d}>{long}</option>{/each}
               </select>
             </div>
           {/if}
         {/if}
         <div class="tags">
-          {#each s.times as t (t)}
-            <button type="button" class="tag mono" aria-label="Togli l'orario {t}" onclick={() => removeTime(t)}>{t}<Icon name="close" /></button>
+          {#each s.times as time (time)}
+            <button type="button" class="tag mono" aria-label={t("Togli l'orario {time}", { time })} onclick={() => removeTime(time)}>{time}<Icon name="close" /></button>
           {/each}
           {#if s.times.length < 6}
             <span class="time-add">
-              <input type="time" class="input time-input" aria-label="Nuovo orario" bind:value={newTime} />
-              <button type="button" class="tag" onclick={addTime}><Icon name="plus" />Orario</button>
+              <input type="time" class="input time-input" aria-label={t("Nuovo orario")} bind:value={newTime} />
+              <button type="button" class="tag" onclick={addTime}><Icon name="plus" />{t("Orario")}</button>
             </span>
           {/if}
         </div>
-        <p class="hint">{config.description}{config.next?.length ? `. Prossime: ${config.next.map((n) => nextRun(n.at, editionConfigs.timezone)).join("; ")}.` : config.active ? "" : ". Spenta: non esce finché non la riaccendi."}</p>
+        <p class="hint">{config.description}{config.next?.length ? `. ${t("Prossime: {when}.", { when: config.next.map((n) => nextRun(n.at, editionConfigs.timezone)).join("; ") })}` : config.active ? "" : `. ${t("Spenta: non esce finché non la riaccendi.")}`}</p>
       </div>
 
       <div class="field">
-        <span class="label">Regole {ruleCount ? "" : "· nessuna: tutte le notizie, prima quelle per te"}</span>
+        <span class="label">{ruleCount ? t("Regole") : t("Regole · nessuna: tutte le notizie, prima quelle per te")}</span>
         {#if data.tags.length}
-          <span class="sublabel">Tag delle fonti</span>
+          <span class="sublabel">{t("Tag delle fonti")}</span>
           <div class="tags">
-            {#each data.tags as t (t.id)}
-              <button type="button" class="tag" aria-pressed={config.rules.tags.includes(t.id)} onclick={() => toggleRule("tags", t.id)}>
-                <span class="hash-c" style="--topic-c:{folderColor(t.color)}">#</span>{t.name}
+            {#each data.tags as tag (tag.id)}
+              <button type="button" class="tag" aria-pressed={config.rules.tags.includes(tag.id)} onclick={() => toggleRule("tags", tag.id)}>
+                <span class="hash-c" style="--topic-c:{folderColor(tag.color)}">#</span>{tag.name}
               </button>
             {/each}
           </div>
         {/if}
-        <span class="sublabel">Cartelle</span>
+        <span class="sublabel">{t("Cartelle")}</span>
         <div class="tags">
           {#each data.folders as f (f.id)}
             <button type="button" class="tag" aria-pressed={config.rules.folders.includes(String(f.id))} onclick={() => toggleRule("folders", String(f.id))}>
               <span class="dot" style="--topic-c:{folderColor(f.color)}"></span>{f.name}
             </button>
           {/each}
-          <button type="button" class="tag" aria-pressed={config.rules.folders.includes("none")} onclick={() => toggleRule("folders", "none")}>Senza cartella</button>
+          <button type="button" class="tag" aria-pressed={config.rules.folders.includes("none")} onclick={() => toggleRule("folders", "none")}>{t("Senza cartella")}</button>
         </div>
-        <span class="sublabel">Nazioni delle fonti</span>
+        <span class="sublabel">{t("Nazioni delle fonti")}</span>
         <div class="tags">
           {#each countries.slice(0, 12) as c (c)}
             <button type="button" class="tag" aria-pressed={config.rules.countries.includes(c)} onclick={() => toggleRule("countries", c)}>{flag(c)} {countryName(c)}</button>
@@ -246,25 +247,25 @@
           {/each}
         </div>
         {#if groups.length}
-          <span class="sublabel">Gruppi di parole</span>
+          <span class="sublabel">{t("Gruppi di parole")}</span>
           <div class="tags">
             {#each groups as g (g.id)}
               <button type="button" class="tag" aria-pressed={config.rules.groups.includes(g.id)} onclick={() => toggleRule("groups", g.id)}>{g.name}</button>
             {/each}
           </div>
         {:else}
-          <p class="hint">Per scegliere le notizie con un gruppo di parole (per esempio «Videogiochi»), prendilo prima negli Interessi.</p>
+          <p class="hint">{t("Per scegliere le notizie con un gruppo di parole (per esempio «Videogiochi»), prendilo prima negli Interessi.")}</p>
         {/if}
-        <p class="hint">Tra regole di tipo diverso valgono tutte; dentro lo stesso tipo ne basta una. Per esempio #Politica e Italia: solo la politica delle fonti italiane.</p>
+        <p class="hint">{t("Tra regole di tipo diverso valgono tutte; dentro lo stesso tipo ne basta una. Per esempio #Politica e Italia: solo la politica delle fonti italiane.")}</p>
       </div>
 
       <div class="set-group">
-        <div class="set-row"><label for="ed-max">Al massimo</label>
+        <div class="set-row"><label for="ed-max">{t("Al massimo")}</label>
           <select class="input" id="ed-max" value={config.max_items} onchange={(e) => save({ max_items: Number(e.target.value) })}>
-            {#each SIZES as n}<option value={n}>{n} notizie</option>{/each}
+            {#each SIZES as n}<option value={n}>{n} {t("notizie")}</option>{/each}
           </select>
         </div>
-        <div class="set-row"><label for="ed-period">Notizie da</label>
+        <div class="set-row"><label for="ed-period">{t("Notizie da")}</label>
           <select class="input" id="ed-period" value={config.period} onchange={(e) => save({ period: e.target.value })}>
             {#each PERIODS as [k, l]}<option value={k}>{l}</option>{/each}
           </select>
@@ -274,14 +275,14 @@
       {#if preview}
         <div class="preview" role="status">
           <b>{preview.selected}</b>
-          <span>{preview.selected === 1 ? "notizia" : "notizie"} con queste regole, adesso{preview.available > preview.selected ? `, su ${preview.available} adatte` : ""} (ultime {preview.hours >= 48 ? `${Math.round(preview.hours / 24)} giorni` : `${preview.hours} ore`}).</span>
+          <span>{tn(preview.selected, "notizia con queste regole, adesso", "notizie con queste regole, adesso")}{preview.available > preview.selected ? t(", su {n} adatte", { n: preview.available }) : ""} ({preview.hours >= 48 ? t("ultimi {n} giorni", { n: Math.round(preview.hours / 24) }) : t("ultime {n} ore", { n: preview.hours })}).</span>
         </div>
       {/if}
 
-      <button type="button" class="btn-primary" onclick={composeNow} disabled={busy}><Icon name="spark" />Componi adesso</button>
-      <button type="button" class="btn-secondary" onclick={duplicate}><Icon name="copy" />Duplica</button>
-      <button type="button" class="btn-secondary danger" onclick={remove}><Icon name="trash" />Elimina l'Edizione</button>
-      {#if editionConfigs.timezone}<p class="hint center">Orari nel fuso {editionConfigs.timezone} (si cambia nelle Impostazioni).</p>{/if}
+      <button type="button" class="btn-primary" onclick={composeNow} disabled={busy}><Icon name="spark" />{t("Componi adesso")}</button>
+      <button type="button" class="btn-secondary" onclick={duplicate}><Icon name="copy" />{t("Duplica")}</button>
+      <button type="button" class="btn-secondary danger" onclick={remove}><Icon name="trash" />{t("Elimina l'Edizione")}</button>
+      {#if editionConfigs.timezone}<p class="hint center">{t("Orari nel fuso {zone} (si cambia nelle Impostazioni).", { zone: editionConfigs.timezone })}</p>{/if}
     </div>
   {/if}
 </Sheet>
