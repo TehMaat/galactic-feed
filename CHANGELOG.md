@@ -6,6 +6,14 @@ To upgrade, pull the new image: database changes apply by themselves at start. B
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-01
+
+### New
+- **«Sources to add» in Search takes less room** (#133): it shows three sources and half of the fourth, faded; tap it to open the whole list (now up to 30), «Show less» closes it again.
+
+### Upgrade notes
+- The example `docker-compose.yml` now uses `:0.24`: if you have `:0.23`, change the number to get the new features (with `:0.23` you only get the fixes of 0.23).
+
 ## [0.23.0] - 2026-12-01
 
 ### New
