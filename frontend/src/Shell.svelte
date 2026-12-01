@@ -9,6 +9,7 @@
   // Su telefono e tablet scorre il documento, così nel browser anche la barra degli indirizzi si
   // riduce (#38); le barre dell'app escono dallo schermo scorrendo giù e rientrano tornando su (#36).
   import { tick, untrack } from "svelte";
+  import { glide } from "./lib/glide.js";
   import Confirm from "./components/Confirm.svelte";
   import Icon from "./components/Icon.svelte";
   import Reader from "./components/Reader.svelte";
@@ -236,13 +237,13 @@
     <span class="date-pill glass">{todayLabel}</span>
   </header>
 
-  <nav class="dock glass" aria-label={t("Sezioni")} onfocusin={showBars}>
+  <nav class="dock glass" use:glide aria-label={t("Sezioni")} onfocusin={showBars}>
     {#each dock as [key, icon, label] (key)}
       <button type="button" aria-label={t(label)} title={t(label)} aria-current={dockCurrent(key) ? "page" : undefined} onclick={() => dockTap(key)}><Icon name={icon} /></button>
     {/each}
   </nav>
 
-  <nav class="tabbar" aria-label={t("Sezioni")} onfocusin={showBars}>
+  <nav class="tabbar" use:glide={".nav-me, .nav-search"} aria-label={t("Sezioni")} onfocusin={showBars}>
     <a class="nav-brand wordmark" href="/" aria-label={t("galactic feed: vai a Oggi")} title={t("Vai a Oggi")} onclick={home}><span class="wordmark-ico"><Icon name="orbit" /></span><span>galactic feed</span></a>
     {#each WIDE_TABS as [key, icon, label]}
       <button type="button" aria-current={ui.tab === key ? "page" : undefined} onclick={() => goTab(key)}>

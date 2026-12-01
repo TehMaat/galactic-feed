@@ -6,6 +6,14 @@ To upgrade, pull the new image: database changes apply by themselves at start. B
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-01
+
+### New
+- **The selection slides** (#127): in the Dock and in the computer's top bar the circle around the chosen item slides to the one you tap, and so does the box of every segmented picker (period in the Profile, theme in Appearance, source type…). When you change period, the Profile's statistics bars grow to the new values. With «Reduce motion» nothing moves.
+
+### Upgrade notes
+- The example `docker-compose.yml` now uses `:0.22`: if you have `:0.21`, change the number to get the new features (with `:0.21` you only get the fixes of 0.21).
+
 ## [0.21.0] - 2026-12-01
 
 ### New

@@ -4,6 +4,7 @@
   // anno o di sempre; il grafico va per giorno, per mese o per anno.
   // Una serie sola per grafico, nel colore principale; i numeri sono nel testo, non solo nel colore.
   import { loadStats, stats } from "../lib/store.svelte.js";
+  import { glide } from "../lib/glide.js";
   import { i18n, locale, t, tk, tn } from "../lib/i18n.svelte.js";
 
   let { wide = false } = $props();
@@ -63,7 +64,7 @@
 <section class="stats" class:is-wide={wide} aria-labelledby="h-stats">
   <div class="sec-head">
     <h2 class="sec-title small" id="h-stats">{t("Statistiche")}</h2>
-    <div class="segmented" style="--cols:4" role="group" aria-label={t("Periodo")}>
+    <div use:glide class="segmented" style="--cols:4" role="group" aria-label={t("Periodo")}>
       {#each PERIODS as [key, name] (key)}
         <button type="button" aria-pressed={stats.period === key} onclick={() => loadStats(key)}>{t(name)}</button>
       {/each}
