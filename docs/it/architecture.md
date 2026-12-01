@@ -108,6 +108,7 @@ Regole:
 - **Doppioni**: all'arrivo, un articolo con lo stesso link normalizzato, oppure con un titolo quasi uguale (almeno 4 parole significative e il 75% in comune) in un altro feed nei 3 giorni intorno, entra nello stesso cluster. Prima si applicano i filtri, poi per ogni notizia si mostra l'articolo pubblicato per primo, con "anche su: …". Segnare come letto vale per tutta la notizia. Si può spegnere.
 - **Visibilità**: un utente vede gli articoli dei feed che segue e quelli che ha salvato, anche se ha smesso di seguire la fonte.
 - **Ricerca**: FTS5 su titolo, autore e testo (anche quello estratto), più il nome della fonte. Ogni parola deve comparire, anche come inizio di parola.
+- **Testate da aggiungere** (#93): `GET sources/search?q=` unisce i feed già presenti sul server (non dice mai chi li segue) e il catalogo in `backend/app/feeds/catalog.json`, una testata per sito, senza i feed dell'utente e senza i feed privati (`feeds/private.py`: chiavi nell'indirizzo, utente e password, o un accesso).
 - **Pulizia**: gli articoli più vecchi del periodo scelto nel pannello (90 giorni, oppure `RETENTION_DAYS`) vengono cancellati, tranne quelli salvati da qualcuno.
 
 ## Endpoint API
@@ -121,7 +122,7 @@ Tutti sotto `/api`; salvo `auth`, `invites` e `health` richiedono l'accesso. Gli
 | Profilo | `GET`/`PATCH me` · `POST me/password` · `GET me/sessions` · `DELETE me/sessions/{id}` · `PUT`/`DELETE me/avatar` · `GET avatars/{id}` · `GET me/stats?period=settimana` (o `mese`, `anno`, `sempre`) |
 | Admin | `GET admin/users` · `PATCH`/`DELETE admin/users/{id}` · `POST admin/users/{id}/reset` · `GET`/`POST admin/invites` · `DELETE admin/invites/{id}` · `GET admin/status` · `GET`/`PATCH admin/settings` (impostazioni dell'istanza) · `GET`/`PUT admin/defaults` (preferenze dei nuovi utenti) |
 | Cartelle | `GET`/`POST folders` · `PATCH`/`DELETE folders/{id}` |
-| Fonti | `POST sources/discover` · `GET`/`POST sources` · `PATCH`/`DELETE sources/{id}` · `POST sources/{id}/refresh` · `POST sources/refresh` · `PUT sources/{id}/icon` · `POST sources/{id}/icon/refresh` |
+| Fonti | `POST sources/discover` · `GET sources/search` · `GET`/`POST sources` · `PATCH`/`DELETE sources/{id}` · `POST sources/{id}/refresh` · `POST sources/refresh` · `PUT sources/{id}/icon` · `POST sources/{id}/icon/refresh` |
 | OPML | `POST opml/import` · `GET opml/export` |
 | Articoli | `GET articles` (filtri `tutti`, `perte`, `nonletti`, `video`, `salvati`, cartella, fonte, ricerca, chiavi incluse `inc` ed escluse `exc`, `unread`, cursore) · `GET articles/counts` · `POST articles/tally` (notizie e da leggere per più filtri) · `GET articles/{id}` · `PUT`/`DELETE articles/{id}/read` · `PUT`/`DELETE articles/{id}/saved` · `POST articles/mark-read` · `POST articles/sync` |
 | Interessi | `GET interests` (con gruppi e gruppi pronti) · `POST`/`PATCH`/`DELETE interests/keywords[/{id}]` · `POST`/`DELETE interests/muted[/{id}]` · `GET interests/preview` · `POST groups` · `PATCH`/`DELETE groups/{id}` |

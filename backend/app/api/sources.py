@@ -12,8 +12,10 @@ from pydantic import BaseModel, Field, field_validator
 
 from ..db import iso, now
 from ..deps import AppContext, User, current_user, get_ctx, get_db
+from ..feeds import catalog
 from ..feeds.discovery import NothingFound, discover
 from ..feeds.icons import check_image
+from ..feeds.private import is_private_feed
 from ..feeds.net import FetchError, normalize_input_url
 from ..feeds.sanitize import normalize_feed_url
 from ..reading import tagging
@@ -245,6 +247,85 @@ async def discover_feeds(
         d["already_followed"] = c.url in followed
         items.append(d)
     return {"candidates": items}
+
+
+# Testate da aggiungere cercate per nome (#93): quelle che qualcuno segue già nell'istanza e quelle del
+# catalogo incluso nell'app, senza doppioni, senza i feed privati e senza quelle che l'utente segue.
+SEARCH_LIMIT = 12
+
+
+@router.get("/search")
+def search_outlets(
+    q: str = "", user: User = Depends(current_user), conn: sqlite3.Connection = Depends(get_db),
+    ctx: AppContext = Depends(get_ctx),
+):
+    query = q.strip()
+    if len(catalog.fold(query)) < 2:
+        return {"outlets": []}
+    mine = conn.execute(
+        "SELECT f.url, f.site_url FROM subscriptions s JOIN feeds f ON f.id = s.feed_id WHERE s.user_id = ?", (user.id,)
+    ).fetchall()
+    my_urls = {r["url"] for r in mine}
+    my_domains = {catalog.site_domain(r["site_url"] or r["url"]) for r in mine} - {""}
+
+    found: list[tuple[int, dict]] = []
+    seen_urls: set[str] = set()
+    seen_domains: set[str] = set()  # siti del catalogo già proposti
+
+    # Prima le testate dell'istanza: si aggiungono subito, il feed c'è già. Chi le segue non si dice.
+    rows = conn.execute(
+        "SELECT f.url, f.kind, f.title, f.site_url, f.icon_url, f.last_status FROM feeds f"
+        " WHERE EXISTS (SELECT 1 FROM subscriptions s WHERE s.feed_id = f.id)"
+    ).fetchall()
+    for r in rows:
+        if r["url"] in my_urls or is_private_feed(r["url"], r["last_status"]):
+            continue
+        domain = catalog.site_domain(r["site_url"] or r["url"])
+        points = catalog.score(query, r["title"] or domain, domain)
+        if not points:
+            continue
+        found.append((points + 5, {
+            "name": r["title"] or domain,
+            "site": r["site_url"] or "",
+            "domain": domain,
+            "feed": r["url"],
+            "kind": r["kind"],
+            "icon": proxied_icon(ctx.secret, r["icon_url"]) if r["icon_url"] else None,
+            "origin": "instance",
+        }))
+        seen_urls.add(r["url"])
+
+    for points, o in catalog.search(query, limit=SEARCH_LIMIT * 3):
+        if o.feed in my_urls or o.domain in my_domains or (o.feed and o.feed in seen_urls):
+            continue
+        if o.feed and is_private_feed(o.feed):
+            continue
+        found.append((points, {
+            "name": o.name,
+            "site": o.site,
+            "domain": o.domain,
+            "feed": o.feed or None,
+            "kind": "rss",
+            "icon": proxied_icon(ctx.secret, o.icon or f"https://{o.domain}/favicon.ico"),
+            "origin": "catalog",
+            "country": o.country,
+            "topic": o.topic,
+        }))
+
+    found.sort(key=lambda x: (-x[0], len(x[1]["name"])))
+    outlets = []
+    instance_domains = {item["domain"] for _, item in found if item["origin"] == "instance"}
+    for _, item in found:
+        # I feed dell'istanza ci sono tutti (anche più d'uno dello stesso sito); del catalogo una testata
+        # per sito, e solo se nell'istanza quel sito non c'è già.
+        if item["origin"] == "catalog":
+            if item["domain"] in instance_domains or item["domain"] in seen_domains:
+                continue
+            seen_domains.add(item["domain"])
+        outlets.append(item)
+        if len(outlets) >= SEARCH_LIMIT:
+            break
+    return {"outlets": outlets}
 
 
 @router.get("")

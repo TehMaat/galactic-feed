@@ -6,9 +6,15 @@ To upgrade, pull the new image: database changes apply by themselves at start. B
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-01
+
 ### New
 - **Documentation in English**: README and every page of the docs in English and Italian, with a banner, the diagrams in both languages and a new logo (#114, #115).
 - **License**: Galactic Feed is released under the [AGPL-3.0](LICENSE) (#108).
+- **Find outlets to add in Search** (#93): from the second letter, Search also shows newspapers, agencies and magazines you can add, with the favicon on the left and a **+** on the right. They come from the outlets other people already follow on your server (without saying who) and from a catalogue of about a thousand outlets that ships with the app. Outlets you already follow and private feeds (with a key in the address, a user name and password, or a login) never appear.
+
+### Upgrade notes
+- The example `docker-compose.yml` now uses `:0.20`: if you have `:0.19`, change the number to get the new features (with `:0.19` you only get the fixes of 0.19).
 
 ## [0.19.0] – 2026-11-30
 

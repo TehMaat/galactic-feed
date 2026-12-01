@@ -256,6 +256,17 @@ test("un invitato crea l'account e vede solo le sue fonti", async ({ browser }) 
   await expect(page.getByText("Nessuna fonte, per ora")).toBeVisible();
   await expect(page).toHaveURL(/\/$/);
 
+  // Cerca trova anche le testate da aggiungere (#93): Orbita l'ha aggiunta Anna, che non si nomina.
+  await tab(page, "Cerca");
+  await page.locator(".cerca-view input").fill("orbita");
+  const outlets = page.locator(".outlets");
+  await expect(outlets.locator(".outlet-row").first()).toContainText("Orbita");
+  await expect(outlets).toContainText("già su questo server");
+  await expect(outlets).not.toContainText("Anna");
+  await outlets.getByRole("button", { name: "Aggiungi Orbita", exact: true }).click();
+  await expect(page.locator(".toast")).toContainText("aggiunta alle tue fonti");
+  await expect(outlets.getByRole("button", { name: "Aggiungi Orbita", exact: true })).toHaveCount(0);
+
   // Il link vale una volta sola.
   const other = await browser.newContext();
   const p2 = await other.newPage();
