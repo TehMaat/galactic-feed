@@ -3,6 +3,7 @@
 // (iOS 16.4 o successivo); in Safari normale il browser non le offre.
 
 import { api } from "./api.js";
+import { t, tk } from "./i18n.svelte.js";
 
 export function pushSupported() {
   return typeof window !== "undefined" && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
@@ -62,22 +63,22 @@ async function subscribeAndRegister() {
   return sub;
 }
 
-const BLOCKED = "Le notifiche sono bloccate: permettile nelle impostazioni del browser o del sistema.";
+const BLOCKED = tk("Le notifiche sono bloccate: permettile nelle impostazioni del browser o del sistema.");
 
 /** Chiede il permesso e iscrive il dispositivo. Restituisce un messaggio d'errore o "". */
 export async function enablePush() {
   if (!pushSupported()) {
     return isIos() && !isStandalone()
-      ? "Su iPhone le notifiche arrivano solo nell'app aggiunta alla schermata Home: aprila da lì e riprova."
-      : "Questo browser non supporta le notifiche.";
+      ? t("Su iPhone le notifiche arrivano solo nell'app aggiunta alla schermata Home: aprila da lì e riprova.")
+      : t("Questo browser non supporta le notifiche.");
   }
   const permission = await Notification.requestPermission();
-  if (permission !== "granted") return BLOCKED;
+  if (permission !== "granted") return t(BLOCKED);
   try {
     await subscribeAndRegister();
     return "";
   } catch (err) {
-    return err.message || "Iscrizione alle notifiche non riuscita.";
+    return err.message || t("Iscrizione alle notifiche non riuscita.");
   }
 }
 
@@ -89,7 +90,7 @@ export async function enablePush() {
 export async function syncPush() {
   const sub = await currentSubscription();
   if (!sub) return { on: false, error: "" };
-  if (Notification.permission !== "granted") return { on: false, error: BLOCKED };
+  if (Notification.permission !== "granted") return { on: false, error: t(BLOCKED) };
   try {
     await subscribeAndRegister();
   } catch {
@@ -100,14 +101,14 @@ export async function syncPush() {
 
 /** Manda la notifica di prova a questo dispositivo. Restituisce un messaggio d'errore o "". */
 export async function testPush() {
-  if (pushSupported() && Notification.permission !== "granted") return BLOCKED;
+  if (pushSupported() && Notification.permission !== "granted") return t(BLOCKED);
   const sub = await currentSubscription();
-  if (!sub) return "Questo dispositivo non è iscritto: spegni e riaccendi le notifiche.";
+  if (!sub) return t("Questo dispositivo non è iscritto: spegni e riaccendi le notifiche.");
   try {
     await api("/push/test", { method: "POST", body: { endpoint: sub.endpoint } });
     return "";
   } catch (err) {
-    return err.message || "Invio della notifica di prova non riuscito.";
+    return err.message || t("Invio della notifica di prova non riuscito.");
   }
 }
 

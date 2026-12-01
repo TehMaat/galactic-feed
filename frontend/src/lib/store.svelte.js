@@ -1,13 +1,13 @@
 // Stato dell'app e azioni. I componenti leggono da qui e chiamano queste funzioni.
 
 import { api, qs, setUnauthorizedHandler } from "./api.js";
+import { t, tk, tn } from "./i18n.svelte.js";
 import { disablePush, setBadge } from "./push.js";
 import { clearAll, enqueue, flushQueue, hasPending, overlay, prepareForUser, refreshCopy, syncSaved } from "./offline.js";
 import { accentVars, applyCustomAccent } from "./color.js";
 import { neighbour } from "./keys.js";
 import { hasNativeAccent, syncSystemBars } from "./native.js";
 import { editionCard, navigate, readerPanel, tabMotion } from "./motion.js";
-import { t } from "./i18n.svelte.js";
 
 // Le Impostazioni e l'Amministrazione sono pagine come le altre sezioni (non finestre sopra l'app).
 const TABS = {
@@ -78,9 +78,9 @@ export const ui = $state({
 // incluse ed escluse («t:3» tag, «g:5» gruppo di parole, «f:2» cartella, «s:12» fonte, «c:IT»
 // nazione, «v» video). I preset sono filtri con un nome; tre sono pronti.
 export const BUILTIN_PRESETS = [
-  { id: "perte", name: "Per te", icon: "spark", builtin: true, filter: { scope: "perte", unread: false, inc: [], exc: [] } },
-  { id: "tutte", name: "Tutte", builtin: true, filter: { scope: "tutte", unread: false, inc: [], exc: [] } },
-  { id: "nonletti", name: "Non letti", icon: "eye", builtin: true, filter: { scope: "tutte", unread: true, inc: [], exc: [] } },
+  { id: "perte", name: tk("Per te"), icon: "spark", builtin: true, filter: { scope: "perte", unread: false, inc: [], exc: [] } },
+  { id: "tutte", name: tk("Tutte"), builtin: true, filter: { scope: "tutte", unread: false, inc: [], exc: [] } },
+  { id: "nonletti", name: tk("Non letti"), icon: "eye", builtin: true, filter: { scope: "tutte", unread: true, inc: [], exc: [] } },
 ];
 
 export const stream = $state({
@@ -131,6 +131,9 @@ function allLists() {
 // ---------- Toast ----------
 
 let toastTimer;
+/** Il nome di un preset: quelli pronti si traducono, quelli dell'utente no. */
+export const presetLabel = (p) => (p.builtin ? t(p.name) : p.name);
+
 export function toast(message) {
   ui.toast = message;
   ui.toastOn = true;
@@ -204,7 +207,7 @@ export async function boot() {
     if (session.phase === "ready") {
       session.user = null;
       session.phase = "login";
-      toast("La sessione è scaduta: entra di nuovo.");
+      toast(t("La sessione è scaduta: entra di nuovo."));
     }
   });
   window.addEventListener("popstate", (event) => {
@@ -273,7 +276,7 @@ export async function boot() {
   ui.edition = loc.edition;
   await checkSession();
   if (session.phase === "ready" && session.oidcError) toast(session.oidcError);
-  else if (session.phase === "ready" && oidcLinked) toast("Account del provider collegato: ora puoi entrare anche con quello");
+  else if (session.phase === "ready" && oidcLinked) toast(t("Account del provider collegato: ora puoi entrare anche con quello"));
 }
 
 export async function checkSession() {
@@ -605,7 +608,7 @@ export async function savePreset(name) {
   const presets = [...(session.user.prefs.presets || []), { id: presetId(name), name, filter: $state.snapshot(stream.filter) }];
   const ok = await savePrefs({ presets });
   if (ok) {
-    toast(`Preset «${name}» salvato`);
+    toast(t("Preset «{name}» salvato", { name }));
     loadTally();
   }
   return ok;
@@ -613,8 +616,8 @@ export async function savePreset(name) {
 
 export async function deletePreset(id) {
   const p = (session.user.prefs.presets || []).find((x) => x.id === id);
-  if (!p || !(await ask("Il preset sparisce dalla riga del Notiziario. I filtri in uso non cambiano.", { title: `Eliminare «${p.name}»?` }))) return;
-  if (await savePrefs({ presets: session.user.prefs.presets.filter((x) => x.id !== id) })) toast(`«${p.name}» eliminato`);
+  if (!p || !(await ask(t("Il preset sparisce dalla riga del Notiziario. I filtri in uso non cambiano."), { title: t("Eliminare «{name}»?", { name: p.name }) }))) return;
+  if (await savePrefs({ presets: session.user.prefs.presets.filter((x) => x.id !== id) })) toast(t("«{name}» eliminato", { name: p.name }));
 }
 
 let tallyRequest = 0;
@@ -853,8 +856,8 @@ export async function loadEditionConfigs() {
 
 /** Elimina un'uscita (per esempio una composta per prova): si vede quella precedente della stessa Edizione. */
 export async function deleteEditionIssue(ed) {
-  const label = ed.name ? `«${ed.name}» n. ${ed.number}` : `l'Edizione n. ${ed.number}`;
-  if (!(await ask("L'Edizione resta, con le sue regole e i suoi orari: si cancella solo questa uscita.", { title: `Eliminare ${label}?` }))) return;
+  const label = ed.name ? t("«{name}» n. {n}", { name: ed.name, n: ed.number }) : t("l'Edizione n. {n}", { n: ed.number });
+  if (!(await ask(t("L'Edizione resta, con le sue regole e i suoi orari: si cancella solo questa uscita."), { title: t("Eliminare {what}?", { what: label }) }))) return;
   try {
     const r = await api(`/editions/${ed.id}`, { method: "DELETE" });
     edition.data = r.edition ? overlayEdition(r.edition) : null;
@@ -865,7 +868,7 @@ export async function deleteEditionIssue(ed) {
       writeLocation(false);
     }
     loadToday();
-    toast("Uscita eliminata");
+    toast(t("Uscita eliminata"));
   } catch (err) {
     toast(err.message);
   }
@@ -902,10 +905,10 @@ export async function refreshAll() {
   try {
     const r = await api("/sources/refresh", { method: "POST" });
     const parts = [];
-    parts.push(r.checked === 1 ? "1 fonte controllata" : `${r.checked} fonti controllate`);
-    parts.push(r.new_articles === 0 ? "nessun articolo nuovo" : r.new_articles === 1 ? "1 articolo nuovo" : `${r.new_articles} articoli nuovi`);
-    if (r.errors) parts.push(r.errors === 1 ? "1 con errori" : `${r.errors} con errori`);
-    if (r.checked === 0 && r.skipped) toast("Fonti già controllate meno di un minuto fa");
+    parts.push(tn(r.checked, "1 fonte controllata", "{n} fonti controllate"));
+    parts.push(r.new_articles === 0 ? t("nessun articolo nuovo") : tn(r.new_articles, "1 articolo nuovo", "{n} articoli nuovi"));
+    if (r.errors) parts.push(tn(r.errors, "1 con errori", "{n} con errori"));
+    if (r.checked === 0 && r.skipped) toast(t("Fonti già controllate meno di un minuto fa"));
     else toast(parts.join(" · "));
     await Promise.all([loadStream(true), loadCounts(), loadTally(), loadSources(), loadToday()]);
   } catch (err) {
@@ -1040,8 +1043,8 @@ export async function setSaved(article, value) {
     toast(err.message);
     return false;
   }
-  if (how === "queued") toast(value ? "Salvato: lo invio al server appena torna la rete" : "Tolto dai salvati: lo invio al server appena torna la rete");
-  else toast(value ? "Salvato: lo trovi anche offline" : "Rimosso dai salvati");
+  if (how === "queued") toast(value ? t("Salvato: lo invio al server appena torna la rete") : t("Tolto dai salvati: lo invio al server appena torna la rete"));
+  else toast(value ? t("Salvato: lo trovi anche offline") : t("Rimosso dai salvati"));
   if (!value) saved.items = saved.items.filter((a) => a.id !== article.id);
   else if (!saved.items.some((a) => a.id === article.id)) saved.items = [{ ...article, saved: true }, ...saved.items];
   // La copia sul dispositivo prende lo stato nuovo (e, se salvato, anche le immagini).
@@ -1069,7 +1072,7 @@ export async function markAllRead() {
       method: "POST",
       body: { view: f.scope === "perte" ? "perte" : "tutti", inc: f.inc, exc: f.exc, before: stream.serverTime },
     });
-    toast(r.marked === 1 ? "1 articolo segnato come letto" : `${r.marked} articoli segnati come letti`);
+    toast(tn(r.marked, "1 articolo segnato come letto", "{n} articoli segnati come letti"));
     for (const a of stream.items) a.read = true;
     await Promise.all([loadCounts(), loadTally(), loadSources(), loadToday()]);
     if (f.unread || session.user?.prefs?.hide_read) loadStream(true);
@@ -1107,14 +1110,14 @@ export const confirmation = $state({ open: false, title: "", message: "", action
 let confirmResolve = null;
 
 /** Chiede conferma. Restituisce una promessa: true se la persona conferma. */
-export function ask(message, { title = "Sei sicuro?", action = "Elimina", danger = true } = {}) {
+export function ask(message, { title = t("Sei sicuro?"), action = t("Elimina"), danger = true } = {}) {
   confirmResolve?.(false);
   Object.assign(confirmation, { open: true, title, message, action, danger, info: false });
   return new Promise((resolve) => (confirmResolve = resolve));
 }
 
 /** Spiega qualcosa (il cerchio con la «i»): stessa finestra, un solo pulsante. message può essere un elenco di paragrafi. */
-export function inform(message, { title = "Come funziona", action = "Ho capito" } = {}) {
+export function inform(message, { title = t("Come funziona"), action = t("Ho capito") } = {}) {
   confirmResolve?.(false);
   Object.assign(confirmation, { open: true, title, message, action, danger: false, info: true });
   return new Promise((resolve) => (confirmResolve = resolve));
