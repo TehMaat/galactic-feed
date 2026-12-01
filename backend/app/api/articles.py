@@ -189,28 +189,57 @@ def list_articles(
     }
 
 
+def _saved_in(conn: sqlite3.Connection, user_id: int, start: int | None = None, end: int | None = None) -> list[int]:
+    sql = "SELECT saved_at FROM user_articles WHERE user_id = ? AND saved_at IS NOT NULL"
+    params: list = [user_id]
+    if start is not None:
+        sql += " AND saved_at >= ? AND saved_at < ?"
+        params += [start, end]
+    return [r["saved_at"] for r in conn.execute(sql, params)]
+
+
+@router.get("/calendar/years")
+def calendar_years(user: User = Depends(current_user), conn: sqlite3.Connection = Depends(get_db), ctx: AppContext = Depends(get_ctx)):
+    """Gli anni in cui l'utente ha salvato notizie (#132), con quante per anno, nel suo fuso orario."""
+    zone = user_zone(user, ctx)
+    years: dict[str, int] = {}
+    for ts in _saved_in(conn, user.id):
+        y = str(datetime.fromtimestamp(ts, zone).year)
+        years[y] = years.get(y, 0) + 1
+    return {"saved": years, "today": datetime.now(zone).date().isoformat()}
+
+
 @router.get("/calendar")
 def calendar(
-    month: str = Query(..., description="il mese, AAAA-MM"),
+    month: str | None = Query(None, description="il mese, AAAA-MM: salvati per giorno"),
+    year: str | None = Query(None, description="l'anno, AAAA: salvati per mese (#132)"),
     user: User = Depends(current_user),
     conn: sqlite3.Connection = Depends(get_db),
     ctx: AppContext = Depends(get_ctx),
 ):
-    """I giorni del mese in cui l'utente ha salvato notizie (#129), nel suo fuso orario."""
+    """I giorni del mese (o i mesi dell'anno) in cui l'utente ha salvato notizie (#129), nel suo fuso orario."""
+    zone = user_zone(user, ctx)
+    if month is None:
+        if not year or not re.match(r"^\d{4}$", year):
+            raise HTTPException(status_code=422, detail="Indica il mese (AAAA-MM) o l'anno (AAAA).")
+        y = int(year)
+        start = int(datetime(y, 1, 1, tzinfo=zone).timestamp())
+        end = int(datetime(y + 1, 1, 1, tzinfo=zone).timestamp())
+        months: dict[str, int] = {}
+        for ts in _saved_in(conn, user.id, start, end):
+            m = datetime.fromtimestamp(ts, zone).strftime("%Y-%m")
+            months[m] = months.get(m, 0) + 1
+        return {"year": year, "saved": months, "today": datetime.now(zone).date().isoformat()}
     if not MONTH_RE.match(month):
         raise HTTPException(status_code=422, detail="Mese non valido: usa AAAA-MM.")
-    year, mon = int(month[:4]), int(month[5:])
+    yy, mon = int(month[:4]), int(month[5:])
     if not 1 <= mon <= 12:
         raise HTTPException(status_code=422, detail="Mese non valido: usa AAAA-MM.")
-    zone = user_zone(user, ctx)
-    start = int(datetime(year, mon, 1, tzinfo=zone).timestamp())
-    end = int(datetime(year + (mon == 12), mon % 12 + 1, 1, tzinfo=zone).timestamp())
-    rows = conn.execute(
-        "SELECT saved_at FROM user_articles WHERE user_id = ? AND saved_at >= ? AND saved_at < ?", (user.id, start, end)
-    ).fetchall()
+    start = int(datetime(yy, mon, 1, tzinfo=zone).timestamp())
+    end = int(datetime(yy + (mon == 12), mon % 12 + 1, 1, tzinfo=zone).timestamp())
     days: dict[str, int] = {}
-    for r in rows:
-        d = datetime.fromtimestamp(r["saved_at"], zone).date().isoformat()
+    for ts in _saved_in(conn, user.id, start, end):
+        d = datetime.fromtimestamp(ts, zone).date().isoformat()
         days[d] = days.get(d, 0) + 1
     return {"month": month, "saved": days, "today": datetime.now(zone).date().isoformat()}
 

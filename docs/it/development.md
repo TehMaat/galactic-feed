@@ -117,7 +117,7 @@ e fallisce se:
 - un diagramma è cambiato senza rigenerare le sue immagini, o un'immagine non ha più il suo sorgente;
 - compaiono dati che sembrano veri: indirizzi IP fuori da quelli di documentazione (`192.0.2.x`, `198.51.100.x`, `203.0.113.x`; ammessi anche `127.0.0.1` e le reti di Docker `172.16.0.0/12`), email non `@example.org`, host di una rete di casa (`.lan`, `.local`, `.home`…);
 - manca il badge «Full Vibe Coded» in uno dei due README o dei due indici delle docs;
-- la serie consigliata scritta nelle docs (`galactic-feed:0.24`, «`0.24` (consigliata)») non è quella di `VERSION`.
+- la serie consigliata scritta nelle docs (`galactic-feed:0.26`, «`0.26` (consigliata)») non è quella di `VERSION`.
 
 Il controllo dello standard comune (`python3 .github/standard/lingue.py`, nel workflow Standard) verifica anche che README e docs ci siano in tutte e due le lingue.
 
@@ -236,7 +236,7 @@ Il catalogo contiene testate vere perché sono i dati che fanno funzionare la ri
 
 Le immagini sono su GitHub Container Registry: `ghcr.io/tehmaat/galactic-feed`.
 
-- `0.24` e `0.24.0`: le versioni pubblicate (vedi [Aggiornare e backup](upgrade-and-backup.md#versioni-e-serie));
+- `0.26` e `0.26.0`: le versioni pubblicate (vedi [Aggiornare e backup](upgrade-and-backup.md#versioni-e-serie));
 - `latest`: l'ultima versione del ramo principale;
 - `sha-xxxxxxx`: un commit preciso.
 

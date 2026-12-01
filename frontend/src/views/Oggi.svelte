@@ -96,11 +96,13 @@
 
         <FilterBar />
 
-        <div class="stack">
-          {#each stream.items as article (article.id)}
-            <Card {article} />
-          {/each}
-        </div>
+        {#key stream.enterTick}
+          <div class="stack" data-enter={stream.enterDir || undefined}>
+            {#each stream.items as article (article.id)}
+              <Card {article} />
+            {/each}
+          </div>
+        {/key}
 
         {#if stream.error}
           <div class="empty"><Icon name="alert" /><h3>{t("Non riesco a caricare gli articoli")}</h3><p>{stream.error}</p>

@@ -6,10 +6,29 @@ To upgrade, pull the new image: database changes apply by themselves at start. B
 
 ## [Unreleased]
 
-## [0.24.1] - 2026-12-01
+## [0.26.1] - 2026-12-01
 
 ### Fixed
 - **Sources get the right country more often** (#137): the country now comes first from the catalogue of outlets, then from the domain (no longer from domains used as generic ones, like .tv, .fm or .st), then from the language declared by the site's page. A feed that declares «en-US» but writes in Italian no longer ends up in the United States, and Spanish, Portuguese, French or German alone no longer mean Spain, Portugal, France or Germany: without other clues the country stays empty. Countries are recomputed by themselves in the next hours; the ones you or the administrator chose stay as they are.
+
+## [0.26.0] - 2026-12-01
+
+### New
+- **Calendar: swipe and years** (#131, #132): swipe left or right to change month (the month follows your finger); tap the title to see the months of the year, tap it again to see the years, with a dot where you saved articles, and tap a year or a month to go back down.
+
+### Upgrade notes
+- The example `docker-compose.yml` now uses `:0.26`: if you have `:0.25`, change the number to get the new features (with `:0.25` you only get the fixes of 0.25).
+
+## [0.25.0] - 2026-12-01
+
+### New
+- **Animated filters** (#127): in the News feed the chosen preset slides to the one you tap and the new list comes in from that side; in Sources, filtering the sources that don't work or a country shrinks the others away while the remaining ones slide into place. With «Reduce motion» nothing moves.
+
+### Fixed
+- **Sources: folder names no longer cut off** (#124): next to each folder there's only a small number with how many sources it holds, instead of «N sources · N unread».
+
+### Upgrade notes
+- The example `docker-compose.yml` now uses `:0.25`: if you have `:0.24`, change the number to get the new features (with `:0.24` you only get the fixes of 0.24).
 
 ## [0.24.0] - 2026-12-01
 
