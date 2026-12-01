@@ -251,7 +251,7 @@ async def discover_feeds(
 
 # Testate da aggiungere cercate per nome (#93): quelle che qualcuno segue già nell'istanza e quelle del
 # catalogo incluso nell'app, senza doppioni, senza i feed privati e senza quelle che l'utente segue.
-SEARCH_LIMIT = 12
+SEARCH_LIMIT = 30  # in Cerca se ne vedono 3, le altre aprendo la sezione (#133)
 
 
 @router.get("/search")

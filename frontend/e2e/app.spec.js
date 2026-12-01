@@ -297,6 +297,18 @@ test("un invitato crea l'account e vede solo le sue fonti", async ({ browser }) 
   await expect(page.locator(".toast")).toContainText("aggiunta alle tue fonti");
   await expect(outlets.getByRole("button", { name: "Aggiungi Orbita", exact: true })).toHaveCount(0);
 
+  // Con più di 3 fonti trovate la sezione si chiude a 3 e mezza, sfumata, e si apre toccandola (#133).
+  await page.locator(".cerca-view input").fill("news");
+  const wrap = page.locator(".outlets-wrap");
+  await expect(wrap).toHaveClass(/is-clipped/);
+  await expect.poll(() => wrap.locator(".outlet-row").count()).toBeGreaterThan(3);
+  await expect(wrap.locator(".outlet-row").nth(3)).toHaveAttribute("inert", "");
+  await wrap.getByRole("button", { name: /^Mostra tutte le \d+ fonti da aggiungere$/ }).click();
+  await expect(wrap).not.toHaveClass(/is-clipped/);
+  await expect(wrap.locator(".outlet-row").nth(3)).not.toHaveAttribute("inert", "");
+  await page.getByRole("button", { name: "Mostra meno" }).click();
+  await expect(wrap).toHaveClass(/is-clipped/);
+
   // Il link vale una volta sola.
   const other = await browser.newContext();
   const p2 = await other.newPage();
