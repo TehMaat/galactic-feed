@@ -984,4 +984,21 @@ export default {
   "Non funziona": "Not working",
   "1 non letto": "1 unread",
   "{n} non letti": "{n} unread",
+
+  // Calendario dalla data in alto (#129)
+  "{date}: apri il calendario": "{date}: open the calendar",
+  "1 notizia salvata": "1 saved article",
+  "{n} notizie salvate": "{n} saved articles",
+  "Calendario": "Calendar",
+  "Mese precedente": "Previous month",
+  "Mese successivo": "Next month",
+  "Giorni con notizie salvate": "Days with saved articles",
+  "Giornata": "Day",
+  "Le notizie di questo giorno": "The news of this day",
+  "Non riesco a caricare questo giorno": "I can't load this day",
+  "Salvate quel giorno": "Saved that day",
+  "Quel giorno non hai salvato notizie.": "You didn't save any articles that day.",
+  "Uscite quel giorno": "Published that day",
+  "Nessuna notizia di quel giorno: le notizie più vecchie si cancellano dopo il periodo scelto dall'amministratore, tranne le salvate.": "No news from that day: older articles are deleted after the period chosen by the administrator, except the saved ones.",
+  "Carico…": "Loading…",
 };

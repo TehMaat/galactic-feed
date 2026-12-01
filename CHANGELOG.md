@@ -6,6 +6,14 @@ To upgrade, pull the new image: database changes apply by themselves at start. B
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-01
+
+### New
+- **Calendar from the date at the top** (#129): tap the date (on the computer it's now in the top bar too) to open a calendar of the month, with a dot on the days you saved articles. Tap a day to open it: the articles you saved that day first, then the news published that day. Days follow your time zone.
+
+### Upgrade notes
+- The example `docker-compose.yml` now uses `:0.23`: if you have `:0.22`, change the number to get the new features (with `:0.22` you only get the fixes of 0.22).
+
 ## [0.22.0] - 2026-12-01
 
 ### New

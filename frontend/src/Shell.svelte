@@ -22,6 +22,8 @@
   import Admin from "./views/Admin.svelte";
   import FolderSheet from "./sheets/FolderSheet.svelte";
   import Settings from "./views/Settings.svelte";
+  import Giorno from "./views/Giorno.svelte";
+  import CalendarSheet from "./sheets/CalendarSheet.svelte";
   import SourceSheet from "./sheets/SourceSheet.svelte";
   import TagsSheet from "./sheets/TagsSheet.svelte";
   import { barsAfterScroll } from "./lib/bars.js";
@@ -229,12 +231,14 @@
     <Interessi active={ui.tab === "interessi"} />
     <Salvati active={ui.tab === "salvati"} />
     <Settings active={ui.tab === "impostazioni"} />
+    <Giorno active={ui.tab === "giorno"} />
     {#if session.user?.is_admin}<Admin active={ui.tab === "amministrazione"} />{/if}
   </main>
 
   <header class="appbar" onfocusin={showBars}>
     <a class="wordmark glass" href="/" aria-label={t("galactic feed: vai a Oggi")} title={t("Vai a Oggi")} onclick={home}><span class="wordmark-ico"><Icon name="orbit" /></span><span>galactic feed</span></a>
-    <span class="date-pill glass">{todayLabel}</span>
+    <!-- La data apre il calendario delle notizie salvate (#129). -->
+    <button type="button" class="date-pill glass" aria-label={t("{date}: apri il calendario", { date: todayLabel })} onclick={() => openSheet("calendar")}>{todayLabel}</button>
   </header>
 
   <nav class="dock glass" use:glide aria-label={t("Sezioni")} onfocusin={showBars}>
@@ -253,6 +257,9 @@
     {/each}
     <button type="button" class="nav-search glass" aria-current={ui.tab === "cerca" ? "page" : undefined} onclick={() => goTab("cerca")}>
       <Icon name="search" /><span>{t("Cerca notizie e fonti")}</span>
+    </button>
+    <button type="button" class="nav-date" aria-label={t("{date}: apri il calendario", { date: todayLabel })} onclick={() => openSheet("calendar")}>
+      <Icon name="calendar" /><span>{todayLabel}</span>
     </button>
     <button type="button" class="nav-settings" aria-current={ui.tab === "impostazioni" ? "page" : undefined} onclick={() => goPage("impostazioni")}>
       <Icon name="sliders" /><span>{t("Impostazioni")}</span>
@@ -273,6 +280,7 @@
   <SourceSheet />
   <TagsSheet />
   <EditionSheet />
+  <CalendarSheet />
   <FolderSheet />
   <FilterSheet />
   <KeysSheet />
