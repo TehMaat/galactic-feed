@@ -156,7 +156,7 @@ test("primo avvio, fonti, interessi, lettura e salvati sul telefono", async ({ p
   const before = await page.locator(".src-row").count();
   await spazio.getByRole("button", { name: "Chiudi la cartella Spazio" }).click();
   await expect(spazio.getByRole("button", { name: "Apri la cartella Spazio" })).toHaveAttribute("aria-expanded", "false");
-  await expect(spazio.locator(".group-count")).toContainText(/\d+ font[ei]/);
+  await expect(spazio.locator(".group-count")).toHaveText(/^\d+$/);
   await expect.poll(() => page.locator(".src-row").count()).toBeLessThan(before);
   // Ricordata su questo dispositivo (senza ricaricare: il resto del test conta sullo stato del Notiziario).
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("gf-closed-folders") || "[]").length)).toBe(1);

@@ -87,7 +87,7 @@ In **Fonti** (Sources) you add a site, a feed or a YouTube channel. On the compu
 
 - **The site's address is enough**: the server looks for the feed in the page by itself. If it finds more than one (all the news, a category) you choose; comment feeds aren't offered.
 - **YouTube**: the channel link or `@name` is enough, the server works out the public feed. No account needed.
-- **Folders**: every source is in a folder, which you rename, color or delete from the pencil next to the title. Tapping the name closes or reopens the folder (#124): when closed it shows how many sources it has and the unread count. The choice is remembered on this device; with a filter on (country, sources not working) all folders show open.
+- **Folders**: every source is in a folder, which you rename, color or delete from the pencil next to the title. Tapping the name closes or reopens the folder (#124): next to the name there's only the number of sources. The choice is remembered on this device; with a filter on (country, sources not working) all folders show open.
 - **Sources not working** (#123): in the list they have a red edge, the reason under the name and a warning icon instead of the unread count. At the top a notice says how many there are: tap it to see only those, tap it again to go back to all of them.
 - **How often to check it**: usually every 30 minutes; you change it from the source's card. The server respects the sites' cache headers and spaces out the checks when a site gives an error.
 - **OPML**: you import the sources from another reader or export them, from the bottom of the Sources page.

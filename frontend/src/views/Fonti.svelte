@@ -152,7 +152,6 @@
 
   {#each groups as g (g.key)}
     {@const open = isOpen(g.key)}
-    {@const unread = g.sources.reduce((n, s) => n + s.unread, 0)}
     <div class="folder-group" transition:slide={{ duration: rowMotion }} animate:flip={{ duration: rowMotion }}>
     <div class="group-label folder-head">
       <button type="button" class="group-toggle" aria-expanded={open} onclick={() => toggleFolder(g.key)}
@@ -164,7 +163,8 @@
       {#if g.folder}
         <button type="button" class="group-edit icon-only" onclick={() => openSheet("folder", g.folder)} aria-label={t("Modifica la cartella {name}", { name: g.folder.name })} title={t("Modifica")}><Icon name="edit" /></button>
       {/if}
-      <span class="group-count">{open ? "" : tn(g.sources.length, "1 fonte", "{n} fonti") + " · "}{tn(unread, "1 non letto", "{n} non letti")}</span>
+      <!-- Solo il numero delle fonti, così il nome della cartella ha spazio. -->
+      <span class="group-count" title={tn(g.sources.length, "1 fonte", "{n} fonti")} aria-label={tn(g.sources.length, "1 fonte", "{n} fonti")}>{g.sources.length}</span>
     </div>
     {#if open}
       <div class="folder-body" transition:slide={{ duration: still ? 0 : 200 }}>

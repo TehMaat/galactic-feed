@@ -421,7 +421,7 @@ html, body { background: var(--app-bg); }
 .group-toggle .dot { width: 7px; height: 7px; flex: none; }
 .group-toggle .group-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .group-label .group-edit.icon-only { margin-left: 0; padding: 0; min-width: 40px; justify-content: center; }
-.group-count { margin-left: auto; flex: none; }
+.group-count { margin-left: auto; flex: none; min-width: 26px; height: 22px; display: inline-grid; place-items: center; padding: 0 8px; border-radius: 999px; background: var(--surface-2); font-family: var(--font-ui); font-size: 12px; font-weight: 650; letter-spacing: 0; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 /* Fonti che non funzionano, evidenziate nell'elenco (#123). */
 .src-row.is-broken { background: color-mix(in srgb, var(--danger) 8%, transparent); box-shadow: inset 3px 0 0 var(--danger); }
 .src-row.is-broken .src-sub { color: var(--danger); }
