@@ -22,12 +22,13 @@ from ..reading.edition import user_timezone
 from ..reading.query import VIEWS, ArticleFilter
 from .common import prefs_with_defaults
 from .images import proxied, proxy_images_in_html, source_icon
+from ..i18n import tk
 
 router = APIRouter(prefix="/api/articles", tags=["articoli"])
 
 PAGE_SIZE = 30
 WORDS_PER_MINUTE = 220
-NOT_FOUND = "Articolo non trovato."
+NOT_FOUND = tk("Articolo non trovato.")
 
 
 def make_filter(
@@ -45,15 +46,15 @@ def make_filter(
     unread: bool = False,
 ) -> ArticleFilter:
     if view not in VIEWS:
-        raise HTTPException(status_code=422, detail="Filtro sconosciuto.")
+        raise HTTPException(status_code=422, detail=tk("Filtro sconosciuto."))
     if country is not None and not (len(country) == 2 and country.isalpha()):
-        raise HTTPException(status_code=422, detail="Nazione non valida.")
+        raise HTTPException(status_code=422, detail=tk("Nazione non valida."))
     f = ArticleFilter(view=view, source=source, tag=tag, country=country.upper() if country else None, q=q or "", show_muted=show_muted)
     if folder == "none":
         f.no_folder = True
     elif folder:
         if not folder.isdigit():
-            raise HTTPException(status_code=422, detail="Cartella non valida.")
+            raise HTTPException(status_code=422, detail=tk("Cartella non valida."))
         f.folder = int(folder)
     prefs = prefs_with_defaults(user.prefs)
     f.dedupe = bool(prefs["dedupe"])
@@ -84,11 +85,11 @@ def user_zone(user: User, ctx: AppContext) -> ZoneInfo:
 def day_range(day: str, zone: ZoneInfo) -> tuple[int, int]:
     """Inizio e fine (esclusa) di un giorno AAAA-MM-GG nel fuso dato, in secondi."""
     if not DAY_RE.match(day):
-        raise HTTPException(status_code=422, detail="Giorno non valido: usa AAAA-MM-GG.")
+        raise HTTPException(status_code=422, detail=tk("Giorno non valido: usa AAAA-MM-GG."))
     try:
         d = date.fromisoformat(day)
     except ValueError:
-        raise HTTPException(status_code=422, detail="Giorno non valido: usa AAAA-MM-GG.")
+        raise HTTPException(status_code=422, detail=tk("Giorno non valido: usa AAAA-MM-GG."))
     start = datetime(d.year, d.month, d.day, tzinfo=zone)
     end = datetime.combine(d + timedelta(days=1), datetime.min.time(), tzinfo=zone)
     return int(start.timestamp()), int(end.timestamp())
@@ -129,7 +130,7 @@ def _cursor(raw: str | None) -> tuple[int, int] | None:
         a, b = raw.split(":")
         return int(a), int(b)
     except ValueError:
-        raise HTTPException(status_code=422, detail="Cursore non valido.")
+        raise HTTPException(status_code=422, detail=tk("Cursore non valido."))
 
 
 def item_payload(row: sqlite3.Row, secret: bytes, others: list[dict] | None = None) -> dict:
@@ -221,7 +222,7 @@ def calendar(
     zone = user_zone(user, ctx)
     if month is None:
         if not year or not re.match(r"^\d{4}$", year):
-            raise HTTPException(status_code=422, detail="Indica il mese (AAAA-MM) o l'anno (AAAA).")
+            raise HTTPException(status_code=422, detail=tk("Indica il mese (AAAA-MM) o l'anno (AAAA)."))
         y = int(year)
         start = int(datetime(y, 1, 1, tzinfo=zone).timestamp())
         end = int(datetime(y + 1, 1, 1, tzinfo=zone).timestamp())
@@ -231,10 +232,10 @@ def calendar(
             months[m] = months.get(m, 0) + 1
         return {"year": year, "saved": months, "today": datetime.now(zone).date().isoformat()}
     if not MONTH_RE.match(month):
-        raise HTTPException(status_code=422, detail="Mese non valido: usa AAAA-MM.")
+        raise HTTPException(status_code=422, detail=tk("Mese non valido: usa AAAA-MM."))
     yy, mon = int(month[:4]), int(month[5:])
     if not 1 <= mon <= 12:
-        raise HTTPException(status_code=422, detail="Mese non valido: usa AAAA-MM.")
+        raise HTTPException(status_code=422, detail=tk("Mese non valido: usa AAAA-MM."))
     start = int(datetime(yy, mon, 1, tzinfo=zone).timestamp())
     end = int(datetime(yy + (mon == 12), mon % 12 + 1, 1, tzinfo=zone).timestamp())
     days: dict[str, int] = {}
@@ -406,7 +407,7 @@ def mark_read(body: MarkRead, user: User = Depends(current_user), conn: sqlite3.
         try:
             f.before = int(datetime.fromisoformat(body.before.replace("Z", "+00:00")).timestamp())
         except ValueError:
-            raise HTTPException(status_code=422, detail="Data non valida.")
+            raise HTTPException(status_code=422, detail=tk("Data non valida."))
     f.view = "nonletti" if f.view == "tutti" else f.view
     cte, params = query.visible_cte(user.id, f)
     ts = now()

@@ -14,6 +14,7 @@ from ..db import now
 from ..feeds.sanitize import html_to_text
 from . import config
 from .providers import AIError, complete_json
+from ..i18n import tk
 
 MIN_WORDS = 250
 MAX_CHARS = 14000
@@ -62,16 +63,16 @@ async def summarize(ctx, article_id: int) -> list[str]:
                 return points
             cfg = config.load(conn, ctx.secret)
             if not cfg.enabled:
-                raise AIError("L'AI non è configurata.")
+                raise AIError(tk("L'AI non è configurata."))
             if not config.under_limit(conn, cfg):
-                raise AIError("Per oggi l'AI ha raggiunto il numero massimo di richieste.")
+                raise AIError(tk("Per oggi l'AI ha raggiunto il numero massimo di richieste."))
             title, text = _source_text(conn, article_id)
         if len(text.split()) < 80:
-            raise AIError("Il testo dell'articolo è troppo breve per un riassunto.")
+            raise AIError(tk("Il testo dell'articolo è troppo breve per un riassunto."))
         result = await complete_json(cfg, SYSTEM, f"Titolo: {title}\n\nTesto:\n{text}", SCHEMA, max_tokens=4000)
         points = [" ".join(str(p).split()) for p in result.data.get("punti") or [] if str(p).strip()][:3]
         if not points:
-            raise AIError("Il modello non ha scritto il riassunto.")
+            raise AIError(tk("Il modello non ha scritto il riassunto."))
         with ctx.db.session() as conn, conn:
             config.record_usage(conn, result.usage.input_tokens, result.usage.output_tokens)
             conn.execute(

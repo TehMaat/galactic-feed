@@ -27,6 +27,7 @@ Descrive come è fatto il codice. La proposta di partenza è stata approvata il 
 | `backend/app/reading/` | matching (interessi e silenziati), presets (gruppi pronti), tagging (tag proposti), dedupe (doppioni), query, edition e schedule (Edizioni) |
 | `backend/app/ai/` | Configurazione, fornitori (Ollama/OpenAI, Anthropic), filtro AI, riassunti |
 | `backend/app/push/` | Web Push (VAPID, cifratura) e regole delle notifiche |
+| `backend/app/i18n/` | Lingua dei testi del server (errori, notifiche, nomi predefiniti): `tk()`, `t()`, `tr()` ed `en.py` con le traduzioni inglesi |
 | `backend/app/hooks.py` | Agganci tra le parti: nuovi articoli, Edizione pronta |
 | `backend/tests/` | pytest, con feed e siti finti: nessuna chiamata a Internet |
 | `frontend/src/styles/` | `base.css` e `app.css` presi dal mockup |

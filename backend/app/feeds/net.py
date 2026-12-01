@@ -17,6 +17,7 @@ from urllib.parse import urlsplit, urlunsplit
 import httpx
 
 from ..config import Settings
+from ..i18n import tk
 
 TIMEOUT_SECONDS = 20
 MAX_FEED_BYTES = 10 * 1024 * 1024
@@ -93,7 +94,7 @@ def normalize_input_url(raw: str) -> str:
     """Rende utilizzabile quello che l'utente incolla: spazi, schema mancante, maiuscole."""
     value = (raw or "").strip()
     if not value:
-        raise FetchError("Scrivi l'indirizzo di un sito, di un feed o di un canale YouTube.")
+        raise FetchError(tk("Scrivi l'indirizzo di un sito, di un feed o di un canale YouTube."))
     if value.startswith("@"):
         value = "https://www.youtube.com/" + value
     if value.startswith("feed:"):
@@ -106,9 +107,9 @@ def normalize_input_url(raw: str) -> str:
         parts = urlsplit(value)
         parts.port  # solleva ValueError se la porta non è un numero
     except ValueError:
-        raise FetchError("Questo indirizzo non è valido.")
+        raise FetchError(tk("Questo indirizzo non è valido."))
     if parts.scheme.lower() not in ("http", "https") or not parts.hostname:
-        raise FetchError("L'indirizzo deve iniziare con http:// o https://.")
+        raise FetchError(tk("L'indirizzo deve iniziare con http:// o https://."))
     netloc = parts.netloc.lower() if "@" not in parts.netloc else parts.netloc
     return urlunsplit((parts.scheme.lower(), netloc, parts.path or "/", parts.query, ""))
 
@@ -132,10 +133,10 @@ async def check_destination(url: str, block_private: bool) -> None:
         try:
             infos = await asyncio.get_running_loop().getaddrinfo(host, None, type=socket.SOCK_STREAM)
         except socket.gaierror:
-            raise FetchError("Impossibile raggiungere il sito: l'indirizzo non esiste.")
+            raise FetchError(tk("Impossibile raggiungere il sito: l'indirizzo non esiste."))
         addresses = [info[4][0] for info in infos]
     if any(_is_private(a) for a in addresses):
-        raise FetchError("Su questo server le fonti nella rete locale sono disattivate dall'amministratore.")
+        raise FetchError(tk("Su questo server le fonti nella rete locale sono disattivate dall'amministratore."))
 
 
 def make_client(settings: Settings, block_private: Callable[[], bool] = lambda: False) -> httpx.AsyncClient:
@@ -171,18 +172,18 @@ def _retry_after(value: str | None) -> int | None:
 
 def status_message(status: int) -> str:
     if status == 401:
-        return "Il sito chiede una password per questo feed (errore 401)."
+        return tk("Il sito chiede una password per questo feed (errore 401).")
     if status == 403:
-        return "Il sito blocca l'accesso ai programmi automatici (errore 403)."
+        return tk("Il sito blocca l'accesso ai programmi automatici (errore 403).")
     if status == 404:
-        return "A questo indirizzo non c'è più niente (errore 404)."
+        return tk("A questo indirizzo non c'è più niente (errore 404).")
     if status == 410:
-        return "Il sito ha eliminato questo feed (errore 410)."
+        return tk("Il sito ha eliminato questo feed (errore 410).")
     if status == 429:
-        return "Il sito chiede di rallentare (errore 429): riprovo più tardi."
+        return tk("Il sito chiede di rallentare (errore 429): riprovo più tardi.")
     if 500 <= status < 600:
-        return f"Il sito ha un problema temporaneo (errore {status})."
-    return f"Il sito ha risposto con un errore ({status})."
+        return tk("Il sito ha un problema temporaneo (errore {status}).", status=status)
+    return tk("Il sito ha risposto con un errore ({status}).", status=status)
 
 
 async def fetch(
@@ -220,28 +221,28 @@ async def fetch(
                 )
             declared = resp.headers.get("content-length", "")
             if declared.isdigit() and int(declared) > max_bytes:
-                raise FetchError("La risposta del sito è troppo grande.", status=resp.status_code)
+                raise FetchError(tk("La risposta del sito è troppo grande."), status=resp.status_code)
             chunks, size = [], 0
             async for chunk in resp.aiter_bytes():
                 size += len(chunk)
                 if size > max_bytes:
-                    raise FetchError("La risposta del sito è troppo grande.", status=resp.status_code)
+                    raise FetchError(tk("La risposta del sito è troppo grande."), status=resp.status_code)
                 chunks.append(chunk)
             return Fetched(str(resp.url), resp.status_code, b"".join(chunks), dict(resp.headers), permanent)
     except FetchError:
         raise
     except httpx.TimeoutException:
-        raise FetchError(f"Il sito non ha risposto entro {TIMEOUT_SECONDS} secondi.")
+        raise FetchError(tk("Il sito non ha risposto entro {n} secondi.", n=TIMEOUT_SECONDS))
     except httpx.TooManyRedirects:
-        raise FetchError("Il sito rimanda da un indirizzo all'altro senza fermarsi (troppi redirect).")
+        raise FetchError(tk("Il sito rimanda da un indirizzo all'altro senza fermarsi (troppi redirect)."))
     except httpx.ProxyError:
-        raise FetchError("Il proxy di rete del server ha rifiutato la connessione al sito.")
+        raise FetchError(tk("Il proxy di rete del server ha rifiutato la connessione al sito."))
     except httpx.ConnectError as exc:
         text = str(exc).lower()
         if "certificate" in text or "ssl" in text:
-            raise FetchError("Il certificato HTTPS del sito non è valido.")
+            raise FetchError(tk("Il certificato HTTPS del sito non è valido."))
         if "name or service" in text or "nodename" in text or "getaddrinfo" in text or "resolution" in text:
-            raise FetchError("Impossibile raggiungere il sito: l'indirizzo non esiste.")
-        raise FetchError("Impossibile collegarsi al sito: è spento o rifiuta la connessione.")
+            raise FetchError(tk("Impossibile raggiungere il sito: l'indirizzo non esiste."))
+        raise FetchError(tk("Impossibile collegarsi al sito: è spento o rifiuta la connessione."))
     except httpx.HTTPError:
-        raise FetchError("Il collegamento con il sito si è interrotto.")
+        raise FetchError(tk("Il collegamento con il sito si è interrotto."))

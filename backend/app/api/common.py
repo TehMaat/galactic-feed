@@ -12,6 +12,7 @@ from .. import instance
 from ..db import iso
 from ..deps import AppContext, User
 from ..security import SESSION_COOKIE, create_session
+from ..i18n import tk
 
 USERNAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{2,31}$")
 PASSWORD_MIN = 8
@@ -22,16 +23,16 @@ def check_username(value: str) -> str:
     value = (value or "").strip()
     if not USERNAME_RE.match(value):
         raise ValueError(
-            "Il nome utente deve avere da 3 a 32 caratteri: lettere, numeri, punto, trattino o trattino basso."
+            tk("Il nome utente deve avere da 3 a 32 caratteri: lettere, numeri, punto, trattino o trattino basso.")
         )
     return value
 
 
 def check_password(value: str) -> str:
     if len(value or "") < PASSWORD_MIN:
-        raise ValueError(f"La password deve avere almeno {PASSWORD_MIN} caratteri.")
+        raise ValueError(tk("La password deve avere almeno {n} caratteri.", n=PASSWORD_MIN))
     if len(value) > PASSWORD_MAX:
-        raise ValueError(f"La password può avere al massimo {PASSWORD_MAX} caratteri.")
+        raise ValueError(tk("La password può avere al massimo {n} caratteri.", n=PASSWORD_MAX))
     return value
 
 
@@ -57,12 +58,12 @@ def check_times(values: list[str]) -> list[str]:
     """Orari dell'Edizione: «HH:MM», da 1 a 6, senza doppioni, in ordine."""
     times = sorted({(v or "").strip() for v in values})
     if not times:
-        raise ValueError("Serve almeno un orario, oppure spegni l'Edizione.")
+        raise ValueError(tk("Serve almeno un orario, oppure spegni l'Edizione."))
     if len(times) > MAX_EDITION_TIMES:
-        raise ValueError(f"Al massimo {MAX_EDITION_TIMES} edizioni al giorno.")
+        raise ValueError(tk("Al massimo {n} edizioni al giorno.", n=MAX_EDITION_TIMES))
     for t in times:
         if not TIME_RE.match(t):
-            raise ValueError("Orario non valido: scrivilo come 07:30.")
+            raise ValueError(tk("Orario non valido: scrivilo come 07:30."))
     return times
 
 
@@ -102,7 +103,7 @@ class Preset(BaseModel):
     def _id(cls, v: str) -> str:
         v = (v or "").strip().lower()
         if not PRESET_ID_RE.match(v) or v in BUILTIN_PRESETS or v == "last":
-            raise ValueError("Preset non valido.")
+            raise ValueError(tk("Preset non valido."))
         return v
 
     @field_validator("name")
@@ -110,15 +111,17 @@ class Preset(BaseModel):
     def _name(cls, v: str) -> str:
         v = " ".join((v or "").split())
         if not v:
-            raise ValueError("Dai un nome al preset.")
+            raise ValueError(tk("Dai un nome al preset."))
         if len(v) > 24:
-            raise ValueError("Il nome del preset può avere al massimo 24 caratteri.")
+            raise ValueError(tk("Il nome del preset può avere al massimo 24 caratteri."))
         return v
 
 
 class Prefs(BaseModel):
     """Preferenze personali: aspetto, doppioni, Edizione, AI e notifiche."""
 
+    # Lingua dell'interfaccia e dei testi del server (#116); si sceglie in Impostazioni → Aspetto.
+    lang: Literal["it", "en"] = "it"
     theme: Literal["auto", "light", "dark"] = "auto"
     # Varianti dei due temi: scuro blu notte, grigio o nero (schermi OLED); chiaro neutro o carta.
     # Solarized (#73) in tutti e due i temi.
@@ -168,7 +171,7 @@ class Prefs(BaseModel):
 
         value = (value or "").strip()
         if value and not valid_timezone(value):
-            raise ValueError("Fuso orario sconosciuto: scrivilo come Europe/Rome.")
+            raise ValueError(tk("Fuso orario sconosciuto: scrivilo come Europe/Rome."))
         return value
 
     @field_validator("accent_custom")
@@ -176,7 +179,7 @@ class Prefs(BaseModel):
     def _accent_custom(cls, value: str) -> str:
         value = (value or "").strip()
         if not HEX_RE.match(value):
-            raise ValueError("Colore non valido: scrivilo come #4F8CFF.")
+            raise ValueError(tk("Colore non valido: scrivilo come #4F8CFF."))
         return value.upper()
 
     @field_validator("presets")
@@ -185,7 +188,7 @@ class Prefs(BaseModel):
         seen = set()
         for p in values:
             if p.id in seen:
-                raise ValueError("Due preset con lo stesso id.")
+                raise ValueError(tk("Due preset con lo stesso id."))
             seen.add(p.id)
         return values
 
@@ -204,7 +207,7 @@ class Prefs(BaseModel):
         for v in values:
             v = str(v).strip()
             if v != "none" and not v.isdigit():
-                raise ValueError("Cartella non valida.")
+                raise ValueError(tk("Cartella non valida."))
             if v not in out:
                 out.append(v)
         return out

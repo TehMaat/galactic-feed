@@ -12,6 +12,7 @@ from ..ai.providers import AIError, complete_json
 from ..deps import AppContext, User, current_user, get_ctx, get_db, require_admin
 from ..reading import query
 from .common import prefs_with_defaults
+from ..i18n import t, tk, tr
 
 router = APIRouter(prefix="/api", tags=["ai"])
 
@@ -36,7 +37,7 @@ def admin_payload(conn: sqlite3.Connection, secret: bytes) -> dict:
         "daily_limit": cfg.daily_limit,
         "enabled": cfg.enabled,
         "usage_today": config.usage_today(conn),
-        "last_error": last_error,
+        "last_error": tr(last_error),
         "providers": {
             k: {"kind": v["kind"], "label": v["label"], "base_url": v["base_url"], "model": v["model"], "needs_key": v["needs_key"]}
             for k, v in config.PROVIDERS.items()
@@ -61,7 +62,7 @@ class AIConfigBody(BaseModel):
     @classmethod
     def _provider(cls, v: str) -> str:
         if v and v not in config.PROVIDERS:
-            raise ValueError("Fornitore AI sconosciuto.")
+            raise ValueError(tk("Fornitore AI sconosciuto."))
         return v
 
     @field_validator("base_url")
@@ -69,7 +70,7 @@ class AIConfigBody(BaseModel):
     def _url(cls, v: str) -> str:
         v = (v or "").strip()
         if v and not v.startswith(("http://", "https://")):
-            raise ValueError("L'indirizzo deve iniziare con http:// o https://.")
+            raise ValueError(tk("L'indirizzo deve iniziare con http:// o https://."))
         return v.rstrip("/")
 
 
@@ -105,7 +106,7 @@ async def test_ai(_: User = Depends(require_admin), ctx: AppContext = Depends(ge
     with ctx.db.session() as conn:
         cfg = config.load(conn, ctx.secret)
     if not cfg.enabled:
-        raise HTTPException(status_code=422, detail="Completa la configurazione: fornitore, modello e chiave se serve.")
+        raise HTTPException(status_code=422, detail=tk("Completa la configurazione: fornitore, modello e chiave se serve."))
     schema = {
         "type": "object",
         "properties": {"risposta": {"type": "string"}},
@@ -121,22 +122,22 @@ async def test_ai(_: User = Depends(require_admin), ctx: AppContext = Depends(ge
     with ctx.db.session() as conn:
         config.record_usage(conn, result.usage.input_tokens, result.usage.output_tokens)
         config.set_error(conn, None)
-    return {"ok": True, "model": result.model, "message": f"Il modello {result.model} risponde."}
+    return {"ok": True, "model": result.model, "message": t("Il modello {model} risponde.", model=result.model)}
 
 
 @router.post("/articles/{article_id}/summary")
 async def article_summary(article_id: int, user: User = Depends(current_user), ctx: AppContext = Depends(get_ctx)):
     with ctx.db.session() as conn:
         if not query.is_visible(conn, user.id, article_id):
-            raise HTTPException(status_code=404, detail="Articolo non trovato.")
+            raise HTTPException(status_code=404, detail=tk("Articolo non trovato."))
         points = summary.cached(conn, article_id)
         if points:
             return {"points": points}
         if not prefs_with_defaults(user.prefs)["summaries"]:
-            raise HTTPException(status_code=422, detail="I riassunti automatici sono spenti negli Interessi.")
+            raise HTTPException(status_code=422, detail=tk("I riassunti automatici sono spenti negli Interessi."))
         row = conn.execute("SELECT video_id, word_count FROM articles WHERE id = ?", (article_id,)).fetchone()
         if not summary.eligible(row):
-            raise HTTPException(status_code=422, detail="L'articolo è troppo breve per un riassunto.")
+            raise HTTPException(status_code=422, detail=tk("L'articolo è troppo breve per un riassunto."))
     try:
         return {"points": await summary.summarize(ctx, article_id)}
     except AIError as exc:

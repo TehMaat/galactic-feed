@@ -1,6 +1,6 @@
 {
   "name": "galactic-feed-android",
-  "version": "0.26.1",
+  "version": "0.26.2",
   "private": true,
   "description": "Guscio Android (Capacitor) di Galactic Feed: apre l'interfaccia dal server scelto dall'utente.",
   "scripts": {

@@ -6,6 +6,11 @@ To upgrade, pull the new image: database changes apply by themselves at start. B
 
 ## [Unreleased]
 
+## [0.26.2] - 2026-12-01
+
+### New
+- The server is ready for English too (#116): error messages, source errors, notifications, the default names of Editions and ready-made word groups, and the Edition schedules («every day at 07:30») follow the language of whoever reads them. Nothing changes yet: everything stays in Italian until the language can be chosen in the Settings.
+
 ## [0.26.1] - 2026-12-01
 
 ### Fixed

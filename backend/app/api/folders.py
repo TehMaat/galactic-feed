@@ -9,6 +9,7 @@ from pydantic import BaseModel, field_validator
 
 from ..db import now
 from ..deps import User, current_user, get_db
+from ..i18n import tk
 
 router = APIRouter(prefix="/api/folders", tags=["cartelle"])
 
@@ -19,9 +20,9 @@ COLORS = ["indaco", "blu", "verde", "viola", "rosa", "ambra", "azzurro", "grigio
 def clean_name(value: str) -> str:
     value = " ".join((value or "").split())
     if not value:
-        raise ValueError("Dai un nome alla cartella.")
+        raise ValueError(tk("Dai un nome alla cartella."))
     if len(value) > 40:
-        raise ValueError("Il nome della cartella può avere al massimo 40 caratteri.")
+        raise ValueError(tk("Il nome della cartella può avere al massimo 40 caratteri."))
     return value
 
 
@@ -57,7 +58,7 @@ def check_folder(conn: sqlite3.Connection, user_id: int, folder_id: int | None) 
     if folder_id is None:
         return
     if not conn.execute("SELECT 1 FROM folders WHERE id = ? AND user_id = ?", (folder_id, user_id)).fetchone():
-        raise HTTPException(status_code=404, detail="Cartella non trovata.")
+        raise HTTPException(status_code=404, detail=tk("Cartella non trovata."))
 
 
 @router.get("")
@@ -75,7 +76,7 @@ class NewFolder(BaseModel):
 @router.post("", status_code=201)
 def create_folder(body: NewFolder, user: User = Depends(current_user), conn: sqlite3.Connection = Depends(get_db)):
     if conn.execute("SELECT 1 FROM folders WHERE user_id = ? AND name = ?", (user.id, body.name)).fetchone():
-        raise HTTPException(status_code=409, detail="Hai già una cartella con questo nome.")
+        raise HTTPException(status_code=409, detail=tk("Hai già una cartella con questo nome."))
     with conn:
         folder_id, _ = get_or_create_folder(conn, user.id, body.name, body.color)
     row = conn.execute("SELECT * FROM folders WHERE id = ?", (folder_id,)).fetchone()
@@ -96,15 +97,15 @@ def update_folder(
 ):
     row = conn.execute("SELECT * FROM folders WHERE id = ? AND user_id = ?", (folder_id, user.id)).fetchone()
     if row is None:
-        raise HTTPException(status_code=404, detail="Cartella non trovata.")
+        raise HTTPException(status_code=404, detail=tk("Cartella non trovata."))
     if body.color is not None and body.color not in COLORS:
-        raise HTTPException(status_code=422, detail="Colore non disponibile.")
+        raise HTTPException(status_code=422, detail=tk("Colore non disponibile."))
     name = body.name if body.name is not None else row["name"]
     clash = conn.execute(
         "SELECT 1 FROM folders WHERE user_id = ? AND name = ? AND id != ?", (user.id, name, folder_id)
     ).fetchone()
     if clash:
-        raise HTTPException(status_code=409, detail="Hai già una cartella con questo nome.")
+        raise HTTPException(status_code=409, detail=tk("Hai già una cartella con questo nome."))
     with conn:
         conn.execute(
             "UPDATE folders SET name = ?, color = ?, position = ? WHERE id = ?",
@@ -119,5 +120,5 @@ def delete_folder(folder_id: int, user: User = Depends(current_user), conn: sqli
     with conn:
         cur = conn.execute("DELETE FROM folders WHERE id = ? AND user_id = ?", (folder_id, user.id))
     if cur.rowcount == 0:
-        raise HTTPException(status_code=404, detail="Cartella non trovata.")
+        raise HTTPException(status_code=404, detail=tk("Cartella non trovata."))
     return {"ok": True}

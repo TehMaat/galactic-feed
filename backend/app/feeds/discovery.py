@@ -23,6 +23,7 @@ from . import youtube
 from .net import FEED_ACCEPT, MAX_PAGE_BYTES, PAGE_ACCEPT, FetchError, fetch, normalize_input_url
 from .parser import FULL_TEXT_MIN_CHARS, NotAFeed, ParsedFeed, estimate_per_week, parse_feed
 from .sanitize import normalize_feed_url
+from ..i18n import tk
 
 FEED_TYPES = {"application/rss+xml", "application/atom+xml", "application/rdf+xml", "application/xml", "text/xml"}
 COMMON_PATHS = ["/feed", "/rss", "/feed.xml", "/rss.xml", "/atom.xml", "/index.xml", "/feed/"]
@@ -129,7 +130,7 @@ async def discover(client: httpx.AsyncClient, raw_url: str) -> list[Candidate]:
             c = await _check(client, direct, "")
             if c:
                 return [c]
-            raise NothingFound("Non riesco a leggere il feed di questo canale YouTube. Controlla il link.")
+            raise NothingFound(tk("Non riesco a leggere il feed di questo canale YouTube. Controlla il link."))
         cookies = youtube.CONSENT_COOKIES
 
     got = await fetch(client, url, accept=PAGE_ACCEPT + ", " + FEED_ACCEPT, max_bytes=MAX_PAGE_BYTES, cookies=cookies)
@@ -143,7 +144,7 @@ async def discover(client: httpx.AsyncClient, raw_url: str) -> list[Candidate]:
         c = await _check(client, feed_url, "") if feed_url else None
         if c:
             return [c]
-        raise NothingFound("Non trovo il canale. Incolla il link della pagina del canale, per esempio youtube.com/@nome.")
+        raise NothingFound(tk("Non trovo il canale. Incolla il link della pagina del canale, per esempio youtube.com/@nome."))
 
     declared = links_in_page(html, got.url)
     seen: set[str] = set()
@@ -170,7 +171,7 @@ async def discover(client: httpx.AsyncClient, raw_url: str) -> list[Candidate]:
         candidates.append(c)
     if not candidates:
         raise NothingFound(
-            "In questa pagina non ho trovato nessun feed RSS o Atom. "
-            "Prova con la pagina principale del sito, oppure cerca sul sito un link «RSS» o «Feed»."
+            tk("In questa pagina non ho trovato nessun feed RSS o Atom. "
+            "Prova con la pagina principale del sito, oppure cerca sul sito un link «RSS» o «Feed».")
         )
     return candidates

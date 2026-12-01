@@ -15,11 +15,13 @@ from ..feeds.net import FetchError, normalize_input_url
 from ..feeds.sanitize import normalize_feed_url
 from .folders import get_or_create_folder
 from .sources import default_interval, ensure_feed, subscribe
+from ..i18n import t, tk
+from ..i18n import tk
 
 router = APIRouter(prefix="/api/opml", tags=["opml"])
 
 MAX_OPML_BYTES = 2 * 1024 * 1024
-INVALID = "Il file non è un OPML valido. Esportalo di nuovo dal tuo lettore RSS e riprova."
+INVALID = tk("Il file non è un OPML valido. Esportalo di nuovo dal tuo lettore RSS e riprova.")
 
 
 def parse_opml(data: bytes) -> list[tuple[str, str, str | None]]:
@@ -56,7 +58,7 @@ async def import_opml(
 ):
     data = await file.read(MAX_OPML_BYTES + 1)
     if len(data) > MAX_OPML_BYTES:
-        raise HTTPException(status_code=413, detail="Il file è troppo grande (massimo 2 MB).")
+        raise HTTPException(status_code=413, detail=tk("Il file è troppo grande (massimo 2 MB)."))
     try:
         entries = parse_opml(data)
     except (ET.ParseError, ValueError):
@@ -106,7 +108,7 @@ def export_opml(user: User = Depends(current_user), conn: sqlite3.Connection = D
 
     opml = ET.Element("opml", version="2.0")
     head = ET.SubElement(opml, "head")
-    ET.SubElement(head, "title").text = f"Fonti di {user.display_name} · Galactic Feed"
+    ET.SubElement(head, "title").text = t("Fonti di {name} · Galactic Feed", name=user.display_name)
     ET.SubElement(head, "dateCreated").text = formatdate(usegmt=True)
     body = ET.SubElement(opml, "body")
     groups: dict[str, ET.Element] = {}

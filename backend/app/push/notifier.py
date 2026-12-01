@@ -21,6 +21,8 @@ from ..api.common import prefs_with_defaults
 from ..db import now
 from ..reading import query
 from ..reading.query import ArticleFilter
+from ..i18n import t, user_lang
+from ..reading.edition import display_name
 from .webpush import Subscription, Vapid, send
 
 log = logging.getLogger("galactic_feed.push")
@@ -149,14 +151,15 @@ class Notifier:
                 if not rows:
                     continue
                 badge = unread_count(conn, user_id, prefs["dedupe"], prefs["hide_partial"])
+            lang = user_lang(prefs)
             if len(rows) == 1:
                 r = rows[0]
                 data = {"title": r["source"], "body": r["title"], "url": f"/?a={r['id']}", "tag": f"art-{r['id']}"}
             else:
                 lines = [f"• {r['title']}" for r in rows[:3]]
                 if len(rows) > 3:
-                    lines.append(f"e altre {len(rows) - 3}")
-                data = {"title": f"{len(rows)} notizie per te", "body": "\n".join(lines), "url": "/", "tag": "notizie"}
+                    lines.append(t("e altre {n}", lang, n=len(rows) - 3))
+                data = {"title": t("{n} notizie per te", lang, n=len(rows)), "body": "\n".join(lines), "url": "/", "tag": "notizie"}
             data["badge"] = badge
             urgency = "high" if any(r["level"] == "alta" for r in rows) else "normal"
             sent, _ = await self.send_to_user(user_id, data, urgency)
@@ -191,9 +194,13 @@ class Notifier:
                 return
             selected = json.loads(row["stats"] or "{}").get("selected", 0)
             badge = unread_count(conn, user_id, prefs["dedupe"], prefs["hide_partial"])
-        body = f"{selected} notizie scelte per te." if selected != 1 else "1 notizia scelta per te."
+        lang = user_lang(prefs)
+        body = t("{n} notizie scelte per te.", lang, n=selected) if selected != 1 else t("1 notizia scelta per te.", lang)
         # Con più Edizioni la notifica dice quale.
-        title = f"«{row['name']}» è pronta" if row["name"] and row["configs"] > 1 else f"L'Edizione delle {row['slot']} è pronta"
+        if row["name"] and row["configs"] > 1:
+            title = t("«{name}» è pronta", lang, name=display_name(row["name"], lang))
+        else:
+            title = t("L'Edizione delle {slot} è pronta", lang, slot=row["slot"])
         await self.send_to_user(
             user_id,
             {"title": title, "body": body, "url": "/", "tag": "edizione", "badge": badge},

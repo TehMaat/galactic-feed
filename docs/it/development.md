@@ -69,6 +69,8 @@ Il workflow [Test](../../.github/workflows/test.yml) li esegue su ogni PR, insie
 
 L'interfaccia sarà in italiano e in inglese (#116). Ogni testo visibile passa da una funzione di [`frontend/src/lib/i18n.svelte.js`](../../frontend/src/lib/i18n.svelte.js): `t("testo italiano")`, con i segnaposto `{nome}` (`t("{n} da leggere", { n })`), `tn(n, "1 notizia", "{n} notizie")` per singolare e plurale, e `tk("testo")` per segnare i testi delle costanti, che poi si traducono con `t()` quando si mostrano. Date e numeri usano `locale()`. Il testo italiano fa da chiave: la traduzione inglese sta in [`frontend/src/lib/i18n/en.js`](../../frontend/src/lib/i18n/en.js). Il test `frontend/tests/i18n.test.js` fallisce se un testo non ha la traduzione o se i segnaposto non coincidono.
 
+Il server fa lo stesso, in [`backend/app/i18n/`](../../backend/app/i18n/): i messaggi nel codice restano in italiano e si segnano con `tk("Fonte non trovata.")` o `tk("Al massimo {n} orari.", n=MAX_TIMES)`; si traducono in un punto solo, con `tr()`, quando escono verso l'app (gli handler degli errori e i testi salvati nel database, come gli errori delle fonti). Le notifiche, che partono senza una richiesta, usano `t(testo, lang)` con la lingua dell'utente. La lingua di una richiesta arriva dall'app nell'intestazione `X-Lang`, oppure dal cookie `gf_lang` per le pagine aperte senza l'app. Le traduzioni inglesi stanno in `backend/app/i18n/en.py` e le controlla `backend/tests/test_i18n.py`. Il log resta in italiano.
+
 ## Versioni e rilascio
 
 <picture>

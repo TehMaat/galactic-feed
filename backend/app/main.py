@@ -8,6 +8,8 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Request
+from fastapi.exception_handlers import http_exception_handler
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from pydantic import ValidationError
@@ -25,6 +27,7 @@ from .feeds.scheduler import Scheduler
 from .push.notifier import Notifier
 from .reading import presets
 from .security import same_origin_request
+from .i18n import reset_lang, set_lang, t, tk, tr
 
 log = logging.getLogger("galactic_feed")
 
@@ -41,8 +44,8 @@ def _validation_message(errors: list[dict]) -> str:
     for err in errors:
         field = ".".join(str(p) for p in err.get("loc", ()) if p not in ("body", "query", "path"))
         if field:
-            return f"Il campo «{field}» manca o non è valido."
-    return "I dati inviati non sono validi."
+            return tk("Il campo «{field}» manca o non è valido.", field=field)
+    return tk("I dati inviati non sono validi.")
 
 
 def _request_origin(request: Request) -> str:
@@ -123,11 +126,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.exception_handler(RequestValidationError)
     async def _request_invalid(_: Request, exc: RequestValidationError):
-        return JSONResponse(status_code=422, content={"detail": _validation_message(exc.errors())})
+        return JSONResponse(status_code=422, content={"detail": tr(_validation_message(exc.errors()))})
 
     @app.exception_handler(ValidationError)
     async def _model_invalid(_: Request, exc: ValidationError):
-        return JSONResponse(status_code=422, content={"detail": _validation_message(exc.errors())})
+        return JSONResponse(status_code=422, content={"detail": tr(_validation_message(exc.errors()))})
+
+    @app.exception_handler(StarletteHTTPException)
+    async def _http_error(request: Request, exc: StarletteHTTPException):
+        # I messaggi si scrivono in italiano (tk) e si traducono qui, nella lingua di chi chiede (#116).
+        if isinstance(exc.detail, str):
+            exc = StarletteHTTPException(exc.status_code, detail=tr(exc.detail), headers=exc.headers)
+        return await http_exception_handler(request, exc)
 
     @app.middleware("http")
     async def _protect(request: Request, call_next):
@@ -136,7 +146,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         ):
             return JSONResponse(
                 status_code=403,
-                content={"detail": "Richiesta rifiutata: arriva da un sito diverso da Galactic Feed."},
+                content={"detail": t("Richiesta rifiutata: arriva da un sito diverso da Galactic Feed.")},
             )
         response = await call_next(request)
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
@@ -145,6 +155,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if request.url.path.startswith("/api/"):
             response.headers.setdefault("Cache-Control", "no-store")
         return response
+
+    @app.middleware("http")
+    async def _language(request: Request, call_next):
+        # La lingua dei testi del server: quella dell'app (X-Lang), oppure il cookie gf_lang per
+        # le pagine aperte senza l'app, come il ritorno dal provider OIDC. Il log resta in italiano.
+        token = set_lang(request.headers.get("x-lang") or request.cookies.get("gf_lang"))
+        try:
+            return await call_next(request)
+        finally:
+            reset_lang(token)
 
     @app.get("/api/health", tags=["sistema"])
     def health():
@@ -158,7 +178,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.api_route("/api/{rest:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"], include_in_schema=False)
     def api_not_found(rest: str):
-        return JSONResponse(status_code=404, content={"detail": "Indirizzo dell'API inesistente."})
+        return JSONResponse(status_code=404, content={"detail": t("Indirizzo dell'API inesistente.")})
 
     _mount_frontend(app, settings.frontend_dir)
     return app
