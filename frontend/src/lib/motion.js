@@ -37,6 +37,12 @@ export function tabMotion(from, to) {
  * cercato nella schermata nuova).
  */
 export function navigate(kind, update, { from = null, to = null } = {}) {
+  // Tra sezioni allo stesso livello niente View Transition (#127): la sezione nuova entra con la sua
+  // animazione (.view.is-entering) e la Dock, che resta viva, fa scivolare il suo evidenziatore.
+  if (kind === "fade") {
+    update();
+    return;
+  }
   if (!kind || running || typeof document === "undefined" || !document.startViewTransition || document.visibilityState !== "visible") {
     update();
     return;

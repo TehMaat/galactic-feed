@@ -1,5 +1,6 @@
 <script>
   import { t } from "../lib/i18n.svelte.js";
+  import { glide } from "../lib/glide.js";
   // Pannello Filtri del Notiziario (#68, #69): da dove partire, solo non letti, interessi, tipo,
   // cartelle, nazioni e fonti a tre stati (nascondi · nessun filtro · solo questi), i preset e
   // quale usare all'apertura. Ogni scelta vale subito.
@@ -46,7 +47,7 @@
     <div class="set-label">{t("Mostra")}</div>
     <div class="set-group">
       <div class="set-row"><span>{t("Notizie")}</span>
-        <div class="segmented" style="--cols:2" role="group" aria-label={t("Notizie")}>
+        <div use:glide class="segmented" style="--cols:2" role="group" aria-label={t("Notizie")}>
           <button type="button" aria-pressed={stream.filter.scope === "perte"} onclick={() => setScope("perte")}>{t("Per te")}</button>
           <button type="button" aria-pressed={stream.filter.scope === "tutte"} onclick={() => setScope("tutte")}>{t("Tutte")}</button>
         </div>

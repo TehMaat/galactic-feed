@@ -1,5 +1,6 @@
 <script>
   import { locale, t, tn } from "../lib/i18n.svelte.js";
+  import { glide } from "../lib/glide.js";
   // Impostazioni personali, con le stesse sezioni del mockup. Quelle di tutta l'istanza
   // (utenti, accesso, AI, archivio…) sono nel pannello Amministrazione (Admin.svelte).
   import { tick } from "svelte";
@@ -452,7 +453,7 @@
       <div hidden={!shows("aspetto")} class="set-label" id="set-aspetto">{t("Aspetto")}</div>
       <div hidden={!shows("aspetto")} class="set-group">
         <div class="set-row"><span>{t("Tema")}</span>
-          <div class="segmented" style="--cols:3" role="group" aria-label={t("Tema")}>
+          <div use:glide class="segmented" style="--cols:3" role="group" aria-label={t("Tema")}>
             {#each [["auto", t("Auto")], ["light", t("Chiaro")], ["dark", t("Scuro")]] as [k, l]}
               <button type="button" aria-pressed={theme === k} onclick={() => savePrefs({ theme: k })}>{l}</button>
             {/each}
@@ -488,7 +489,7 @@
           </div>
         </div>
         <div class="set-row"><span>{t("Dimensione del testo")}</span>
-          <div class="segmented" style="--cols:3" role="group" aria-label={t("Dimensione del testo")}>
+          <div use:glide class="segmented" style="--cols:3" role="group" aria-label={t("Dimensione del testo")}>
             {#each SIZES as [v, l]}
               <button type="button" aria-pressed={(me.prefs.text_size || 1) === v} onclick={() => savePrefs({ text_size: v })}>{l}</button>
             {/each}
@@ -527,7 +528,7 @@
       <p hidden={!shows("lettura")} class="set-note">{t("Alcuni siti mettono nel feed solo un estratto e non lasciano leggere qui il resto. Con questa opzione i loro articoli non compaiono nel Notiziario, nelle Edizioni e nelle notifiche. Gli articoli salvati restano visibili e quelli appena arrivati si vedono subito, mentre il server prova a scaricare il testo completo.")}</p>
       <div hidden={!shows("lettura")} class="set-group">
         <div class="set-row"><span>{t("Articolo sul computer")}</span>
-          <div class="segmented" style="--cols:2" role="group" aria-label={t("Articolo sul computer")}>
+          <div use:glide class="segmented" style="--cols:2" role="group" aria-label={t("Articolo sul computer")}>
             {#each [["colonne", t("Accanto")], ["pagina", t("Pagina intera")]] as [k, l]}
               <button type="button" aria-pressed={(me.prefs.reader_layout || "colonne") === k} onclick={() => savePrefs({ reader_layout: k })}>{l}</button>
             {/each}
