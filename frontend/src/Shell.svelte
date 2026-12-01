@@ -34,23 +34,24 @@
   import Oggi from "./views/Oggi.svelte";
   import Profilo from "./views/Profilo.svelte";
   import Salvati from "./views/Salvati.svelte";
+  import { locale, t, tk } from "./lib/i18n.svelte.js";
 
   // Telefono e tablet (#64): Dock a pillola con Oggi, Notiziario (solo se ci sono Edizioni: scorre
   // fino alla sezione), Cerca e Profilo; Fonti, Interessi, Salvati e Impostazioni si aprono dal
   // Profilo. Computer (#65): barra in alto con le sezioni a sinistra, Cerca, Impostazioni,
   // Amministrazione e l'avatar (Profilo) a destra.
   const WIDE_TABS = [
-    ["oggi", "edition", "Oggi"],
-    ["fonti", "rss", "Fonti"],
-    ["interessi", "spark", "Interessi"],
-    ["salvati", "bookmark", "Salvati"],
+    ["oggi", "edition", tk("Oggi")],
+    ["fonti", "rss", tk("Fonti")],
+    ["interessi", "spark", tk("Interessi")],
+    ["salvati", "bookmark", tk("Salvati")],
   ];
   const hasEditions = $derived(today.editions.length > 0);
   const dock = $derived([
-    ["oggi", hasEditions ? "edition" : "notiziario", "Oggi"],
-    ...(hasEditions ? [["notiziario", "notiziario", "Notiziario"]] : []),
-    ["cerca", "search", "Cerca"],
-    ["profilo", "user", "Profilo"],
+    ["oggi", hasEditions ? "edition" : "notiziario", tk("Oggi")],
+    ...(hasEditions ? [["notiziario", "notiziario", tk("Notiziario")]] : []),
+    ["cerca", "search", tk("Cerca")],
+    ["profilo", "user", tk("Profilo")],
   ]);
   const PROFILE_TABS = new Set(["profilo", "impostazioni", "amministrazione", "fonti", "interessi", "salvati"]);
   function dockCurrent(key) {
@@ -66,7 +67,7 @@
     } else if (key === "oggi" && ui.tab === "oggi") goHome();
     else goTab(key);
   }
-  const todayLabel = new Intl.DateTimeFormat("it-IT", { weekday: "long", day: "numeric", month: "short" }).format(new Date()).replace(/^./, (c) => c.toUpperCase());
+  const todayLabel = $derived(new Intl.DateTimeFormat(locale(), { weekday: "long", day: "numeric", month: "short" }).format(new Date()).replace(/^./, (c) => c.toUpperCase()));
   const ts = $derived(session.user?.prefs?.text_size ?? 1);
   let scrimVisible = $state(false);
   let barsHidden = $state(false);
@@ -231,36 +232,36 @@
   </main>
 
   <header class="appbar" onfocusin={showBars}>
-    <a class="wordmark glass" href="/" aria-label="galactic feed: vai a Oggi" title="Vai a Oggi" onclick={home}><span class="wordmark-ico"><Icon name="orbit" /></span><span>galactic feed</span></a>
+    <a class="wordmark glass" href="/" aria-label={t("galactic feed: vai a Oggi")} title={t("Vai a Oggi")} onclick={home}><span class="wordmark-ico"><Icon name="orbit" /></span><span>galactic feed</span></a>
     <span class="date-pill glass">{todayLabel}</span>
   </header>
 
-  <nav class="dock glass" aria-label="Sezioni" onfocusin={showBars}>
+  <nav class="dock glass" aria-label={t("Sezioni")} onfocusin={showBars}>
     {#each dock as [key, icon, label] (key)}
-      <button type="button" aria-label={label} title={label} aria-current={dockCurrent(key) ? "page" : undefined} onclick={() => dockTap(key)}><Icon name={icon} /></button>
+      <button type="button" aria-label={t(label)} title={t(label)} aria-current={dockCurrent(key) ? "page" : undefined} onclick={() => dockTap(key)}><Icon name={icon} /></button>
     {/each}
   </nav>
 
-  <nav class="tabbar" aria-label="Sezioni" onfocusin={showBars}>
-    <a class="nav-brand wordmark" href="/" aria-label="galactic feed: vai a Oggi" title="Vai a Oggi" onclick={home}><span class="wordmark-ico"><Icon name="orbit" /></span><span>galactic feed</span></a>
+  <nav class="tabbar" aria-label={t("Sezioni")} onfocusin={showBars}>
+    <a class="nav-brand wordmark" href="/" aria-label={t("galactic feed: vai a Oggi")} title={t("Vai a Oggi")} onclick={home}><span class="wordmark-ico"><Icon name="orbit" /></span><span>galactic feed</span></a>
     {#each WIDE_TABS as [key, icon, label]}
       <button type="button" aria-current={ui.tab === key ? "page" : undefined} onclick={() => goTab(key)}>
-        <Icon name={icon} /><span>{label}</span>
+        <Icon name={icon} /><span>{t(label)}</span>
         {#if key === "salvati" && data.counts.salvati}<b class="tab-badge">{data.counts.salvati}</b>{/if}
       </button>
     {/each}
     <button type="button" class="nav-search glass" aria-current={ui.tab === "cerca" ? "page" : undefined} onclick={() => goTab("cerca")}>
-      <Icon name="search" /><span>Cerca notizie e fonti</span>
+      <Icon name="search" /><span>{t("Cerca notizie e fonti")}</span>
     </button>
     <button type="button" class="nav-settings" aria-current={ui.tab === "impostazioni" ? "page" : undefined} onclick={() => goPage("impostazioni")}>
-      <Icon name="sliders" /><span>Impostazioni</span>
+      <Icon name="sliders" /><span>{t("Impostazioni")}</span>
     </button>
     {#if session.user?.is_admin}
       <button type="button" class="nav-admin" aria-current={ui.tab === "amministrazione" ? "page" : undefined} onclick={() => goPage("amministrazione")}>
-        <Icon name="shield" /><span>Amministrazione</span>
+        <Icon name="shield" /><span>{t("Amministrazione")}</span>
       </button>
     {/if}
-    <button type="button" class="nav-me" aria-label="Il tuo profilo" title="Il tuo profilo" aria-current={ui.tab === "profilo" ? "page" : undefined} onclick={() => goTab("profilo")}><Avatar user={session.user} size="sm" /></button>
+    <button type="button" class="nav-me" aria-label={t("Il tuo profilo")} title={t("Il tuo profilo")} aria-current={ui.tab === "profilo" ? "page" : undefined} onclick={() => goTab("profilo")}><Avatar user={session.user} size="sm" /></button>
   </nav>
 
   <Reader />
@@ -280,9 +281,9 @@
   <!-- Versione nuova dell'app pronta (#41): si attiva con un tocco, oppure da sola alla prossima apertura. -->
   {#if pwa.ready && !pwa.dismissed}
     <div class="update-bar" role="status">
-      <span>È disponibile una nuova versione</span>
-      <button type="button" class="update-go" onclick={applyUpdate}>Aggiorna</button>
-      <button type="button" class="icon-btn" aria-label="Più tardi" title="Più tardi" onclick={() => (pwa.dismissed = true)}><Icon name="close" /></button>
+      <span>{t("È disponibile una nuova versione")}</span>
+      <button type="button" class="update-go" onclick={applyUpdate}>{t("Aggiorna")}</button>
+      <button type="button" class="icon-btn" aria-label={t("Più tardi")} title={t("Più tardi")} onclick={() => (pwa.dismissed = true)}><Icon name="close" /></button>
     </div>
   {/if}
 

@@ -1,41 +1,59 @@
-// Formati in italiano: tempi relativi, iniziali delle fonti, frequenze, colori.
+// Formati nella lingua dell'interfaccia: tempi relativi, iniziali delle fonti, frequenze, colori.
+
+import { i18n, locale, t, tn } from "./i18n.svelte.js";
 
 const MONTHS = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
+
+function ago(iso, now) {
+  const t0 = new Date(iso).getTime();
+  const s = Math.max(0, Math.round((now - t0) / 1000));
+  if (s < 60) return { kind: "now" };
+  const m = Math.round(s / 60);
+  if (m < 60) return { kind: "min", n: m };
+  const h = Math.round(m / 60);
+  if (h < 24) return { kind: "h", n: h };
+  const d = Math.round(h / 24);
+  if (d === 1) return { kind: "yesterday" };
+  if (d < 7) return { kind: "days", n: d };
+  return { kind: "date", date: new Date(t0) };
+}
+
+function shortDate(date, now) {
+  const sameYear = date.getFullYear() === new Date(now).getFullYear();
+  const month = i18n.lang === "it" ? MONTHS[date.getMonth()] : new Intl.DateTimeFormat(locale(), { month: "short" }).format(date);
+  return `${date.getDate()} ${month}${sameYear ? "" : " " + date.getFullYear()}`;
+}
 
 /** «25 min», «3 h», «ieri», «4 giorni», «12 ott». */
 export function timeAgo(iso, now = Date.now()) {
   if (!iso) return "";
-  const t = new Date(iso).getTime();
-  const s = Math.max(0, Math.round((now - t) / 1000));
-  if (s < 60) return "adesso";
-  const m = Math.round(s / 60);
-  if (m < 60) return `${m} min`;
-  const h = Math.round(m / 60);
-  if (h < 24) return `${h} h`;
-  const d = Math.round(h / 24);
-  if (d === 1) return "ieri";
-  if (d < 7) return `${d} giorni`;
-  const date = new Date(t);
-  const sameYear = date.getFullYear() === new Date(now).getFullYear();
-  return `${date.getDate()} ${MONTHS[date.getMonth()]}${sameYear ? "" : " " + date.getFullYear()}`;
+  const a = ago(iso, now);
+  if (a.kind === "now") return t("adesso");
+  if (a.kind === "min") return t("{n} min", { n: a.n });
+  if (a.kind === "h") return t("{n} h", { n: a.n });
+  if (a.kind === "yesterday") return t("ieri");
+  if (a.kind === "days") return t("{n} giorni", { n: a.n });
+  return shortDate(a.date, now);
 }
 
 /** Come timeAgo, ma da leggere in una frase: «25 min fa», «ieri», «il 12 ott». */
 export function timeAgoLong(iso, now = Date.now()) {
-  const t = timeAgo(iso, now);
-  if (!t || t === "adesso" || t === "ieri") return t;
-  if (/^\d+ (min|h|giorni)$/.test(t)) return t + " fa";
-  return "il " + t;
+  if (!iso) return "";
+  const a = ago(iso, now);
+  if (a.kind === "now") return t("adesso");
+  if (a.kind === "yesterday") return t("ieri");
+  if (a.kind === "date") return t("il {date}", { date: shortDate(a.date, now) });
+  return t("{when} fa", { when: timeAgo(iso, now) });
 }
 
 /** Durata in giorni da un momento passato: «da 2 giorni», «da 3 ore». */
 export function since(iso, now = Date.now()) {
   if (!iso) return "";
   const h = Math.round((now - new Date(iso).getTime()) / 3600000);
-  if (h < 1) return "da poco";
-  if (h < 24) return h === 1 ? "da un'ora" : `da ${h} ore`;
+  if (h < 1) return t("da poco");
+  if (h < 24) return tn(h, "da un'ora", "da {n} ore");
   const d = Math.round(h / 24);
-  return d === 1 ? "da un giorno" : `da ${d} giorni`;
+  return tn(d, "da un giorno", "da {n} giorni");
 }
 
 /** Due lettere per l'avatar della fonte: «Orbita» → «Or», «Bit & Byte» → «BB». */
@@ -57,14 +75,14 @@ export function intervalLabel(min) {
 /** Frequenza di pubblicazione di un feed trovato: «circa 25 articoli al giorno», «3 a settimana». */
 export function frequency(perWeek) {
   if (perWeek == null) return "";
-  if (perWeek >= 10.5) return `circa ${Math.round(perWeek / 7)} articoli al giorno`;
-  if (perWeek >= 1) return `${Math.round(perWeek)} a settimana`;
-  return "meno di uno a settimana";
+  if (perWeek >= 10.5) return t("circa {n} articoli al giorno", { n: Math.round(perWeek / 7) });
+  if (perWeek >= 1) return t("{n} a settimana", { n: Math.round(perWeek) });
+  return t("meno di uno a settimana");
 }
 
 export function readingInfo(a) {
-  if (a.video) return "Video";
-  return a.reading_minutes ? `${a.reading_minutes} min di lettura` : "";
+  if (a.video) return t("Video");
+  return a.reading_minutes ? t("{n} min di lettura", { n: a.reading_minutes }) : "";
 }
 
 export const KIND_LABEL = { rss: "RSS", youtube: "YouTube" };
@@ -136,23 +154,24 @@ export const SIZES = [[0.92, "Piccolo"], [1, "Normale"], [1.12, "Grande"]];
 
 /** Una durata in parole: (90, "giorni") → «90 giorni», (168, "ore") → «1 settimana», (60, "minuti") → «1 ora». */
 export function durationLabel(n, unit) {
-  if (unit === "minuti") return n < 60 ? `${n} min` : n === 60 ? "1 ora" : `${n / 60} ore`;
+  if (unit === "minuti") return n < 60 ? t("{n} min", { n }) : tn(n / 60, "1 ora", "{n} ore");
   if (unit === "ore") {
-    if (n === 168) return "1 settimana";
-    return n === 1 ? "1 ora" : `${n} ore`;
+    if (n === 168) return t("1 settimana");
+    return tn(n, "1 ora", "{n} ore");
   }
-  if (n === 7) return "1 settimana";
-  if (n === 365) return "1 anno";
-  if (n === 730) return "2 anni";
-  return n === 1 ? "1 giorno" : `${n} giorni`;
+  if (n === 7) return t("1 settimana");
+  if (n === 365) return t("1 anno");
+  if (n === 730) return t("2 anni");
+  return tn(n, "1 giorno", "{n} giorni");
 }
 
 /** Dimensione di un file: «512 KB», «3,4 MB». */
 export function bytesLabel(n) {
   if (n == null) return "—";
   if (n < 1024 * 1024) return `${Math.max(1, Math.round(n / 1024))} KB`;
-  if (n < 1024 ** 3) return `${(n / 1024 ** 2).toFixed(1).replace(".", ",")} MB`;
-  return `${(n / 1024 ** 3).toFixed(2).replace(".", ",")} GB`;
+  const dec = (x, d) => x.toLocaleString(locale(), { minimumFractionDigits: d, maximumFractionDigits: d });
+  if (n < 1024 ** 3) return `${dec(n / 1024 ** 2, 1)} MB`;
+  return `${dec(n / 1024 ** 3, 2)} GB`;
 }
 
 /** Il testo della corrispondenza: «Motori · Ferrari» per un gruppo di parole, altrimenti la parola trovata. */
@@ -167,13 +186,13 @@ export function matchLabel(match) {
 export const COUNTRIES = ["IT", "US", "GB", "FR", "DE", "ES", "CH", "AT", "BE", "NL", "PT", "IE", "SE", "NO", "DK", "FI", "PL", "GR",
   "UA", "RU", "TR", "IL", "CA", "MX", "BR", "AR", "AU", "NZ", "JP", "CN", "KR", "IN", "ZA", "SM", "VA"];
 
-let regionNames;
-/** «IT» → «Italia». */
+const regionNames = {};
+/** «IT» → «Italia» (o «Italy» in inglese). */
 export function countryName(code) {
   if (!code) return "";
   try {
-    regionNames ??= new Intl.DisplayNames(["it"], { type: "region" });
-    return regionNames.of(code) || code;
+    regionNames[i18n.lang] ??= new Intl.DisplayNames([i18n.lang], { type: "region" });
+    return regionNames[i18n.lang].of(code) || code;
   } catch {
     return code;
   }
@@ -191,10 +210,10 @@ export function nextRun(iso, timeZone, now = Date.now()) {
   const opts = timeZone ? { timeZone } : {};
   const d = new Date(iso);
   const dayOf = (t) => new Date(t).toLocaleDateString("en-CA", opts);
-  const time = d.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", ...opts });
-  if (dayOf(d) === dayOf(now)) return `oggi alle ${time}`;
-  if (dayOf(d) === dayOf(now + 86400000)) return `domani alle ${time}`;
-  return `${d.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", ...opts })} alle ${time}`;
+  const time = d.toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit", ...opts });
+  if (dayOf(d) === dayOf(now)) return t("oggi alle {time}", { time });
+  if (dayOf(d) === dayOf(now + 86400000)) return t("domani alle {time}", { time });
+  return t("{day} alle {time}", { day: d.toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long", ...opts }), time });
 }
 
 /** Colori per le iniziali dell'avatar (#76): coppie di tinte per il gradiente. Il server ne accetta 8. */

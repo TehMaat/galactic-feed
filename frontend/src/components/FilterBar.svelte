@@ -3,6 +3,7 @@
   // una freccia fa scorrere la riga. Se i filtri in uso non sono un preset, sotto c'è il riepilogo
   // con «Salva come preset» e «Azzera».
   import { describeFilter } from "../lib/filters.js";
+  import { t } from "../lib/i18n.svelte.js";
   import { allPresets, applyPreset, currentPreset, data, openSheet, stream } from "../lib/store.svelte.js";
   import Icon from "./Icon.svelte";
 
@@ -31,27 +32,27 @@
 </script>
 
 <div class="filter-bar">
-  <button type="button" class="chip glass filter-btn" onclick={() => openSheet("filters")} aria-label={n ? `Filtri, ${n} attivi` : "Filtri"}>
-    <Icon name="filter" />Filtri{#if n}<b class="filter-count">{n}</b>{/if}
+  <button type="button" class="chip glass filter-btn" onclick={() => openSheet("filters")} aria-label={n ? t("Filtri, {n} attivi", { n }) : t("Filtri")}>
+    <Icon name="filter" />{t("Filtri")}{#if n}<b class="filter-count">{n}</b>{/if}
   </button>
   <div class="preset-wrap" class:at-start={atStart} class:at-end={atEnd}>
-    <div class="chips preset-row" bind:this={row} onscroll={edges} role="toolbar" aria-label="Preset del Notiziario">
+    <div class="chips preset-row" bind:this={row} onscroll={edges} role="toolbar" aria-label={t("Preset del Notiziario")}>
       {#each allPresets() as p (p.id)}
-        {@const t = stream.presetTally[p.id]}
+        {@const tally = stream.presetTally[p.id]}
         <button type="button" class="chip glass" aria-pressed={cur?.id === p.id} onclick={() => applyPreset(p.id)}>
-          {#if p.icon}<Icon name={p.icon} />{/if}{p.name}{#if t}<span class="n">{p.filter.unread ? t.total : t.unread}</span>{/if}
+          {#if p.icon}<Icon name={p.icon} />{/if}{p.name}{#if tally}<span class="n">{p.filter.unread ? tally.total : tally.unread}</span>{/if}
         </button>
       {/each}
     </div>
     {#if !atEnd}
-      <button type="button" class="preset-more glass" aria-label="Altri preset" onclick={more}><Icon name="chevron" /></button>
+      <button type="button" class="preset-more glass" aria-label={t("Altri preset")} onclick={more}><Icon name="chevron" /></button>
     {/if}
   </div>
 </div>
 {#if !cur}
   <p class="filter-sum">
     <span>{describeFilter(stream.filter, data)}</span>
-    <button type="button" class="link-btn" onclick={() => openSheet("filters", "save")}>Salva come preset</button>
-    <button type="button" class="link-btn" onclick={() => applyPreset("perte")}>Azzera</button>
+    <button type="button" class="link-btn" onclick={() => openSheet("filters", "save")}>{t("Salva come preset")}</button>
+    <button type="button" class="link-btn" onclick={() => applyPreset("perte")}>{t("Azzera")}</button>
   </p>
 {/if}
