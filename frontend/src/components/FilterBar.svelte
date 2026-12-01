@@ -6,6 +6,7 @@
   import { t } from "../lib/i18n.svelte.js";
   import { allPresets, applyPreset, currentPreset, data, openSheet, presetLabel, stream } from "../lib/store.svelte.js";
   import Icon from "./Icon.svelte";
+  import { glide } from "../lib/glide.js";
 
   let row = $state();
   let atStart = $state(true);
@@ -36,7 +37,7 @@
     <Icon name="filter" />{t("Filtri")}{#if n}<b class="filter-count">{n}</b>{/if}
   </button>
   <div class="preset-wrap" class:at-start={atStart} class:at-end={atEnd}>
-    <div class="chips preset-row" bind:this={row} onscroll={edges} role="toolbar" aria-label={t("Preset del Notiziario")}>
+    <div use:glide class="chips preset-row" bind:this={row} onscroll={edges} role="toolbar" aria-label={t("Preset del Notiziario")}>
       {#each allPresets() as p (p.id)}
         {@const tally = stream.presetTally[p.id]}
         <button type="button" class="chip glass" aria-pressed={cur?.id === p.id} onclick={() => applyPreset(p.id)}>

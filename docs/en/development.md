@@ -118,7 +118,7 @@ and fails if:
 - a diagram changed without regenerating its images, or an image no longer has its source;
 - data that looks real appears: IP addresses outside the documentation ones (`192.0.2.x`, `198.51.100.x`, `203.0.113.x`; `127.0.0.1` and the Docker networks `172.16.0.0/12` are allowed too), emails not `@example.org`, home-network hosts (`.lan`, `.local`, `.home`…);
 - the «Full Vibe Coded» badge is missing in one of the two READMEs or of the two docs indexes;
-- the recommended series written in the docs (`galactic-feed:0.24`, «`0.24` (recommended)») isn't the one in `VERSION`.
+- the recommended series written in the docs (`galactic-feed:0.26`, «`0.26` (recommended)») isn't the one in `VERSION`.
 
 The shared standard's check (`python3 .github/standard/lingue.py`, in the Standard workflow) also verifies that README and docs exist in both languages.
 
@@ -237,7 +237,7 @@ The catalogue contains real outlets because they are the data that makes the sea
 
 The images are on GitHub Container Registry: `ghcr.io/tehmaat/galactic-feed`.
 
-- `0.24` and `0.24.0`: the published versions (see [Upgrading and backup](upgrade-and-backup.md#versions-and-series));
+- `0.26` and `0.26.0`: the published versions (see [Upgrading and backup](upgrade-and-backup.md#versions-and-series));
 - `latest`: the latest version of the main branch;
 - `sha-xxxxxxx`: a specific commit.
 

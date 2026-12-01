@@ -969,8 +969,6 @@ export default {
   "«{name}» accesa": "«{name}» turned on",
 
   // Cerca: testate da aggiungere (#93)
-  "Da aggiungere": "To add",
-  "Testate da aggiungere": "Outlets to add",
   "Aggiungi {name}": "Add {name}",
   "{title} aggiunta alle tue fonti": "{title} added to your sources",
 
@@ -1001,6 +999,11 @@ export default {
   "Uscite quel giorno": "Published that day",
   "Nessuna notizia di quel giorno: le notizie più vecchie si cancellano dopo il periodo scelto dall'amministratore, tranne le salvate.": "No news from that day: older articles are deleted after the period chosen by the administrator, except the saved ones.",
   "Carico…": "Loading…",
+
+  // Cerca: «Fonti da aggiungere» (#133)
+  "Fonti da aggiungere": "Sources to add",
+  "Mostra tutte le {n} fonti da aggiungere": "Show all {n} sources to add",
+  "Mostra meno": "Show less",
 
   // Calendario: swipe e livelli (#131, #132)
   "Anno precedente": "Previous year",
