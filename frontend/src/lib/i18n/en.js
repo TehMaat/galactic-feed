@@ -1001,4 +1001,12 @@ export default {
   "Uscite quel giorno": "Published that day",
   "Nessuna notizia di quel giorno: le notizie più vecchie si cancellano dopo il periodo scelto dall'amministratore, tranne le salvate.": "No news from that day: older articles are deleted after the period chosen by the administrator, except the saved ones.",
   "Carico…": "Loading…",
+
+  // Calendario: swipe e livelli (#131, #132)
+  "Anno precedente": "Previous year",
+  "Anno successivo": "Next year",
+  "{title}: vedi i mesi": "{title}: see the months",
+  "{title}: vedi gli anni": "{title}: see the years",
+  "Mesi con notizie salvate": "Months with saved articles",
+  "Anni con notizie salvate": "Years with saved articles",
 };

@@ -233,6 +233,27 @@ test("primo avvio, fonti, interessi, lettura e salvati sul telefono", async ({ p
   await barClick(page.locator(".appbar .date-pill"));
   const cal = page.locator(".sheet.is-open .cal-grid");
   await expect(cal.locator(".cal-day.is-today")).toHaveClass(/has-saved/);
+  // Swipe a sinistra: il mese dopo (#131); la freccia riporta indietro.
+  const calTitle = page.locator(".sheet.is-open .cal-title h4");
+  const thisMonth = await calTitle.textContent();
+  const pane = page.locator(".sheet.is-open .cal-pane");
+  const box = await pane.boundingBox();
+  const y = box.y + box.height / 2;
+  await pane.dispatchEvent("pointerdown", { pointerType: "touch", clientX: box.x + 300, clientY: y, isPrimary: true });
+  for (const x of [260, 200, 140, 80]) await pane.dispatchEvent("pointermove", { pointerType: "touch", clientX: box.x + x, clientY: y, isPrimary: true });
+  await pane.dispatchEvent("pointerup", { pointerType: "touch", clientX: box.x + 80, clientY: y, isPrimary: true });
+  await expect(calTitle).not.toHaveText(thisMonth);
+  await page.getByRole("button", { name: "Mese precedente" }).click();
+  await expect(calTitle).toHaveText(thisMonth);
+  // Il titolo sale: mesi dell'anno, poi anni; un anno e un mese riportano giù (#132).
+  await page.locator(".sheet.is-open .cal-title").click();
+  await expect(page.locator(".sheet.is-open .cal-months .cal-cell")).toHaveCount(12);
+  await expect(page.locator(".sheet.is-open .cal-months .cal-cell.is-today")).toHaveClass(/has-saved/);
+  await page.locator(".sheet.is-open .cal-title").click();
+  await expect(page.locator(".sheet.is-open .cal-years .cal-cell.is-today")).toHaveClass(/has-saved/);
+  await page.locator(".sheet.is-open .cal-years .cal-cell.is-today").click();
+  await page.locator(".sheet.is-open .cal-months .cal-cell.is-today").click();
+  await expect(calTitle).toHaveText(thisMonth);
   await cal.locator(".cal-day.is-today").click();
   await settle(page);
   await expect(page).toHaveURL(/\/giorno\?d=\d{4}-\d{2}-\d{2}$/);
