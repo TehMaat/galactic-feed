@@ -470,3 +470,17 @@ button.date-pill:active { transform: scale(0.96); }
 .cal-hint { display: flex; align-items: center; gap: 8px; margin: 4px 2px 0; font-size: 12.5px; color: var(--ink-3); }
 .giorno-view .back-btn { margin-bottom: -4px; }
 .giorno-view .sec-title.small { margin-top: 22px; }
+
+/* ---------- Cerca: «Fonti da aggiungere» chiusa a 3 (#133) ----------
+   Chiusa: 3 fonti e mezza la 4ª, che sfuma; un tocco sulla sfumatura apre tutto l'elenco. */
+.outlets-wrap { position: relative; }
+.outlets-wrap[style] { max-height: var(--outlets-h); overflow: hidden; transition: max-height 0.38s var(--vt-spring, cubic-bezier(0.32, 0.72, 0, 1)); }
+.outlets-wrap.is-clipped .outlets { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 64px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 64px), transparent); }
+.outlets-wrap.is-clipped .outlet-row:nth-child(n + 4) { filter: blur(1.5px); }
+.outlets-more { position: absolute; left: 0; right: 0; bottom: 0; height: 56px; border-radius: 0 0 18px 18px; cursor: pointer; }
+.outlets-more:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.outlets-less { justify-content: center; color: var(--ink-2); }
+.outlets-less .ico { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  .outlets-wrap[style] { transition: none; }
+}
