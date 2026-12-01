@@ -1,4 +1,5 @@
 <script>
+  import { t } from "../lib/i18n.svelte.js";
   // Nome e avatar del profilo (#76): una foto (ridotta qui a 256 px prima di mandarla) oppure le
   // iniziali su un colore. Il nome utente per entrare non cambia.
   import { untrack } from "svelte";
@@ -41,7 +42,7 @@
       photo = canvas.toDataURL("image/jpeg", 0.85);
       URL.revokeObjectURL(img.src);
     };
-    img.onerror = () => toast("Questa foto non si apre: prova con un JPEG o un PNG.");
+    img.onerror = () => toast(t("Questa foto non si apre: prova con un JPEG o un PNG."));
     img.src = URL.createObjectURL(file);
   }
 
@@ -53,38 +54,38 @@
     if (ok && newPhoto !== null) ok = await setAvatar(newPhoto || null);
     busy = false;
     if (ok) {
-      toast("Profilo aggiornato");
+      toast(t("Profilo aggiornato"));
       closeSheet();
     }
   }
 </script>
 
-<Sheet name="profile" title="Il tuo profilo">
+<Sheet name="profile" title={t("Il tuo profilo")}>
   <form class="form-stack profile-edit" onsubmit={save}>
     <div class="pe-head">
       <Avatar user={session.user} size="xl" photo={shown} {color} {name} />
       <div class="pe-actions">
-        <label class="btn-secondary small"><Icon name="camera" />{shown ? "Cambia foto" : "Carica una foto"}
+        <label class="btn-secondary small"><Icon name="camera" />{shown ? t("Cambia foto") : t("Carica una foto")}
           <input type="file" accept="image/jpeg,image/png,image/webp" onchange={pick} />
         </label>
-        {#if shown}<button type="button" class="btn-secondary small" onclick={() => (photo = "")}>Usa le iniziali</button>{/if}
+        {#if shown}<button type="button" class="btn-secondary small" onclick={() => (photo = "")}>{t("Usa le iniziali")}</button>{/if}
       </div>
       {#if !shown}
-        <div class="av-colors" role="radiogroup" aria-label="Colore delle iniziali">
+        <div class="av-colors" role="radiogroup" aria-label={t("Colore delle iniziali")}>
           {#each AVATAR_COLORS as [a, b], i}
-            <button type="button" role="radio" aria-checked={color === i} aria-label="Colore {i + 1}" style="--av-a:{a};--av-b:{b}" onclick={() => (color = i)}></button>
+            <button type="button" role="radio" aria-checked={color === i} aria-label={t("Colore {n}", { n: i + 1 })} style="--av-a:{a};--av-b:{b}" onclick={() => (color = i)}></button>
           {/each}
         </div>
       {/if}
     </div>
     <div class="field">
-      <label for="pe-name">Nome</label>
+      <label for="pe-name">{t("Nome")}</label>
       <input class="input" id="pe-name" type="text" maxlength="60" autocomplete="name" bind:value={name} />
-      <p class="hint">Si vede nel Profilo e in Amministrazione. Per entrare resta @{session.user?.username}.</p>
+      <p class="hint">{t("Si vede nel Profilo e in Amministrazione. Per entrare resta @{username}.", { username: session.user?.username })}</p>
     </div>
     <div class="row-actions">
-      <button type="button" class="btn-secondary" onclick={closeSheet}>Annulla</button>
-      <button type="submit" class="btn-primary" disabled={busy}>{busy ? "Salvo…" : "Salva"}</button>
+      <button type="button" class="btn-secondary" onclick={closeSheet}>{t("Annulla")}</button>
+      <button type="submit" class="btn-primary" disabled={busy}>{busy ? t("Salvo…") : t("Salva")}</button>
     </div>
   </form>
 </Sheet>

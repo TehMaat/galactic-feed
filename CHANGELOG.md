@@ -16,6 +16,11 @@ To upgrade, pull the new image: database changes apply by themselves at start. B
 ### Upgrade notes
 - The example `docker-compose.yml` now uses `:0.20`: if you have `:0.19`, change the number to get the new features (with `:0.19` you only get the fixes of 0.19).
 
+## [0.19.3] - 2026-12-01
+
+### New
+- The rest of the interface is ready for English (#116): Settings, Administration, the sign-in pages and every panel (sources, tags, folders, Editions, filters, AI, profile) now go through the translations, dates included, and the search in the Settings also knows English words. Nothing changes yet: the app stays in Italian until the language can be chosen in the Settings.
+
 ## [0.19.2] - 2026-12-01
 
 ### New

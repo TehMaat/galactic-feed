@@ -1,4 +1,5 @@
 <script>
+  import { locale, t } from "../lib/i18n.svelte.js";
   // Primo avvio, accesso, invito e nuova password: stesso stile della testata del mockup.
   import { onMount } from "svelte";
   import Icon from "../components/Icon.svelte";
@@ -29,7 +30,7 @@
     e.preventDefault();
     error = "";
     if ((mode === "reset" || mode === "setup" || mode === "invite") && f.password !== f.repeat) {
-      error = "Le due password non coincidono.";
+      error = t("Le due password non coincidono.");
       return;
     }
     busy = true;
@@ -61,10 +62,10 @@
     checkSession();
   }
 
-  const date = new Intl.DateTimeFormat("it-IT", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
+  const date = new Intl.DateTimeFormat(locale(), { weekday: "long", day: "numeric", month: "long" }).format(new Date());
   const greeting = (() => {
     const h = new Date().getHours();
-    return h < 13 ? "Buongiorno." : h < 18 ? "Buon pomeriggio." : "Buonasera.";
+    return h < 13 ? t("Buongiorno.") : h < 18 ? t("Buon pomeriggio.") : t("Buonasera.");
   })();
 </script>
 
@@ -74,17 +75,17 @@
       <canvas class="stars" bind:this={stars} aria-hidden="true"></canvas>
       <p class="mast-kicker"><Icon name="orbit" /> galactic feed</p>
       {#if mode === "setup"}
-        <h1 class="mast-title">Primo avvio.<br />Creiamo l'amministratore.</h1>
-        <p class="mast-date">Il primo account può invitare gli altri.</p>
+        <h1 class="mast-title">{t("Primo avvio.")}<br />{t("Creiamo l'amministratore.")}</h1>
+        <p class="mast-date">{t("Il primo account può invitare gli altri.")}</p>
       {:else if mode === "login"}
-        <h1 class="mast-title">{greeting}<br />Entra per leggere.</h1>
+        <h1 class="mast-title">{greeting}<br />{t("Entra per leggere.")}</h1>
         <p class="mast-date">{date}</p>
       {:else if mode === "invite"}
-        <h1 class="mast-title">Un invito<br />per te.</h1>
-        <p class="mast-date">{session.invite?.invited_by ? `Da ${session.invite.invited_by}, su Galactic Feed.` : "Su Galactic Feed."}</p>
+        <h1 class="mast-title">{t("Un invito")}<br />{t("per te.")}</h1>
+        <p class="mast-date">{session.invite?.invited_by ? t("Da {name}, su Galactic Feed.", { name: session.invite.invited_by }) : t("Su Galactic Feed.")}</p>
       {:else}
-        <h1 class="mast-title">Una nuova<br />password.</h1>
-        <p class="mast-date">{session.invite?.username ? `Per l'account @${session.invite.username}.` : "Scegline una che ricordi."}</p>
+        <h1 class="mast-title">{t("Una nuova")}<br />{t("password.")}</h1>
+        <p class="mast-date">{session.invite?.username ? t("Per l'account @{username}.", { username: session.invite.username }) : t("Scegline una che ricordi.")}</p>
       {/if}
     </section>
 
@@ -97,64 +98,64 @@
         {#if !passwordOn}
           <label class="check">
             <input type="checkbox" bind:checked={f.remember} />
-            <span>Ricordami su questo dispositivo<small>Senza la casella, chiudendo il browser dovrai rientrare.</small></span>
+            <span>{t("Ricordami su questo dispositivo")}<small>{t("Senza la casella, chiudendo il browser dovrai rientrare.")}</small></span>
           </label>
-          <p class="hint center">L'accesso con password è spento. Se il provider non risponde, l'amministratore può riaccenderlo dal server.</p>
+          <p class="hint center">{t("L'accesso con password è spento. Se il provider non risponde, l'amministratore può riaccenderlo dal server.")}</p>
         {:else}
-          <p class="hint center">Oppure entra con nome utente e password.</p>
+          <p class="hint center">{t("Oppure entra con nome utente e password.")}</p>
         {/if}
       </div>
     {/if}
     {#if linkBroken}
       <section class="panel">
-        <p class="form-error" role="alert">{session.inviteError || "Questo link non è valido."}</p>
-        <button type="button" class="btn-secondary" onclick={toLogin}>Vai all'accesso</button>
+        <p class="form-error" role="alert">{session.inviteError || t("Questo link non è valido.")}</p>
+        <button type="button" class="btn-secondary" onclick={toLogin}>{t("Vai all'accesso")}</button>
       </section>
     {:else if passwordOn}
       <form class="panel form-stack" onsubmit={submit}>
         {#if mode === "setup"}
           <div class="field">
-            <label for="code">Codice di primo avvio</label>
+            <label for="code">{t("Codice di primo avvio")}</label>
             <input class="input mono" id="code" bind:value={f.code} inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" required />
-            <p class="hint">Lo trovi nel log del server: <code>docker compose logs galactic-feed</code></p>
+            <p class="hint">{t("Lo trovi nel log del server:")} <code>docker compose logs galactic-feed</code></p>
           </div>
         {/if}
         {#if mode === "setup" || mode === "invite"}
           <div class="field">
-            <label for="name">Il tuo nome</label>
-            <input class="input" id="name" bind:value={f.display_name} autocomplete="name" placeholder="Come ti chiamano" maxlength="60" />
+            <label for="name">{t("Il tuo nome")}</label>
+            <input class="input" id="name" bind:value={f.display_name} autocomplete="name" placeholder={t("Come ti chiamano")} maxlength="60" />
           </div>
         {/if}
         {#if mode !== "reset"}
           <div class="field">
-            <label for="username">Nome utente</label>
+            <label for="username">{t("Nome utente")}</label>
             <input class="input" id="username" bind:value={f.username} autocomplete="username" autocapitalize="off" spellcheck="false" required />
-            {#if mode !== "login"}<p class="hint">Da 3 a 32 caratteri: lettere, numeri, punto o trattino.</p>{/if}
+            {#if mode !== "login"}<p class="hint">{t("Da 3 a 32 caratteri: lettere, numeri, punto o trattino.")}</p>{/if}
           </div>
         {/if}
         <div class="field">
-          <label for="password">{mode === "reset" ? "Nuova password" : "Password"}</label>
+          <label for="password">{mode === "reset" ? t("Nuova password") : t("Password")}</label>
           <input class="input" id="password" type="password" bind:value={f.password} autocomplete={mode === "login" ? "current-password" : "new-password"} required minlength={mode === "login" ? undefined : 8} />
         </div>
         {#if mode === "login"}
           <label class="check">
             <input type="checkbox" bind:checked={f.remember} />
-            <span>Ricordami su questo dispositivo<small>Senza la casella, chiudendo il browser dovrai rientrare.</small></span>
+            <span>{t("Ricordami su questo dispositivo")}<small>{t("Senza la casella, chiudendo il browser dovrai rientrare.")}</small></span>
           </label>
         {/if}
         {#if mode !== "login"}
           <div class="field">
-            <label for="repeat">Ripeti la password</label>
+            <label for="repeat">{t("Ripeti la password")}</label>
             <input class="input" id="repeat" type="password" bind:value={f.repeat} autocomplete="new-password" required minlength="8" />
-            <p class="hint">Almeno 8 caratteri.</p>
+            <p class="hint">{t("Almeno 8 caratteri.")}</p>
           </div>
         {/if}
         {#if error}<p class="form-error" role="alert">{error}</p>{/if}
         <button type="submit" class="btn-primary" disabled={busy}>
-          {busy ? "Un momento…" : mode === "setup" ? "Crea l'account" : mode === "login" ? "Entra" : mode === "invite" ? "Crea il mio account" : "Salva la password"}
+          {busy ? t("Un momento…") : mode === "setup" ? t("Crea l'account") : mode === "login" ? t("Entra") : mode === "invite" ? t("Crea il mio account") : t("Salva la password")}
         </button>
         {#if mode === "login"}
-          <p class="hint center">Password dimenticata? Chiedi all'amministratore un link per sceglierne una nuova.</p>
+          <p class="hint center">{t("Password dimenticata? Chiedi all'amministratore un link per sceglierne una nuova.")}</p>
         {/if}
       </form>
     {/if}
