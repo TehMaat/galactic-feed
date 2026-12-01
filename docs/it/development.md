@@ -217,8 +217,10 @@ L'APK prende la versione da `VERSION` (`versionName`, e `versionCode` = MAGGIORE
 
 Le testate che Cerca propone da aggiungere (#93) stanno in [`backend/app/feeds/catalog.json`](../../backend/app/feeds/catalog.json), una per riga. Nome, sito, nazione, lingua e argomento si scrivono a mano; `feed`, `icon`, `checked` e `broken` li scrive [`scripts/catalog.py`](../../scripts/catalog.py), con la stessa ricerca dei feed dell'app. Serve la rete, quindi lo fa il workflow [Catalogo](../../.github/workflows/catalog.yml):
 
-- su una PR che cambia il catalogo cerca feed e icona delle testate nuove e li aggiunge al branch con un commit;
+- su una PR che cambia il catalogo cerca feed e icona delle testate nuove (e di quelle `broken`) e li aggiunge al branch con un commit;
 - ogni lunedì (o a mano) ricontrolla i feed, segna `broken` quelli che non rispondono, cerca quelli che mancano e apre la PR «Catalogo aggiornato» dal branch `chore/catalogo`.
+
+**Feed scritti a mano** (#138): se un giornale non dice il suo feed nella home (o la home blocca i programmi automatici), l'indirizzo del feed si scrive a mano nel campo `feed`, lasciando `broken`. `risolvi` controlla per primo il feed che c'è e cerca dal sito solo se quello non risponde con un feed valido; se il controllo passa toglie `broken` e la testata compare in Cerca.
 
 Le modifiche al solo catalogo non cambiano la versione. Una testata `broken`, o con un feed privato (regola in `backend/app/feeds/private.py`), non compare in Cerca.
 

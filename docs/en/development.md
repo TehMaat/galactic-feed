@@ -218,8 +218,10 @@ The APK takes its version from `VERSION` (`versionName`, and `versionCode` = MAJ
 
 The outlets Search suggests adding (#93) live in [`backend/app/feeds/catalog.json`](../../backend/app/feeds/catalog.json), one per line. Name, site, country, language and topic are written by hand; `feed`, `icon`, `checked` and `broken` are written by [`scripts/catalog.py`](../../scripts/catalog.py), with the app's own feed discovery. It needs the network, so the [Catalogo](../../.github/workflows/catalog.yml) workflow runs it:
 
-- on a PR that changes the catalogue it finds feed and icon of the new outlets and adds them to the branch with a commit;
+- on a PR that changes the catalogue it finds feed and icon of the new outlets (and of the `broken` ones) and adds them to the branch with a commit;
 - every Monday (or by hand) it checks the feeds again, marks `broken` those that no longer answer, looks for the missing ones and opens the «Catalogo aggiornato» PR from the `chore/catalogo` branch.
+
+**Hand-written feeds** (#138): when a newspaper doesn't show its feed on the home page (or the home page blocks automated programs), write the feed address by hand in the `feed` field, leaving `broken`. `risolvi` checks the existing feed first and searches the site only if that one doesn't answer with a valid feed; when the check passes it removes `broken` and the outlet shows up in Search.
 
 Changes to the catalogue alone don't change the version. An outlet marked `broken`, or with a private feed (rule in `backend/app/feeds/private.py`), doesn't appear in Search.
 
