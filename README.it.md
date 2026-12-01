@@ -44,7 +44,7 @@ Documentazione in italiano e in inglese; l'interfaccia per ora è in italiano.
 
 Serve Docker con il plugin Compose.
 
-1. Scarica il [`docker-compose.yml`](docker-compose.yml) in una cartella e cambia `PUBLIC_URL` con l'indirizzo da cui aprirai l'app (per esempio `https://notizie.example.org`). L'immagine è `ghcr.io/tehmaat/galactic-feed:0.19`.
+1. Scarica il [`docker-compose.yml`](docker-compose.yml) in una cartella e cambia `PUBLIC_URL` con l'indirizzo da cui aprirai l'app (per esempio `https://notizie.example.org`). L'immagine è `ghcr.io/tehmaat/galactic-feed:0.26`.
 2. Avvia e leggi il codice di primo avvio nel log:
 
    ```bash

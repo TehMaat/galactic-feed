@@ -14,6 +14,7 @@ const TABS = {
   "/": "oggi", "/fonti": "fonti", "/interessi": "interessi", "/salvati": "salvati",
   "/cerca": "cerca", "/profilo": "profilo",
   "/impostazioni": "impostazioni", "/amministrazione": "amministrazione",
+  "/giorno": "giorno",
 };
 const PATHS = Object.fromEntries(Object.entries(TABS).map(([path, tab]) => [tab, path]));
 export const TEXT_SIZES = [1, 1.12, 0.92];
@@ -70,6 +71,8 @@ export const ui = $state({
   settingsFocus: false, // dal Profilo «Cerca nelle impostazioni»: il campo prende il cursore (una volta)
   online: typeof navigator === "undefined" ? true : navigator.onLine,
   homeTick: 0, // cresce a ogni tocco sul logo: Oggi torna in cima
+  day: null, // il giorno aperto dal calendario (#129), AAAA-MM-GG
+  dayFrom: null, // la sezione da cui si è aperto il giorno: «Indietro» ci torna
 });
 
 // ---------- Notiziario ----------
@@ -97,12 +100,15 @@ export const stream = $state({
   hiddenPartial: 0,
   serverTime: null,
   done: false,
+  // Cambiando preset l'elenco nuovo entra di lato (#127): «right» se il preset è più a destra.
+  enterDir: null,
+  enterTick: 0,
 });
 
 export const saved = $state({ items: [], cursor: null, loading: false, error: "", done: false });
 
 // Ricerca (sezione Cerca): negli articoli e nelle fonti.
-export const search = $state({ q: "", items: [], cursor: null, loading: false, error: "", done: false, tally: null });
+export const search = $state({ q: "", items: [], cursor: null, loading: false, error: "", done: false, tally: null, outlets: [] });
 
 // Edizioni in Oggi (#64): l'ultima uscita di ogni Edizione accesa.
 export const today = $state({ editions: [], loaded: false });
@@ -148,11 +154,14 @@ function readLocation() {
   const params = new URLSearchParams(location.search);
   const id = Number(params.get("a"));
   const ed = Number(params.get("e"));
-  return { path, tab: TABS[path] || "oggi", article: Number.isFinite(id) && id > 0 ? id : null, edition: Number.isFinite(ed) && ed > 0 ? ed : null };
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(params.get("d") || "") ? params.get("d") : null;
+  let tab = TABS[path] || "oggi";
+  if (tab === "giorno" && !day) tab = "oggi";
+  return { path, tab, day, article: Number.isFinite(id) && id > 0 ? id : null, edition: Number.isFinite(ed) && ed > 0 ? ed : null };
 }
 
 function writeLocation(push) {
-  const query = [ui.edition ? `e=${ui.edition}` : "", ui.reader ? `a=${ui.reader}` : ""].filter(Boolean).join("&");
+  const query = [ui.tab === "giorno" && ui.day ? `d=${ui.day}` : "", ui.edition ? `e=${ui.edition}` : "", ui.reader ? `a=${ui.reader}` : ""].filter(Boolean).join("&");
   const url = PATHS[ui.tab] + (query ? `?${query}` : "");
   if (url === location.pathname + location.search) return;
   history[push ? "pushState" : "replaceState"]({ gf: true }, "", url);
@@ -214,6 +223,7 @@ export async function boot() {
     const loc = readLocation();
     const apply = () => {
       ui.tab = loc.tab;
+      if (loc.day) ui.day = loc.day;
       ui.reader = loc.article;
       if (loc.edition !== ui.edition) {
         ui.edition = loc.edition;
@@ -272,6 +282,7 @@ export async function boot() {
     return;
   }
   ui.tab = loc.tab;
+  ui.day = loc.day;
   ui.reader = loc.article;
   ui.edition = loc.edition;
   await checkSession();
@@ -505,6 +516,10 @@ export async function loadStream(reset = false) {
     if (ticket !== streamRequest) return;
     overlay(r.items);
     stream.items = reset ? r.items : [...stream.items, ...r.items];
+    if (reset && stream.enterDir) {
+      stream.enterTick += 1;
+      setTimeout(() => (stream.enterDir = null), 450);
+    }
     stream.cursor = r.next_cursor;
     stream.done = !r.next_cursor;
     if (reset) {
@@ -575,8 +590,13 @@ export function dropFilterKey(key) {
 }
 
 export function applyPreset(id) {
-  const p = allPresets().find((x) => x.id === id);
-  if (p) changeFilter(structuredClone($state.snapshot(p.filter)));
+  const list = allPresets();
+  const p = list.find((x) => x.id === id);
+  if (!p) return;
+  const from = list.findIndex((x) => x.id === currentPreset(stream.filter)?.id);
+  const to = list.indexOf(p);
+  stream.enterDir = from < 0 || from === to ? null : to > from ? "right" : "left";
+  changeFilter(structuredClone($state.snapshot(p.filter)));
 }
 
 /** Stato di una chiave nel filtro in uso: «inc», «exc» o "". */
@@ -639,7 +659,38 @@ export async function loadTally() {
 // ---------- Ricerca ----------
 
 let searchRequest = 0;
+// Testate da aggiungere (#93): quelle dell'istanza e del catalogo che somigliano alla ricerca.
+let outletsRequest = 0;
+export async function loadOutlets() {
+  const q = search.q.trim();
+  const ticket = ++outletsRequest;
+  if (q.length < 2) {
+    search.outlets = [];
+    return;
+  }
+  try {
+    const r = await api("/sources/search" + qs({ q }));
+    if (ticket === outletsRequest) search.outlets = r.outlets;
+  } catch {
+    if (ticket === outletsRequest) search.outlets = [];
+  }
+}
+
+/** Il «+» di una testata trovata in Cerca: col feed si aggiunge subito, senza si cercano i feed dal sito. */
+export async function addOutlet(outlet) {
+  if (!outlet.feed) {
+    openSheet("add", { url: outlet.site });
+    return false;
+  }
+  const r = await api("/sources", { method: "POST", body: { url: outlet.feed, title: outlet.name } });
+  search.outlets = search.outlets.filter((o) => o !== outlet);
+  toast(t("{title} aggiunta alle tue fonti", { title: r.source.title }));
+  await loadAll();
+  return true;
+}
+
 export async function loadSearch(reset = false) {
+  if (reset) loadOutlets();
   if (!search.q.trim()) {
     search.items = [];
     search.tally = null;
@@ -905,6 +956,7 @@ function currentList() {
   }
   if (ui.tab === "salvati") return { items: saved.items, more: saved.done ? null : () => loadSaved() };
   if (ui.tab === "cerca") return { items: search.items, more: search.done ? null : () => loadSearch() };
+  if (ui.tab === "giorno") return { items: [...dayView.saved, ...dayView.news], more: dayView.done ? null : () => loadDay() };
   if (ui.tab === "oggi") return { items: stream.items, more: stream.done ? null : () => loadStream() };
   return { items: [], more: null };
 }
@@ -946,6 +998,96 @@ export function closeReaderWithMotion() {
 /** Cambia sezione con l'animazione giusta: avanti dal Profilo, indietro verso il Profilo, dissolvenza tra le altre. */
 export function goTab(tab) {
   navigate(tabMotion(ui.tab, tab), () => switchTab(tab));
+}
+
+// ---------- Calendario (#129) ----------
+
+export const calendar = $state({ month: null, saved: {}, today: null, loading: false, year: null, months: {}, years: {} });
+
+/** I mesi dell'anno (AAAA) con notizie salvate (#132). */
+export async function loadCalendarYear(year) {
+  calendar.year = year;
+  try {
+    const r = await api("/articles/calendar" + qs({ year }));
+    if (calendar.year === year) calendar.months = r.saved;
+  } catch {
+    if (calendar.year === year) calendar.months = {};
+  }
+}
+
+/** Gli anni con notizie salvate (#132). */
+export async function loadCalendarYears() {
+  try {
+    calendar.years = (await api("/articles/calendar/years")).saved;
+  } catch {
+    calendar.years = {};
+  }
+}
+export const dayView = $state({ day: null, saved: [], news: [], cursor: null, done: false, loading: false, error: "" });
+
+/** I giorni del mese (AAAA-MM) con notizie salvate, per i puntini del calendario. */
+export async function loadCalendar(month) {
+  calendar.month = month;
+  calendar.loading = true;
+  try {
+    const r = await api("/articles/calendar" + qs({ month }));
+    if (calendar.month === month) {
+      calendar.saved = r.saved;
+      calendar.today = r.today;
+    }
+  } catch {
+    if (calendar.month === month) calendar.saved = {};
+  } finally {
+    if (calendar.month === month) calendar.loading = false;
+  }
+}
+
+/** Apre la giornata: le notizie salvate quel giorno e, sotto, quelle uscite quel giorno. */
+export function openDay(day) {
+  ui.sheet = null;
+  if (ui.tab === "giorno") {
+    ui.day = day;
+    writeLocation(true);
+    return;
+  }
+  ui.dayFrom = ui.tab;
+  navigate("push", () => {
+    ui.day = day;
+    switchTab("giorno");
+  });
+}
+
+export function closeDay() {
+  goTab(ui.dayFrom && ui.dayFrom !== "giorno" ? ui.dayFrom : "oggi");
+}
+
+let dayRequest = 0;
+export async function loadDay(reset = false) {
+  const day = ui.day;
+  if (!day) return;
+  if (!reset && (dayView.loading || dayView.done)) return;
+  const ticket = ++dayRequest;
+  if (reset) Object.assign(dayView, { day, saved: [], news: [], cursor: null, done: false, error: "" });
+  dayView.loading = true;
+  try {
+    const [s, n] = await Promise.all([
+      reset ? api("/articles" + qs({ view: "salvati", day, limit: 100 })) : null,
+      api("/articles" + qs({ view: "tutti", day, cursor: reset ? null : dayView.cursor })),
+    ]);
+    if (ticket !== dayRequest) return;
+    if (s) {
+      overlay(s.items);
+      dayView.saved = s.items;
+    }
+    overlay(n.items);
+    dayView.news = reset ? n.items : [...dayView.news, ...n.items];
+    dayView.cursor = n.next_cursor;
+    dayView.done = !n.next_cursor;
+  } catch (err) {
+    if (ticket === dayRequest) dayView.error = err.message;
+  } finally {
+    if (ticket === dayRequest) dayView.loading = false;
+  }
 }
 
 export function goPage(tab, arg = null) {

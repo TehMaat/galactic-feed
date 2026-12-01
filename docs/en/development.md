@@ -120,7 +120,7 @@ and fails if:
 - a diagram changed without regenerating its images, or an image no longer has its source;
 - data that looks real appears: IP addresses outside the documentation ones (`192.0.2.x`, `198.51.100.x`, `203.0.113.x`; `127.0.0.1` and the Docker networks `172.16.0.0/12` are allowed too), emails not `@example.org`, home-network hosts (`.lan`, `.local`, `.home`…);
 - the «Full Vibe Coded» badge is missing in one of the two READMEs or of the two docs indexes;
-- the recommended series written in the docs (`galactic-feed:0.19`, «`0.19` (recommended)») isn't the one in `VERSION`.
+- the recommended series written in the docs (`galactic-feed:0.26`, «`0.26` (recommended)») isn't the one in `VERSION`.
 
 The shared standard's check (`python3 .github/standard/lingue.py`, in the Standard workflow) also verifies that README and docs exist in both languages.
 
@@ -216,11 +216,32 @@ base64 -w0 galactic-feed.jks
 
 The APK takes its version from `VERSION` (`versionName`, and `versionCode` = MAJOR×10000 + MINOR×100 + PATCH); `scripts/release.py bump` also updates `app-android/package.json`.
 
+## Outlet catalogue
+
+The outlets Search suggests adding (#93) live in [`backend/app/feeds/catalog.json`](../../backend/app/feeds/catalog.json), one per line. Name, site, country, language and topic are written by hand; `feed`, `icon`, `checked` and `broken` are written by [`scripts/catalog.py`](../../scripts/catalog.py), with the app's own feed discovery. It needs the network, so the [Catalogo](../../.github/workflows/catalog.yml) workflow runs it:
+
+- on a PR that changes the catalogue it finds feed and icon of the new outlets (and of the `broken` ones) and adds them to the branch with a commit;
+- every Monday (or by hand) it checks the feeds again, marks `broken` those that no longer answer, looks for the missing ones and opens the «Catalogo aggiornato» PR from the `chore/catalogo` branch.
+
+**Hand-written feeds** (#138): when a newspaper doesn't show its feed on the home page (or the home page blocks automated programs), write the feed address by hand in the `feed` field, leaving `broken`. `risolvi` checks the existing feed first and searches the site only if that one doesn't answer with a valid feed; when the check passes it removes `broken` and the outlet shows up in Search.
+
+Changes to the catalogue alone don't change the version. An outlet marked `broken`, or with a private feed (rule in `backend/app/feeds/private.py`), doesn't appear in Search.
+
+```bash
+python3 scripts/catalog.py conta
+```
+
+```bash
+python3 scripts/catalog.py risolvi
+```
+
+The catalogue contains real outlets because they are the data that makes the search work, not examples: tests, docs and screenshots only use made-up outlets.
+
 ## Docker images
 
 The images are on GitHub Container Registry: `ghcr.io/tehmaat/galactic-feed`.
 
-- `0.19` and `0.19.0`: the published versions (see [Upgrading and backup](upgrade-and-backup.md#versions-and-series));
+- `0.26` and `0.26.0`: the published versions (see [Upgrading and backup](upgrade-and-backup.md#versions-and-series));
 - `latest`: the latest version of the main branch;
 - `sha-xxxxxxx`: a specific commit.
 

@@ -6,7 +6,7 @@
   import SourceIcon from "../components/SourceIcon.svelte";
   import { tallyText } from "../lib/filters.js";
   import { sourceColor } from "../lib/format.js";
-  import { changeFilter, data, foldersById, loadSearch, search, switchTab } from "../lib/store.svelte.js";
+  import { addOutlet, changeFilter, data, foldersById, loadSearch, search, switchTab, toast } from "../lib/store.svelte.js";
 
   let { active } = $props();
   let input = $state();
@@ -27,6 +27,43 @@
     search.q = q;
     loadSearch(true);
   }
+  let adding = $state(null);
+  async function add(o) {
+    adding = o;
+    try {
+      await addOutlet(o);
+    } catch (err) {
+      toast(err.message);
+    } finally {
+      adding = null;
+    }
+  }
+  // Una lista sola: non si dice se la testata è già su questo server o nel catalogo (#93).
+  const outletSub = (o) => o.domain;
+
+  // «Fonti da aggiungere» (#133): chiusa mostra 3 fonti e mezza la 4ª, sfumata; toccandola si apre.
+  const SHOWN = 3;
+  let outletsOpen = $state(false);
+  let outletsList = $state();
+  let closedHeight = $state(0);
+  let openHeight = $state(0);
+  const clipped = $derived(search.outlets.length > SHOWN);
+  $effect(() => {
+    search.q;
+    outletsOpen = false;
+  });
+  $effect(() => {
+    search.outlets;
+    if (!outletsList) return;
+    const rows = outletsList.querySelectorAll(".outlet-row");
+    if (rows.length > SHOWN) closedHeight = rows[SHOWN].offsetTop + rows[SHOWN].offsetHeight / 2;
+    openHeight = outletsList.scrollHeight;
+  });
+  function openOutlets() {
+    openHeight = outletsList?.scrollHeight || openHeight;
+    outletsOpen = true;
+  }
+
   function showSourceNews(s) {
     changeFilter({ scope: "tutte", unread: false, inc: [`s:${s.id}`], exc: [] });
     switchTab("oggi");
@@ -70,6 +107,27 @@
           <button type="button" class="chip glass" onclick={() => showSourceNews(s)}><SourceIcon source={s} color={sourceColor(s, foldersById())} />{s.title}</button>
         {/each}
       </div>
+    {/if}
+    {#if search.outlets.length}
+      <p class="lbl">{t("Fonti da aggiungere")}</p>
+      <div class="outlets-wrap" class:is-clipped={clipped && !outletsOpen}
+        style={clipped && closedHeight ? `--outlets-h:${outletsOpen ? openHeight : closedHeight}px` : undefined}>
+      <div bind:this={outletsList} class="set-group glass-group outlets" role="list" aria-label={t("Fonti da aggiungere")}>
+        {#each search.outlets as o, i (o.feed || o.site)}
+          <div class="set-row outlet-row" role="listitem" inert={clipped && !outletsOpen && i >= SHOWN}>
+            <SourceIcon source={{ title: o.name, icon: o.icon }} color="var(--accent)" />
+            <span class="outlet-t"><b>{o.name}</b><small>{outletSub(o)}</small></span>
+            <button type="button" class="icon-btn outlet-add" aria-label={t("Aggiungi {name}", { name: o.name })} title={t("Aggiungi")} disabled={adding === o} onclick={() => add(o)}><Icon name="plus" /></button>
+          </div>
+        {/each}
+      </div>
+        {#if clipped && !outletsOpen}
+          <button type="button" class="outlets-more" onclick={openOutlets} aria-label={t("Mostra tutte le {n} fonti da aggiungere", { n: search.outlets.length })}></button>
+        {/if}
+      </div>
+      {#if clipped && outletsOpen}
+        <button type="button" class="link-row outlets-less" onclick={() => (outletsOpen = false)}><Icon name="chev-down" />{t("Mostra meno")}</button>
+      {/if}
     {/if}
     <p class="sec-sub" aria-live="polite">{search.tally ? tallyText(search.tally) : ""}</p>
     <div class="stack">

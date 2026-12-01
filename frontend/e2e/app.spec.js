@@ -151,6 +151,19 @@ test("primo avvio, fonti, interessi, lettura e salvati sul telefono", async ({ p
   await sheetClick(page, "Salva");
   await expect(page.getByRole("button", { name: "Modifica la cartella Spazio" })).toBeVisible();
 
+  // Le cartelle si chiudono e si riaprono dal nome (#124).
+  const spazio = page.locator(".folder-head").filter({ hasText: "Spazio" });
+  const before = await page.locator(".src-row").count();
+  await spazio.getByRole("button", { name: "Chiudi la cartella Spazio" }).click();
+  await expect(spazio.getByRole("button", { name: "Apri la cartella Spazio" })).toHaveAttribute("aria-expanded", "false");
+  await expect(spazio.locator(".group-count")).toHaveText(/^\d+$/);
+  await expect.poll(() => page.locator(".src-row").count()).toBeLessThan(before);
+  // Ricordata su questo dispositivo (senza ricaricare: il resto del test conta sullo stato del Notiziario).
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("gf-closed-folders") || "[]").length)).toBe(1);
+  await spazio.getByRole("button", { name: "Apri la cartella Spazio" }).click();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("gf-closed-folders") || "[]").length)).toBe(0);
+  await expect.poll(() => page.locator(".src-row").count()).toBe(before);
+
   // Interessi e parole silenziate.
   await tab(page, "Interessi");
   await page.getByLabel("Nuovo interesse").fill("Luna");
@@ -215,6 +228,43 @@ test("primo avvio, fonti, interessi, lettura e salvati sul telefono", async ({ p
   await page.goBack();
   await expect(page.locator(".reader.is-open")).toHaveCount(0);
 
+  // La data in alto apre il calendario (#129): oggi ha il puntino delle notizie salvate e apre la
+  // giornata, con la salvata in cima e sotto le notizie uscite oggi; «Indietro» torna dov'eri.
+  await barClick(page.locator(".appbar .date-pill"));
+  const cal = page.locator(".sheet.is-open .cal-grid");
+  await expect(cal.locator(".cal-day.is-today")).toHaveClass(/has-saved/);
+  // Swipe a sinistra: il mese dopo (#131); la freccia riporta indietro.
+  const calTitle = page.locator(".sheet.is-open .cal-title h4");
+  const thisMonth = await calTitle.textContent();
+  const pane = page.locator(".sheet.is-open .cal-pane");
+  const box = await pane.boundingBox();
+  const y = box.y + box.height / 2;
+  await pane.dispatchEvent("pointerdown", { pointerType: "touch", clientX: box.x + 300, clientY: y, isPrimary: true });
+  for (const x of [260, 200, 140, 80]) await pane.dispatchEvent("pointermove", { pointerType: "touch", clientX: box.x + x, clientY: y, isPrimary: true });
+  await pane.dispatchEvent("pointerup", { pointerType: "touch", clientX: box.x + 80, clientY: y, isPrimary: true });
+  await expect(calTitle).not.toHaveText(thisMonth);
+  await page.getByRole("button", { name: "Mese precedente" }).click();
+  await expect(calTitle).toHaveText(thisMonth);
+  // Il titolo sale: mesi dell'anno, poi anni; un anno e un mese riportano giù (#132).
+  await page.locator(".sheet.is-open .cal-title").click();
+  await expect(page.locator(".sheet.is-open .cal-months .cal-cell")).toHaveCount(12);
+  await expect(page.locator(".sheet.is-open .cal-months .cal-cell.is-today")).toHaveClass(/has-saved/);
+  await page.locator(".sheet.is-open .cal-title").click();
+  await expect(page.locator(".sheet.is-open .cal-years .cal-cell.is-today")).toHaveClass(/has-saved/);
+  await page.locator(".sheet.is-open .cal-years .cal-cell.is-today").click();
+  await page.locator(".sheet.is-open .cal-months .cal-cell.is-today").click();
+  await expect(calTitle).toHaveText(thisMonth);
+  await cal.locator(".cal-day.is-today").click();
+  await settle(page);
+  await expect(page).toHaveURL(/\/giorno\?d=\d{4}-\d{2}-\d{2}$/);
+  const giorno = page.locator(".giorno-view");
+  await expect(giorno.locator(".stack").first().locator(".card")).toHaveCount(1);
+  await expect(giorno.getByRole("heading", { name: "Uscite quel giorno" })).toBeVisible();
+  await expect.poll(() => giorno.locator(".stack").nth(1).locator(".card").count()).toBeGreaterThan(0);
+  await giorno.getByRole("button", { name: "Indietro" }).click();
+  await settle(page);
+  await expect(page).toHaveURL(/\/salvati$/);
+
   // Tema scuro e invito.
   await tab(page, "Oggi");
   await tab(page, "Impostazioni");
@@ -255,6 +305,30 @@ test("un invitato crea l'account e vede solo le sue fonti", async ({ browser }) 
   await page.getByRole("button", { name: "Crea il mio account" }).click();
   await expect(page.getByText("Nessuna fonte, per ora")).toBeVisible();
   await expect(page).toHaveURL(/\/$/);
+
+  // Cerca trova anche le testate da aggiungere (#93): Orbita l'ha aggiunta Anna, ma non si dice né chi né che
+  // è già su questo server.
+  await tab(page, "Cerca");
+  await page.locator(".cerca-view input").fill("orbita");
+  const outlets = page.locator(".outlets");
+  await expect(outlets.locator(".outlet-row").first()).toContainText("Orbita");
+  await expect(outlets).not.toContainText("server");
+  await expect(outlets).not.toContainText("Anna");
+  await outlets.getByRole("button", { name: "Aggiungi Orbita", exact: true }).click();
+  await expect(page.locator(".toast")).toContainText("aggiunta alle tue fonti");
+  await expect(outlets.getByRole("button", { name: "Aggiungi Orbita", exact: true })).toHaveCount(0);
+
+  // Con più di 3 fonti trovate la sezione si chiude a 3 e mezza, sfumata, e si apre toccandola (#133).
+  await page.locator(".cerca-view input").fill("news");
+  const wrap = page.locator(".outlets-wrap");
+  await expect(wrap).toHaveClass(/is-clipped/);
+  await expect.poll(() => wrap.locator(".outlet-row").count()).toBeGreaterThan(3);
+  await expect(wrap.locator(".outlet-row").nth(3)).toHaveAttribute("inert", "");
+  await wrap.getByRole("button", { name: /^Mostra tutte le \d+ fonti da aggiungere$/ }).click();
+  await expect(wrap).not.toHaveClass(/is-clipped/);
+  await expect(wrap.locator(".outlet-row").nth(3)).not.toHaveAttribute("inert", "");
+  await page.getByRole("button", { name: "Mostra meno" }).click();
+  await expect(wrap).toHaveClass(/is-clipped/);
 
   // Il link vale una volta sola.
   const other = await browser.newContext();

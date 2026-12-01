@@ -119,7 +119,7 @@ e fallisce se:
 - un diagramma è cambiato senza rigenerare le sue immagini, o un'immagine non ha più il suo sorgente;
 - compaiono dati che sembrano veri: indirizzi IP fuori da quelli di documentazione (`192.0.2.x`, `198.51.100.x`, `203.0.113.x`; ammessi anche `127.0.0.1` e le reti di Docker `172.16.0.0/12`), email non `@example.org`, host di una rete di casa (`.lan`, `.local`, `.home`…);
 - manca il badge «Full Vibe Coded» in uno dei due README o dei due indici delle docs;
-- la serie consigliata scritta nelle docs (`galactic-feed:0.19`, «`0.19` (consigliata)») non è quella di `VERSION`.
+- la serie consigliata scritta nelle docs (`galactic-feed:0.26`, «`0.26` (consigliata)») non è quella di `VERSION`.
 
 Il controllo dello standard comune (`python3 .github/standard/lingue.py`, nel workflow Standard) verifica anche che README e docs ci siano in tutte e due le lingue.
 
@@ -215,11 +215,32 @@ base64 -w0 galactic-feed.jks
 
 L'APK prende la versione da `VERSION` (`versionName`, e `versionCode` = MAGGIORE×10000 + MINORE×100 + CORRETTIVA); `scripts/release.py bump` aggiorna anche `app-android/package.json`.
 
+## Catalogo delle testate
+
+Le testate che Cerca propone da aggiungere (#93) stanno in [`backend/app/feeds/catalog.json`](../../backend/app/feeds/catalog.json), una per riga. Nome, sito, nazione, lingua e argomento si scrivono a mano; `feed`, `icon`, `checked` e `broken` li scrive [`scripts/catalog.py`](../../scripts/catalog.py), con la stessa ricerca dei feed dell'app. Serve la rete, quindi lo fa il workflow [Catalogo](../../.github/workflows/catalog.yml):
+
+- su una PR che cambia il catalogo cerca feed e icona delle testate nuove (e di quelle `broken`) e li aggiunge al branch con un commit;
+- ogni lunedì (o a mano) ricontrolla i feed, segna `broken` quelli che non rispondono, cerca quelli che mancano e apre la PR «Catalogo aggiornato» dal branch `chore/catalogo`.
+
+**Feed scritti a mano** (#138): se un giornale non dice il suo feed nella home (o la home blocca i programmi automatici), l'indirizzo del feed si scrive a mano nel campo `feed`, lasciando `broken`. `risolvi` controlla per primo il feed che c'è e cerca dal sito solo se quello non risponde con un feed valido; se il controllo passa toglie `broken` e la testata compare in Cerca.
+
+Le modifiche al solo catalogo non cambiano la versione. Una testata `broken`, o con un feed privato (regola in `backend/app/feeds/private.py`), non compare in Cerca.
+
+```bash
+python3 scripts/catalog.py conta
+```
+
+```bash
+python3 scripts/catalog.py risolvi
+```
+
+Il catalogo contiene testate vere perché sono i dati che fanno funzionare la ricerca, non esempi: test, docs e screenshot usano solo testate inventate.
+
 ## Immagini Docker
 
 Le immagini sono su GitHub Container Registry: `ghcr.io/tehmaat/galactic-feed`.
 
-- `0.19` e `0.19.0`: le versioni pubblicate (vedi [Aggiornare e backup](upgrade-and-backup.md#versioni-e-serie));
+- `0.26` e `0.26.0`: le versioni pubblicate (vedi [Aggiornare e backup](upgrade-and-backup.md#versioni-e-serie));
 - `latest`: l'ultima versione del ramo principale;
 - `sha-xxxxxxx`: un commit preciso.
 

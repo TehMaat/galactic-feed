@@ -5,6 +5,7 @@
 - [Oggi: Edizioni e Notiziario](#oggi-edizioni-e-notiziario)
 - [Filtri e preset del Notiziario](#filtri-e-preset-del-notiziario)
 - [Cerca](#cerca)
+- [Calendario](#calendario)
 - [Profilo e statistiche](#profilo-e-statistiche)
 - [Fonti](#fonti)
 - [Interessi, gruppi di parole e doppioni](#interessi-gruppi-di-parole-e-doppioni)
@@ -50,6 +51,19 @@ I filtri, esclusioni comprese, restano salvati anche quando chiudi l'app. Se cam
 
 **Cerca** trova le parole negli articoli e nei nomi delle fonti; basta l'inizio di una parola («galass» trova «galassie»). Sopra i risultati ci sono le fonti con quel nome (un tocco apre il Notiziario con solo quella fonte) e quante notizie ha trovato, con quante da leggere.
 
+Dalla seconda lettera compaiono anche le **Fonti da aggiungere** (#93): la favicon a sinistra, il nome e il sito al centro, il **+** a destra. Se sono più di tre se ne vedono tre e mezza, con l'ultima sfumata: toccandola la sezione si apre con tutte (fino a 30), e «Mostra meno» la richiude (#133). È una lista sola, senza doppioni, che unisce le testate che qualcuno ha già aggiunto su questo server e il catalogo incluso nell'app, con circa mille giornali, agenzie e riviste, italiani e internazionali. Non si dice da dove arriva una testata, né chi la segue.
+
+Un tocco sul **+** aggiunge la testata alle tue fonti. Se del giornale non si conosce ancora il feed, si apre «Aggiungi una fonte» con il suo sito e i feed trovati, da scegliere. Le testate che segui già non compaiono, e nemmeno i feed privati: quelli con una chiave nell'indirizzo (per esempio `?token=`), con utente e password o che chiedono un accesso.
+
+## Calendario
+
+Toccando la **data in alto** (sul computer nella barra in alto, accanto a Impostazioni) si apre il calendario (#129): un mese per volta, con le frecce per il mese prima e dopo e oggi evidenziato. Un **puntino** segna i giorni in cui hai salvato delle notizie. Per cambiare mese basta anche uno **swipe** a sinistra o a destra (#131). Toccando il titolo («Dicembre 2026») si vedono i **mesi** dell'anno e, toccandolo ancora, gli **anni**, con il puntino dove hai salvato qualcosa; un anno o un mese riportano giù (#132). Toccando un giorno si apre la sua **giornata**: in cima le notizie salvate quel giorno, sotto le notizie uscite quel giorno. Le notizie più vecchie del periodo scelto dall'amministratore si cancellano, tranne le salvate: per quei giorni resta solo la prima parte. I giorni seguono il tuo fuso orario (Impostazioni → Edizioni).
+
+<p align="center">
+  <img src="../img/screenshot/it/calendario-telefono-light.webp" width="280" alt="Il calendario aperto dalla data in alto, con il puntino sul giorno con notizie salvate">
+  <img src="../img/screenshot/it/giorno-telefono-light.webp" width="280" alt="La giornata: le notizie salvate quel giorno e, sotto, quelle uscite">
+</p>
+
 ## Profilo e statistiche
 
 Il **Profilo** (nella Dock sul telefono, l'avatar in alto a destra sul computer) mostra chi sei e le scorciatoie per Salvati, Fonti, Interessi, Impostazioni e, per gli amministratori, Amministrazione.
@@ -71,7 +85,8 @@ In **Fonti** aggiungi un sito, un feed o un canale YouTube. Sul computer Fonti �
 
 - **Basta l'indirizzo del sito**: il server cerca da solo il feed nella pagina. Se ne trova più d'uno (tutte le notizie, una categoria) scegli tu; i feed dei commenti non vengono proposti.
 - **YouTube**: il link del canale o `@nome` bastano, il server ricava il feed pubblico. Non serve un account.
-- **Cartelle**: ogni fonte sta in una cartella, che si rinomina, colora o elimina dalla matita accanto al titolo.
+- **Cartelle**: ogni fonte sta in una cartella, che si rinomina, colora o elimina dalla matita accanto al titolo. Toccando il nome la cartella si chiude o si riapre (#124); accanto al nome c'è solo il numero delle fonti. La scelta si ricorda su questo dispositivo; con un filtro acceso (nazione, fonti che non funzionano) le cartelle si vedono tutte aperte.
+- **Fonti che non funzionano** (#123): nell'elenco hanno un bordo rosso, il motivo sotto il nome e un'icona di avviso al posto dei non letti. In alto un avviso dice quante sono: toccandolo vedi solo quelle, toccandolo di nuovo torni a tutte.
 - **Ogni quanto controllarla**: di solito ogni 30 minuti; si cambia dalla scheda della fonte. Il server rispetta gli header di cache dei siti e dirada i controlli quando un sito dà errore.
 - **OPML**: importi le fonti da un altro lettore o le esporti, dal fondo della pagina Fonti.
 - **Icone**: accanto a ogni fonte compare l'icona del sito o l'avatar del canale YouTube, trovata in automatico. Dalla scheda della fonte la puoi aggiornare, sostituire con un'altra immagine o togliere per tornare alle iniziali.
@@ -101,7 +116,7 @@ In cima, il riquadro dice quante notizie delle ultime 24 ore sarebbero per te co
 ## Tag e nazioni delle fonti
 
 - **Tag delle fonti**: quando aggiungi una fonte l'app propone fino a tre tag (per esempio #Tecnologia) guardando titoli e categorie degli articoli. Li tieni, li togli o ne aggiungi altri dalla scheda della fonte; quelli che togli non tornano. I tag accesi compaiono tra gli interessi nei Filtri del Notiziario; in **Fonti → Tag delle fonti** li rinomini, colori, ordini, unisci o togli dai Filtri.
-- **Nazione delle fonti**: proposta dal dominio (.it, .co.uk…) e dalla lingua del feed. La cambi per te dalla scheda della fonte; l'amministratore la corregge per tutti in **Amministrazione → Fonti e archivio**. Con fonti di più nazioni le nazioni compaiono nei Filtri del Notiziario e come filtro nelle Fonti.
+- **Nazione delle fonti**: proposta, nell'ordine, dal catalogo delle testate, dal dominio (.it, .co.uk…; non da quelli usati come generici, come .tv o .fm), dalla lingua dichiarata dalla pagina del sito o dal feed (`it-IT`, `en-GB`) e dalla lingua dei titoli. Un feed che dichiara `en-US` ma scrive in italiano non finisce fra gli Stati Uniti; se la nazione non è chiara (per esempio un sito in spagnolo senza altri indizi) resta vuota. La cambi per te dalla scheda della fonte; l'amministratore la corregge per tutti in **Amministrazione → Fonti e archivio**. Con fonti di più nazioni le nazioni compaiono nei Filtri del Notiziario e come filtro nelle Fonti.
 
 ## Leggere, salvare e offline
 
@@ -156,7 +171,7 @@ Con una tastiera (sul computer, ma anche su un tablet) si legge senza mouse. Le 
 - **Telefono**: in alto il nome dell'app e la data, in basso la Dock a pillola con **Oggi**, **Notiziario** (solo se hai Edizioni: scorre fino alle notizie e si accende quando ci arrivi), **Cerca** e **Profilo**. Fonti, Interessi, Salvati, Impostazioni e Amministrazione si aprono dal Profilo. Scorrendo verso il basso le barre escono dallo schermo e rientrano tornando su.
 - **Tablet**: come il telefono, con contenuti più larghi.
 - **Computer**: barra in vetro in alto con Oggi, Fonti, Interessi e Salvati a sinistra, Cerca, Impostazioni, Amministrazione e il tuo avatar (il Profilo) a destra. Elenco a sinistra e lettura o Edizione a destra, oppure articolo a pagina intera.
-- **Animazioni**, come su iPhone: un'Edizione si allarga dalla sua scheda e, con «Indietro», ci torna; le pagine che si aprono dal Profilo e le sottopagine delle Impostazioni e dell'Amministrazione entrano da destra e con «Indietro» (anche quello del telefono) escono a destra; tra le sezioni della Dock e sul computer c'è solo una dissolvenza breve. Con **Riduci movimento** acceso nel sistema restano solo le dissolvenze. Servono le View Transitions del browser (Chrome, Edge, Safari da iOS 18): dove mancano le pagine cambiano senza animazione.
+- **Animazioni**, come su iPhone: un'Edizione si allarga dalla sua scheda e, con «Indietro», ci torna; le pagine che si aprono dal Profilo e le sottopagine delle Impostazioni e dell'Amministrazione entrano da destra e con «Indietro» (anche quello del telefono) escono a destra; tra le sezioni della Dock e sul computer la sezione nuova entra con una dissolvenza breve, mentre il cerchio della voce scelta scivola fino all'icona toccata (#127). Allo stesso modo scivola il riquadro dei selettori (Settimana, Mese, Anno nel Profilo; tema in Aspetto…), e cambiando periodo le barre delle statistiche crescono fino ai valori nuovi. Nel Notiziario anche il preset scelto scivola, e l'elenco nuovo entra dal lato del preset; in Fonti, filtrando le fonti che non funzionano o una nazione, le altre si stringono e spariscono e quelle che restano scorrono al loro posto. Con **Riduci movimento** acceso nel sistema restano solo le dissolvenze. Servono le View Transitions del browser (Chrome, Edge, Safari da iOS 18): dove mancano le pagine cambiano senza animazione.
 
 <p align="center">
   <img src="../img/screenshot/it/oggi-computer-light.webp" width="720" alt="Sul computer: Edizioni e Notiziario a sinistra, l'articolo aperto a destra">

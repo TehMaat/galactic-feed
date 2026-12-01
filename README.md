@@ -44,7 +44,7 @@ Documentation in English and Italian; the interface is in Italian for now.
 
 You need Docker with the Compose plugin.
 
-1. Download [`docker-compose.yml`](docker-compose.yml) into a folder and set `PUBLIC_URL` to the address you'll open the app from (for example `https://news.example.org`). The image is `ghcr.io/tehmaat/galactic-feed:0.19`.
+1. Download [`docker-compose.yml`](docker-compose.yml) into a folder and set `PUBLIC_URL` to the address you'll open the app from (for example `https://news.example.org`). The image is `ghcr.io/tehmaat/galactic-feed:0.26`.
 2. Start it and read the first-start code in the log:
 
    ```bash

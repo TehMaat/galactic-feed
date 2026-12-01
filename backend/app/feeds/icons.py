@@ -21,7 +21,7 @@ import lxml.html
 from lxml import etree
 
 from ..db import now
-from . import youtube
+from . import geo, youtube
 from .net import MAX_PAGE_BYTES, PAGE_ACCEPT, FetchError, fetch, image_type
 
 log = logging.getLogger("galactic_feed.icons")
@@ -119,8 +119,11 @@ def _pages(feed) -> list[str]:
     return pages
 
 
-async def find_icon(client, feed) -> str:
-    """L'indirizzo dell'icona del feed, oppure "" se non se ne trova nessuna."""
+async def find_icon(client, feed, page_info: dict | None = None) -> str:
+    """L'indirizzo dell'icona del feed, oppure "" se non se ne trova nessuna.
+
+    In page_info, se c'è, mette la lingua dichiarata dalla pagina del sito («language»): serve a
+    capire la nazione della fonte (#137)."""
     if feed["kind"] == "youtube":
         page = feed["site_url"] or ""
         if not youtube.is_youtube(page):
@@ -138,7 +141,10 @@ async def find_icon(client, feed) -> str:
             got = await fetch(client, page, accept=PAGE_ACCEPT, max_bytes=MAX_PAGE_BYTES)
         except FetchError:
             continue
-        for url in icon_candidates(got.text(), got.url):
+        html = got.text()
+        if page_info is not None and "language" not in page_info and got.status == 200:
+            page_info["language"] = geo.page_language(html)
+        for url in icon_candidates(html, got.url):
             if url not in candidates:
                 candidates.append(url)
         if len(candidates) > 1:  # la pagina dichiara almeno un'icona oltre a /favicon.ico
@@ -185,9 +191,10 @@ class IconFinder:
         feed = await asyncio.to_thread(load)
         if feed is None:
             return ""
+        page_info: dict = {}
         async with self._sem:
             try:
-                url = await find_icon(self.ctx.http, feed)
+                url = await find_icon(self.ctx.http, feed, page_info)
             except Exception:
                 log.exception("Errore cercando l'icona di %s", feed["url"])
                 url = feed["icon_url"]
@@ -195,6 +202,13 @@ class IconFinder:
         def save():
             with self.ctx.db.session() as conn, conn:
                 conn.execute("UPDATE feeds SET icon_url = ?, icon_checked_at = ? WHERE id = ?", (url, now(), feed_id))
+                # La lingua della pagina del sito, per la nazione (#137); se il feed è già stato letto
+                # con questa versione (feed_language non è NULL) la nazione si ricalcola subito.
+                if "language" in page_info:
+                    conn.execute("UPDATE feeds SET site_language = ? WHERE id = ?", (page_info["language"], feed_id))
+                    row = conn.execute("SELECT feed_language FROM feeds WHERE id = ?", (feed_id,)).fetchone()
+                    if row and row["feed_language"] is not None:
+                        geo.recompute(conn, feed_id)
 
         await asyncio.to_thread(save)
         return url

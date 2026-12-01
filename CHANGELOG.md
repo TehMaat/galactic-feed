@@ -6,10 +6,77 @@ To upgrade, pull the new image: database changes apply by themselves at start. B
 
 ## [Unreleased]
 
-## [0.19.4] - 2026-12-01
+## [0.26.2] - 2026-12-01
 
 ### New
 - The server is ready for English too (#116): error messages, source errors, notifications, the default names of Editions and ready-made word groups, and the Edition schedules («every day at 07:30») follow the language of whoever reads them. Nothing changes yet: everything stays in Italian until the language can be chosen in the Settings.
+
+## [0.26.1] - 2026-12-01
+
+### Fixed
+- **Sources get the right country more often** (#137): the country now comes first from the catalogue of outlets, then from the domain (no longer from domains used as generic ones, like .tv, .fm or .st), then from the language declared by the site's page. A feed that declares «en-US» but writes in Italian no longer ends up in the United States, and Spanish, Portuguese, French or German alone no longer mean Spain, Portugal, France or Germany: without other clues the country stays empty. Countries are recomputed by themselves in the next hours; the ones you or the administrator chose stay as they are.
+
+## [0.26.0] - 2026-12-01
+
+### New
+- **Calendar: swipe and years** (#131, #132): swipe left or right to change month (the month follows your finger); tap the title to see the months of the year, tap it again to see the years, with a dot where you saved articles, and tap a year or a month to go back down.
+
+### Upgrade notes
+- The example `docker-compose.yml` now uses `:0.26`: if you have `:0.25`, change the number to get the new features (with `:0.25` you only get the fixes of 0.25).
+
+## [0.25.0] - 2026-12-01
+
+### New
+- **Animated filters** (#127): in the News feed the chosen preset slides to the one you tap and the new list comes in from that side; in Sources, filtering the sources that don't work or a country shrinks the others away while the remaining ones slide into place. With «Reduce motion» nothing moves.
+
+### Fixed
+- **Sources: folder names no longer cut off** (#124): next to each folder there's only a small number with how many sources it holds, instead of «N sources · N unread».
+
+### Upgrade notes
+- The example `docker-compose.yml` now uses `:0.25`: if you have `:0.24`, change the number to get the new features (with `:0.24` you only get the fixes of 0.24).
+
+## [0.24.0] - 2026-12-01
+
+### New
+- **«Sources to add» in Search takes less room** (#133): it shows three sources and half of the fourth, faded; tap it to open the whole list (now up to 30), «Show less» closes it again.
+
+### Upgrade notes
+- The example `docker-compose.yml` now uses `:0.24`: if you have `:0.23`, change the number to get the new features (with `:0.23` you only get the fixes of 0.23).
+
+## [0.23.0] - 2026-12-01
+
+### New
+- **Calendar from the date at the top** (#129): tap the date (on the computer it's now in the top bar too) to open a calendar of the month, with a dot on the days you saved articles. Tap a day to open it: the articles you saved that day first, then the news published that day. Days follow your time zone.
+
+### Upgrade notes
+- The example `docker-compose.yml` now uses `:0.23`: if you have `:0.22`, change the number to get the new features (with `:0.22` you only get the fixes of 0.22).
+
+## [0.22.0] - 2026-12-01
+
+### New
+- **The selection slides** (#127): in the Dock and in the computer's top bar the circle around the chosen item slides to the one you tap, and so does the box of every segmented picker (period in the Profile, theme in Appearance, source type…). When you change period, the Profile's statistics bars grow to the new values. With «Reduce motion» nothing moves.
+
+### Upgrade notes
+- The example `docker-compose.yml` now uses `:0.22`: if you have `:0.21`, change the number to get the new features (with `:0.21` you only get the fixes of 0.21).
+
+## [0.21.0] - 2026-12-01
+
+### New
+- **Sources: folders that open and close** (#124): tap a folder's name to hide or show its sources; a closed folder shows how many sources it has and the unread count. The choice is remembered on the device.
+- **Sources: the ones that don't work stand out** (#123): a red edge, the reason under the name and a warning icon in the list; tap the notice at the top to see only those.
+- **Sources: more room at the top** (#122): regular spacing between title, notice and country chips; the chips are roomier and the row fades out on the right when it scrolls sideways.
+
+### Upgrade notes
+- The example `docker-compose.yml` now uses `:0.21`: if you have `:0.20`, change the number to get the new features (with `:0.20` you only get the fixes of 0.20).
+
+## [0.20.0] - 2026-12-01
+
+### New
+- **Find outlets to add in Search** (#93): from the second letter, Search also shows newspapers, agencies and magazines you can add, with the favicon on the left and a **+** on the right. They come from the outlets other people already follow on your server (without saying who) and from a catalogue of about a thousand outlets that ships with the app. Outlets you already follow and private feeds (with a key in the address, a user name and password, or a login) never appear.
+- **Source icons show up at once** (#93): a source you just added gets its icon right away instead of after half a minute, and the server keeps the icons for 7 days, so Search and the source list don't wait for the sites again.
+
+### Upgrade notes
+- The example `docker-compose.yml` now uses `:0.20`: if you have `:0.19`, change the number to get the new features (with `:0.19` you only get the fixes of 0.19).
 
 ## [0.19.3] - 2026-12-01
 

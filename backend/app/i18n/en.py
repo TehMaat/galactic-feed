@@ -243,4 +243,7 @@ EN: dict[str, str] = {
     "L'Edizione delle {slot} è pronta": "The {slot} Edition is ready",
     "{n} notizie per te": "{n} news items for you",
     "e altre {n}": "and {n} more",
+    "Giorno non valido: usa AAAA-MM-GG.": "Invalid day: use YYYY-MM-DD.",
+    "Indica il mese (AAAA-MM) o l'anno (AAAA).": "Give the month (YYYY-MM) or the year (YYYY).",
+    "Mese non valido: usa AAAA-MM.": "Invalid month: use YYYY-MM.",
 }

@@ -16,6 +16,7 @@ from ..feeds.sanitize import normalize_feed_url
 from .folders import get_or_create_folder
 from .sources import default_interval, ensure_feed, subscribe
 from ..i18n import t, tk
+from ..i18n import tk
 
 router = APIRouter(prefix="/api/opml", tags=["opml"])
 

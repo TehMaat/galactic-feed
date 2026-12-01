@@ -330,7 +330,6 @@ export default {
   "Su iPhone le notifiche arrivano solo nell'app aggiunta alla schermata Home: aprila da lì e riprova.": "On iPhone notifications arrive only in the app added to the Home screen: open it from there and try again.",
   "Tipo": "Type",
   "Tocca il segnalibro su un articolo per ritrovarlo qui, anche senza connessione.": "Tap the bookmark on an article to find it here, even without a connection.",
-  "Tocca la fonte per vedere il motivo e cosa puoi fare.": "Tap the source to see why and what you can do.",
   "tocca per la priorità": "tap for the priority",
   "Togli": "Remove",
   "Togli e torna al gruppo pronto": "Remove and go back to the ready-made group",
@@ -968,4 +967,49 @@ export default {
   "«{word}» tolta": "«{word}» removed",
   "«{name}» spenta": "«{name}» turned off",
   "«{name}» accesa": "«{name}» turned on",
+
+  // Cerca: testate da aggiungere (#93)
+  "Aggiungi {name}": "Add {name}",
+  "{title} aggiunta alle tue fonti": "{title} added to your sources",
+
+  // Fonti: parte in alto, fonti guaste, cartelle (#122, #123, #124)
+  "Vedi solo queste: tocca qui per vedere tutte le fonti.": "Showing only these: tap here to see all sources.",
+  "Tocca qui per vedere solo quelle, poi tocca la fonte per il motivo e cosa puoi fare.": "Tap here to see only those, then tap a source for the reason and what you can do.",
+  "Chiudi la cartella {name}": "Close the folder {name}",
+  "Apri la cartella {name}": "Open the folder {name}",
+  "Modifica": "Edit",
+  "Fonte {name}, non funziona": "Source {name}, not working",
+  "Non funziona": "Not working",
+  "1 non letto": "1 unread",
+  "{n} non letti": "{n} unread",
+
+  // Calendario dalla data in alto (#129)
+  "{date}: apri il calendario": "{date}: open the calendar",
+  "1 notizia salvata": "1 saved article",
+  "{n} notizie salvate": "{n} saved articles",
+  "Calendario": "Calendar",
+  "Mese precedente": "Previous month",
+  "Mese successivo": "Next month",
+  "Giorni con notizie salvate": "Days with saved articles",
+  "Giornata": "Day",
+  "Le notizie di questo giorno": "The news of this day",
+  "Non riesco a caricare questo giorno": "I can't load this day",
+  "Salvate quel giorno": "Saved that day",
+  "Quel giorno non hai salvato notizie.": "You didn't save any articles that day.",
+  "Uscite quel giorno": "Published that day",
+  "Nessuna notizia di quel giorno: le notizie più vecchie si cancellano dopo il periodo scelto dall'amministratore, tranne le salvate.": "No news from that day: older articles are deleted after the period chosen by the administrator, except the saved ones.",
+  "Carico…": "Loading…",
+
+  // Cerca: «Fonti da aggiungere» (#133)
+  "Fonti da aggiungere": "Sources to add",
+  "Mostra tutte le {n} fonti da aggiungere": "Show all {n} sources to add",
+  "Mostra meno": "Show less",
+
+  // Calendario: swipe e livelli (#131, #132)
+  "Anno precedente": "Previous year",
+  "Anno successivo": "Next year",
+  "{title}: vedi i mesi": "{title}: see the months",
+  "{title}: vedi gli anni": "{title}: see the years",
+  "Mesi con notizie salvate": "Months with saved articles",
+  "Anni con notizie salvate": "Years with saved articles",
 };

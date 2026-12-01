@@ -14,6 +14,8 @@ import hashlib
 import hmac
 import html
 import re
+import time
+from pathlib import Path
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -26,6 +28,34 @@ from ..i18n import tk
 router = APIRouter(prefix="/api", tags=["immagini"])
 
 MAX_IMAGE_BYTES = 8 * 1024 * 1024
+# Icone delle fonti (k=icon) tenute anche sul server (#93): in Cerca e appena aggiunta una fonte
+# compaiono subito, invece di aspettare ogni volta il sito. Si riscaricano dopo 7 giorni.
+ICON_CACHE_SECONDS = 7 * 86400
+MAX_ICON_CACHE_BYTES = 512 * 1024
+
+
+def _icon_cache(ctx: AppContext, url: str) -> Path:
+    return Path(ctx.settings.data_dir) / "cache" / "icons" / hashlib.sha256(url.encode()).hexdigest()
+
+
+def _cached_icon(path: Path) -> tuple[bytes, str] | None:
+    try:
+        if time.time() - path.stat().st_mtime > ICON_CACHE_SECONDS:
+            return None
+        return path.read_bytes(), path.with_suffix(".type").read_text().strip()
+    except OSError:
+        return None
+
+
+def _store_icon(path: Path, content: bytes, kind: str) -> None:
+    if len(content) > MAX_ICON_CACHE_BYTES:
+        return
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.with_suffix(".type").write_text(kind)
+        path.write_bytes(content)
+    except OSError:
+        pass
 _IMG_SRC = re.compile(r'(<img\b[^>]*?\ssrc=")([^"]+)(")', re.I)
 
 
@@ -65,10 +95,14 @@ def proxy_images_in_html(secret: bytes, content: str) -> str:
 
 
 @router.get("/img")
-async def image(u: str, s: str, _: User = Depends(current_user), ctx: AppContext = Depends(get_ctx)):
-    # Il parametro k=icon (icone delle fonti) serve solo al service worker: qui non cambia nulla.
+async def image(u: str, s: str, k: str = "", _: User = Depends(current_user), ctx: AppContext = Depends(get_ctx)):
+    # k=icon: un'icona di una fonte. Il service worker la tiene a parte; il server la tiene in cache.
     if not hmac.compare_digest(sign(ctx.secret, u), s):
         raise HTTPException(status_code=403, detail=tk("Indirizzo dell'immagine non valido."))
+    cache = _icon_cache(ctx, u) if k == "icon" else None
+    hit = _cached_icon(cache) if cache else None
+    if hit:
+        return Response(content=hit[0], media_type=hit[1], headers=_IMAGE_HEADERS)
     try:
         got = await fetch(ctx.http, u, accept="image/avif,image/webp,image/*;q=0.8", max_bytes=MAX_IMAGE_BYTES)
     except FetchError as exc:
@@ -76,12 +110,13 @@ async def image(u: str, s: str, _: User = Depends(current_user), ctx: AppContext
     kind = image_type(got.content, got.content_type)
     if kind is None:
         raise HTTPException(status_code=415, detail=tk("Il file non è un'immagine supportata."))
-    return Response(
-        content=got.content,
-        media_type=kind,
-        headers={
-            # Le immagini di un articolo non cambiano: il browser le tiene una settimana.
-            "Cache-Control": "private, max-age=604800, immutable",
-            "Content-Security-Policy": "default-src 'none'; sandbox",
-        },
-    )
+    if cache:
+        _store_icon(cache, got.content, kind)
+    return Response(content=got.content, media_type=kind, headers=_IMAGE_HEADERS)
+
+
+_IMAGE_HEADERS = {
+    # Le immagini di un articolo non cambiano: il browser le tiene una settimana.
+    "Cache-Control": "private, max-age=604800, immutable",
+    "Content-Security-Policy": "default-src 'none'; sandbox",
+}

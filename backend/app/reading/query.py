@@ -85,6 +85,10 @@ class ArticleFilter:
     include: list[str] = field(default_factory=list)
     exclude: list[str] = field(default_factory=list)
     unread: bool = False
+    # Calendario (#129): un giorno, [inizio, fine) in secondi. Per i salvati conta quando li hai
+    # salvati, per gli altri quando sono usciti.
+    day_start: int | None = None
+    day_end: int | None = None
 
     @property
     def sort_column(self) -> str:
@@ -149,6 +153,10 @@ def visible_cte(user_id: int, f: ArticleFilter, muted: bool | None = False) -> t
         sql, p = _key_sql(key)
         where.append(f"NOT COALESCE(({sql}), 0)")
         params.extend(p)
+    if f.day_start is not None and f.day_end is not None:
+        column = "ua.saved_at" if f.view == "salvati" else "a.published_at"
+        where.append(f"{column} >= ? AND {column} < ?")
+        params += [f.day_start, f.day_end]
     if f.before is not None:
         where.append("a.published_at <= ?")
         params.append(f.before)

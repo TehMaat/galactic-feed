@@ -1,5 +1,6 @@
 <script>
   import Icon from "../components/Icon.svelte";
+  import { glide } from "../lib/glide.js";
   import { api } from "../lib/api.js";
   import { explainDedupe } from "../lib/help.js";
   import { t, tk, tn } from "../lib/i18n.svelte.js";
@@ -192,7 +193,7 @@
 
   <section class="panel">
     <h3>{t("Come scegliere le notizie")}</h3>
-    <div class="segmented" style="--cols:3" role="group" aria-label={t("Metodo di selezione")}>
+    <div use:glide class="segmented" style="--cols:3" role="group" aria-label={t("Metodo di selezione")}>
       {#each MODES as [k, label]}
         <button type="button" aria-pressed={mode === k} disabled={k !== "parole" && !aiOn && mode === "parole"} onclick={() => setMode(k)}>{t(label)}</button>
       {/each}
@@ -263,7 +264,7 @@
               </form>
               {#if g.mode === "interest"}
                 <div class="wg-level"><span>{t("Priorità")}</span>
-                  <div class="segmented" style="--cols:2" role="group" aria-label={t("Priorità di {group}", { group: g.name })}>
+                  <div use:glide class="segmented" style="--cols:2" role="group" aria-label={t("Priorità di {group}", { group: g.name })}>
                     <button type="button" aria-pressed={g.level === "alta"} onclick={() => groupChange(g, { level: "alta" }, t("{word}: priorità {level}", { word: g.name, level: t("alta") }))}>{t("Alta")}</button>
                     <button type="button" aria-pressed={g.level === "media"} onclick={() => groupChange(g, { level: "media" }, t("{word}: priorità {level}", { word: g.name, level: t("media") }))}>{t("Media")}</button>
                   </div>

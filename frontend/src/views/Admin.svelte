@@ -1,5 +1,6 @@
 <script>
   import { locale, t, tn } from "../lib/i18n.svelte.js";
+  import { glide } from "../lib/glide.js";
   // Pannello di amministrazione, solo per gli amministratori: tutta la configurazione
   // dell'istanza dall'interfaccia. Ogni impostazione mostra da dove arriva il valore
   // (scelto qui, variabile d'ambiente o predefinito) e si può riportare al predefinito.
@@ -659,7 +660,7 @@
         <div class="set-label">{t("Aspetto")}</div>
         <div class="set-group">
           <div class="set-row"><span>{t("Tema")}</span>
-            <div class="segmented" style="--cols:3" role="group" aria-label={t("Tema predefinito")}>
+            <div use:glide class="segmented" style="--cols:3" role="group" aria-label={t("Tema predefinito")}>
               {#each [["auto", t("Auto")], ["light", t("Chiaro")], ["dark", t("Scuro")]] as [k, l]}
                 <button type="button" aria-pressed={p.theme === k} onclick={() => saveDefault({ theme: k })}>{l}</button>
               {/each}
@@ -691,7 +692,7 @@
             </div>
           </div>
           <div class="set-row"><span>{t("Dimensione del testo")}</span>
-            <div class="segmented" style="--cols:3" role="group" aria-label={t("Dimensione del testo predefinita")}>
+            <div use:glide class="segmented" style="--cols:3" role="group" aria-label={t("Dimensione del testo predefinita")}>
               {#each SIZES as [v, l]}
                 <button type="button" aria-pressed={p.text_size === v} onclick={() => saveDefault({ text_size: v })}>{l}</button>
               {/each}

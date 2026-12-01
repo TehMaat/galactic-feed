@@ -7,6 +7,7 @@ The interface is in Italian for now: the names of screens and buttons are writte
 - [Today: Editions and News feed](#today-editions-and-news-feed)
 - [News feed filters and presets](#news-feed-filters-and-presets)
 - [Search](#search)
+- [Calendar](#calendar)
 - [Profile and statistics](#profile-and-statistics)
 - [Sources](#sources)
 - [Interests, word groups and duplicates](#interests-word-groups-and-duplicates)
@@ -52,6 +53,19 @@ Filters, exclusions included, stay saved even when you close the app. If you cha
 
 **Cerca** (Search) finds words in the articles and in the names of the sources; the start of a word is enough («galass» finds «galassie»). Above the results there are the sources with that name (a tap opens the News feed with only that source) and how many items it found, with how many to read.
 
+From the second letter you also see **Sources to add** (#93): the favicon on the left, name and site in the middle, the **+** on the right. When there are more than three you see three and a half, the last one faded: tap it to open the section with all of them (up to 30), and «Mostra meno» (Show less) closes it again (#133). It's a single list, without duplicates, that joins the outlets someone already added on this server and the catalogue that ships with the app, with about a thousand newspapers, agencies and magazines, Italian and international. Where an outlet comes from, and who follows it, is never shown.
+
+A tap on **+** adds the outlet to your sources. If the outlet's feed isn't known yet, «Aggiungi una fonte» (Add a source) opens with its site and the feeds found, to pick from. Outlets you already follow don't appear, and neither do private feeds: those with a key in the address (for example `?token=`), with a user name and password, or that ask for a login.
+
+## Calendar
+
+Tapping the **date at the top** (on the computer in the top bar, next to Settings) opens the calendar (#129): one month at a time, with arrows for the month before and after and today highlighted. A **dot** marks the days you saved articles. You can also change month with a **swipe** left or right (#131). Tapping the title («Dicembre 2026») shows the **months** of the year and, tapping it again, the **years**, with the dot where you saved something; a year or a month brings you back down (#132). Tapping a day opens its **day page**: at the top the articles you saved that day, below them the news published that day. News older than the period chosen by the administrator is deleted, except the saved articles: for those days only the first part remains. Days follow your time zone (Settings → Editions).
+
+<p align="center">
+  <img src="../img/screenshot/it/calendario-telefono-light.webp" width="280" alt="The calendar opened from the date at the top, with the dot on the day with saved articles">
+  <img src="../img/screenshot/it/giorno-telefono-light.webp" width="280" alt="The day page: the articles saved that day and, below, those published">
+</p>
+
 ## Profile and statistics
 
 The **Profilo** (Profile: in the Dock on the phone, the avatar at the top right on the computer) shows who you are and the shortcuts to Salvati (Saved), Fonti (Sources), Interessi (Interests), Impostazioni (Settings) and, for administrators, Amministrazione (Administration).
@@ -73,7 +87,8 @@ In **Fonti** (Sources) you add a site, a feed or a YouTube channel. On the compu
 
 - **The site's address is enough**: the server looks for the feed in the page by itself. If it finds more than one (all the news, a category) you choose; comment feeds aren't offered.
 - **YouTube**: the channel link or `@name` is enough, the server works out the public feed. No account needed.
-- **Folders**: every source is in a folder, which you rename, color or delete from the pencil next to the title.
+- **Folders**: every source is in a folder, which you rename, color or delete from the pencil next to the title. Tapping the name closes or reopens the folder (#124): next to the name there's only the number of sources. The choice is remembered on this device; with a filter on (country, sources not working) all folders show open.
+- **Sources not working** (#123): in the list they have a red edge, the reason under the name and a warning icon instead of the unread count. At the top a notice says how many there are: tap it to see only those, tap it again to go back to all of them.
 - **How often to check it**: usually every 30 minutes; you change it from the source's card. The server respects the sites' cache headers and spaces out the checks when a site gives an error.
 - **OPML**: you import the sources from another reader or export them, from the bottom of the Sources page.
 - **Icons**: next to each source appears the site's icon or the YouTube channel's avatar, found automatically. From the source's card you can refresh it, replace it with another image or remove it to go back to the initials.
@@ -103,7 +118,7 @@ At the top, the box says how many items of the last 24 hours would be for you wi
 ## Source tags and countries
 
 - **Source tags**: when you add a source the app suggests up to three tags (for example #Tecnologia) by looking at the titles and categories of the articles. You keep them, remove them or add others from the source's card; the ones you remove don't come back. The tags that are on appear among the interests in the News feed Filters; in **Fonti → Tag delle fonti** (Sources → Source tags) you rename, color, sort, merge or remove them from the Filters.
-- **Source country**: suggested from the domain (.it, .co.uk…) and from the feed's language. You change it for yourself from the source's card; the administrator corrects it for everyone in **Amministrazione → Fonti e archivio**. With sources from several countries, the countries appear in the News feed Filters and as a filter in Sources.
+- **Source country**: suggested, in this order, from the catalogue of outlets, from the domain (.it, .co.uk…; not from those used as generic ones, like .tv or .fm), from the language declared by the site's page or by the feed (`it-IT`, `en-GB`) and from the language of the titles. A feed that declares `en-US` but writes in Italian doesn't end up in the United States; when the country isn't clear (for example a Spanish site with no other clue) it stays empty. You change it for yourself from the source's card; the administrator corrects it for everyone in **Amministrazione → Fonti e archivio**. With sources from several countries, the countries appear in the News feed Filters and as a filter in Sources.
 
 ## Reading, saving and offline
 
@@ -158,7 +173,7 @@ With a keyboard (on the computer, but on a tablet too) you read without a mouse.
 - **Phone**: at the top the app name and the date, at the bottom the pill-shaped Dock with **Oggi** (Today), **Notiziario** (News feed: only if you have Editions; it scrolls down to the items and lights up when you get there), **Cerca** (Search) and **Profilo** (Profile). Sources, Interests, Saved, Settings and Administration open from the Profile. Scrolling down the bars leave the screen and come back when you scroll up.
 - **Tablet**: like the phone, with wider content.
 - **Computer**: a glass bar at the top with Today, Sources, Interests and Saved on the left, Search, Settings, Administration and your avatar (the Profile) on the right. List on the left and reader or Edition on the right, or a full-page article.
-- **Animations**, as on iPhone: an Edition grows from its card and, with «Indietro», goes back to it; the pages that open from the Profile and the subpages of Settings and Administration come in from the right and with «Indietro» (the phone's one too) leave to the right; between the Dock sections and on the computer there is only a short fade. With **Reduce motion** on in the system only the fades remain. The browser's View Transitions are needed (Chrome, Edge, Safari from iOS 18): where they are missing the pages change without animation.
+- **Animations**, as on iPhone: an Edition grows from its card and, with «Indietro», goes back to it; the pages that open from the Profile and the subpages of Settings and Administration come in from the right and with «Indietro» (the phone's one too) leave to the right; between the Dock sections and on the computer the new section comes in with a short fade, while the circle of the chosen item slides to the icon you tapped (#127). The box of the segmented pickers slides the same way (Week, Month, Year in the Profile; theme in Appearance…), and when you change period the statistics bars grow to the new values. In the News feed the chosen preset slides too, and the new list comes in from the preset's side; in Sources, when you filter the ones not working or a country, the others shrink away and the remaining ones slide into place. With **Reduce motion** on in the system only the fades remain. The browser's View Transitions are needed (Chrome, Edge, Safari from iOS 18): where they are missing the pages change without animation.
 
 <p align="center">
   <img src="../img/screenshot/it/oggi-computer-light.webp" width="720" alt="On the computer: Editions and News feed on the left, the open article on the right">

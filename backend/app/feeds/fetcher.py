@@ -169,13 +169,7 @@ class Fetcher:
             )
             if parsed:
                 # Lingua e nazione proposte (#20): la correzione dell'amministratore resta a parte.
-                language, country = geo.detect(
-                    [parsed.site_url, feed["url"]], parsed.language, [e.title for e in parsed.entries[:40]]
-                )
-                conn.execute(
-                    "UPDATE feeds SET language = ?, country = ?, geo_checked_at = ? WHERE id = ?",
-                    (language, country, ts, feed["id"]),
-                )
+                geo.recompute(conn, feed["id"], parsed.language or "", [e.title for e in parsed.entries[:40]])
             if got.permanent_redirect:
                 new_url = normalize_feed_url(got.permanent_redirect)
                 taken = conn.execute("SELECT 1 FROM feeds WHERE url = ? AND id != ?", (new_url, feed["id"])).fetchone()

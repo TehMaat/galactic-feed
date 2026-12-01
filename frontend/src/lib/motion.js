@@ -21,6 +21,9 @@ const PROFILE_CHILDREN = new Set(["impostazioni", "amministrazione", "fonti", "i
 /** Il tipo di animazione per passare da una sezione all'altra. */
 export function tabMotion(from, to) {
   if (!from || !to || from === to) return null;
+  // La giornata del calendario (#129) è una pagina più dentro, da qualunque sezione.
+  if (to === "giorno") return "push";
+  if (from === "giorno") return "pop";
   if (isWideScreen()) return "fade";
   if (from === "profilo" && PROFILE_CHILDREN.has(to)) return "push";
   if (PROFILE_CHILDREN.has(from) && to === "profilo") return "pop";
@@ -34,6 +37,12 @@ export function tabMotion(from, to) {
  * cercato nella schermata nuova).
  */
 export function navigate(kind, update, { from = null, to = null } = {}) {
+  // Tra sezioni allo stesso livello niente View Transition (#127): la sezione nuova entra con la sua
+  // animazione (.view.is-entering) e la Dock, che resta viva, fa scivolare il suo evidenziatore.
+  if (kind === "fade") {
+    update();
+    return;
+  }
   if (!kind || running || typeof document === "undefined" || !document.startViewTransition || document.visibilityState !== "visible") {
     update();
     return;

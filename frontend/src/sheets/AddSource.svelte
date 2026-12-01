@@ -1,5 +1,6 @@
 <script>
   import { t } from "../lib/i18n.svelte.js";
+  import { glide } from "../lib/glide.js";
   // «Aggiungi una fonte»: dall'indirizzo di un sito o di un canale ai feed da seguire.
   import Icon from "../components/Icon.svelte";
   import Sheet from "../components/Sheet.svelte";
@@ -27,6 +28,12 @@
     if (ui.sheet === "add") {
       found = null;
       error = "";
+      // Da Cerca (#93): una testata senza feed nel catalogo, si cercano subito i feed dal suo sito.
+      if (ui.sheetArg?.url) {
+        type = "rss";
+        url = ui.sheetArg.url;
+        search();
+      }
     }
   });
 
@@ -38,7 +45,7 @@
   }
 
   async function search(e) {
-    e.preventDefault();
+    e?.preventDefault();
     if (!url.trim()) return;
     searching = true;
     error = "";
@@ -102,7 +109,7 @@
 
 <Sheet name="add" title={t("Aggiungi una fonte")}>
   <div class="form-stack">
-    <div class="segmented" role="group" aria-label={t("Tipo di fonte")}>
+    <div use:glide class="segmented" role="group" aria-label={t("Tipo di fonte")}>
       {#each Object.entries(TYPES) as [k, ty]}
         <button type="button" aria-pressed={type === k} onclick={() => setType(k)}>{ty.label}</button>
       {/each}
