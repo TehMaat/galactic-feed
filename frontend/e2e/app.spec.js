@@ -151,6 +151,19 @@ test("primo avvio, fonti, interessi, lettura e salvati sul telefono", async ({ p
   await sheetClick(page, "Salva");
   await expect(page.getByRole("button", { name: "Modifica la cartella Spazio" })).toBeVisible();
 
+  // Le cartelle si chiudono e si riaprono dal nome (#124).
+  const spazio = page.locator(".folder-head").filter({ hasText: "Spazio" });
+  const before = await page.locator(".src-row").count();
+  await spazio.getByRole("button", { name: "Chiudi la cartella Spazio" }).click();
+  await expect(spazio.getByRole("button", { name: "Apri la cartella Spazio" })).toHaveAttribute("aria-expanded", "false");
+  await expect(spazio.locator(".group-count")).toContainText(/\d+ font[ei]/);
+  await expect.poll(() => page.locator(".src-row").count()).toBeLessThan(before);
+  // Ricordata su questo dispositivo (senza ricaricare: il resto del test conta sullo stato del Notiziario).
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("gf-closed-folders") || "[]").length)).toBe(1);
+  await spazio.getByRole("button", { name: "Apri la cartella Spazio" }).click();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("gf-closed-folders") || "[]").length)).toBe(0);
+  await expect.poll(() => page.locator(".src-row").count()).toBe(before);
+
   // Interessi e parole silenziate.
   await tab(page, "Interessi");
   await page.getByLabel("Nuovo interesse").fill("Luna");

@@ -10,18 +10,18 @@
 
 ## Versions and series
 
-Versions are numbered `MAJOR.MINOR.PATCH` ([semver](https://semver.org)) and are listed, with what's new, in the [CHANGELOG](../../CHANGELOG.md) and in the [GitHub releases](https://github.com/TehMaat/galactic-feed/releases). While the version starts with `0.` the app is young: new features come with minor versions (0.18, 0.19…), fixes with patch versions (0.19.1).
+Versions are numbered `MAJOR.MINOR.PATCH` ([semver](https://semver.org)) and are listed, with what's new, in the [CHANGELOG](../../CHANGELOG.md) and in the [GitHub releases](https://github.com/TehMaat/galactic-feed/releases). While the version starts with `0.` the app is young: new features come with minor versions (0.19, 0.20…), fixes with patch versions (0.20.1).
 
 The images are on GitHub Container Registry, `ghcr.io/tehmaat/galactic-feed`, for amd64, arm64 and armv7:
 
 | Image tag | What you get |
 |---|---|
-| `0.19` (recommended) | The 0.19 series with all its fixes |
-| `0.19.0` | Exactly that version, without updates |
+| `0.20` (recommended) | The 0.20 series with all its fixes |
+| `0.20.0` | Exactly that version, without updates |
 | `latest` | The latest change on the main branch, even before a release |
 | `sha-xxxxxxx` | A specific commit |
 
-Test versions, like `0.19.0-rc.1`, only have their own tag and are marked as pre-releases on GitHub.
+Test versions, like `0.20.0-rc.1`, only have their own tag and are marked as pre-releases on GitHub.
 
 ## Upgrading
 
@@ -30,7 +30,7 @@ Test versions, like `0.19.0-rc.1`, only have their own tag and are marked as pre
   <img alt="For fixes in the same series pull and up are enough; for a new series you read the CHANGELOG, copy the data, change the number in docker-compose.yml and then pull and up. The database updates itself and the installed apps get the new version" src="../img/diagrams/upgrade.en-light.svg">
 </picture>
 
-**Fixes in the series you use** (for example from 0.19.0 to 0.19.1), in the `docker-compose.yml` folder:
+**Fixes in the series you use** (for example from 0.20.0 to 0.20.1), in the `docker-compose.yml` folder:
 
 ```bash
 docker compose pull
@@ -40,11 +40,11 @@ docker compose pull
 docker compose up -d
 ```
 
-**A new series** (for example from 0.18 to 0.19):
+**A new series** (for example from 0.19 to 0.20):
 
 1. Read what changes in the [CHANGELOG](../../CHANGELOG.md), above all «Upgrade notes» («Da sapere per aggiornare» up to 0.19).
 2. Make a [copy of the data](#copying-the-data).
-3. In `docker-compose.yml` change the image number (`ghcr.io/tehmaat/galactic-feed:0.19`).
+3. In `docker-compose.yml` change the image number (`ghcr.io/tehmaat/galactic-feed:0.20`).
 4. Repeat the two commands above.
 
 The database updates itself at start. The version in use is in **Impostazioni → Informazioni** (Settings → About); the app installed on phones moves to the new version by itself (see [The app on your phone](phone-app.md#updates-of-the-installed-app)).
