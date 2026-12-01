@@ -108,3 +108,18 @@
 @media (prefers-reduced-motion: reduce) {
   .has-glide::before, .bar { transition: none; animation: none; }
 }
+
+/* ---------- Filtri del Notiziario (#127, seconda parte) ----------
+   La scelta scivola fra i preset; l'elenco nuovo entra dal lato del preset scelto. */
+.preset-row.has-glide { position: relative; }
+.preset-row.has-glide::before { border-radius: 999px; background: var(--ink); }
+.preset-row.has-glide > .chip[aria-pressed="true"] { background: transparent; border-color: transparent; box-shadow: none; }
+.stack[data-enter="right"] { animation: list-from-right 0.32s var(--vt-spring) both; }
+.stack[data-enter="left"] { animation: list-from-left 0.32s var(--vt-spring) both; }
+@keyframes list-from-right { from { opacity: 0; transform: translate3d(14%, 0, 0); } }
+@keyframes list-from-left { from { opacity: 0; transform: translate3d(-14%, 0, 0); } }
+
+/* ---------- Fonti: filtri che stringono l'elenco (#127, terza parte) ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .stack[data-enter] { animation: none; }
+}

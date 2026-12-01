@@ -1,5 +1,6 @@
 <script>
   import { slide } from "svelte/transition";
+  import { flip } from "svelte/animate";
   import Icon from "../components/Icon.svelte";
   import { api } from "../lib/api.js";
   import { t, tn } from "../lib/i18n.svelte.js";
@@ -58,6 +59,18 @@
   const isOpen = (key) => country !== null || onlyBroken || !closed.has(key);
   const still = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // Cambiando filtro (fonti guaste, nazione) le fonti che escono si stringono e le altre scorrono al
+  // loro posto (#127). Solo dopo un tocco su un filtro: al caricamento della pagina niente movimento.
+  let moving = $state(false);
+  let movingTimer;
+  function setFilterMoving(apply) {
+    moving = !still;
+    apply();
+    clearTimeout(movingTimer);
+    movingTimer = setTimeout(() => (moving = false), 500);
+  }
+  const rowMotion = $derived(moving ? 260 : 0);
+
   function subtitle(s) {
     if (s.status === "pending") return t("In attesa del primo controllo");
     if (s.error) return `${s.error.replace(/\.$/, "")} · ${since(s.error_since)}`;
@@ -111,7 +124,7 @@
   </header>
 
   {#if broken}
-    <button type="button" class="banner fonti-banner" aria-pressed={onlyBroken} onclick={() => (onlyBroken = !onlyBroken)}>
+    <button type="button" class="banner fonti-banner" aria-pressed={onlyBroken} onclick={() => setFilterMoving(() => (onlyBroken = !onlyBroken))}>
       <Icon name="alert" />
       <span>
         <b>{tn(broken, "1 fonte non funziona.", "{n} fonti non funzionano.")}</b>
@@ -122,9 +135,9 @@
 
   {#if countries.length > 1}
     <div class="chips fonti-countries" role="toolbar" aria-label={t("Nazioni delle fonti")}>
-      <button type="button" class="chip" aria-pressed={country === null} onclick={() => (country = null)}>{t("Tutte")}<span class="n">{data.sources.length}</span></button>
+      <button type="button" class="chip" aria-pressed={country === null} onclick={() => setFilterMoving(() => (country = null))}>{t("Tutte")}<span class="n">{data.sources.length}</span></button>
       {#each countries as [code, n] (code)}
-        <button type="button" class="chip" aria-pressed={country === code} onclick={() => (country = country === code ? null : code)}><span class="chip-flag">{flag(code)}</span>{countryName(code)}<span class="n">{n}</span></button>
+        <button type="button" class="chip" aria-pressed={country === code} onclick={() => setFilterMoving(() => (country = country === code ? null : code))}><span class="chip-flag">{flag(code)}</span>{countryName(code)}<span class="n">{n}</span></button>
       {/each}
     </div>
   {/if}
@@ -139,7 +152,7 @@
 
   {#each groups as g (g.key)}
     {@const open = isOpen(g.key)}
-    {@const unread = g.sources.reduce((n, s) => n + s.unread, 0)}
+    <div class="folder-group" transition:slide={{ duration: rowMotion }} animate:flip={{ duration: rowMotion }}>
     <div class="group-label folder-head">
       <button type="button" class="group-toggle" aria-expanded={open} onclick={() => toggleFolder(g.key)}
         aria-label={open ? t("Chiudi la cartella {name}", { name: g.folder?.name ?? t("Senza cartella") }) : t("Apri la cartella {name}", { name: g.folder?.name ?? t("Senza cartella") })}>
@@ -150,14 +163,15 @@
       {#if g.folder}
         <button type="button" class="group-edit icon-only" onclick={() => openSheet("folder", g.folder)} aria-label={t("Modifica la cartella {name}", { name: g.folder.name })} title={t("Modifica")}><Icon name="edit" /></button>
       {/if}
-      <span class="group-count">{open ? "" : tn(g.sources.length, "1 fonte", "{n} fonti") + " · "}{tn(unread, "1 non letto", "{n} non letti")}</span>
+      <!-- Solo il numero delle fonti, così il nome della cartella ha spazio. -->
+      <span class="group-count" title={tn(g.sources.length, "1 fonte", "{n} fonti")} aria-label={tn(g.sources.length, "1 fonte", "{n} fonti")}>{g.sources.length}</span>
     </div>
     {#if open}
       <div class="folder-body" transition:slide={{ duration: still ? 0 : 200 }}>
         {#if g.sources.length}
           <div class="list">
             {#each g.sources as s (s.id)}
-              <div class="src-row" class:is-broken={isBroken(s)} role="button" tabindex="0" aria-label={isBroken(s) ? t("Fonte {name}, non funziona", { name: s.title }) : t("Fonte {name}", { name: s.title })} onclick={() => openSheet("source", s)} onkeydown={(e) => key(e, () => openSheet("source", s))}>
+              <div class="src-row" class:is-broken={isBroken(s)} transition:slide={{ duration: rowMotion }} animate:flip={{ duration: rowMotion }} role="button" tabindex="0" aria-label={isBroken(s) ? t("Fonte {name}, non funziona", { name: s.title }) : t("Fonte {name}", { name: s.title })} onclick={() => openSheet("source", s)} onkeydown={(e) => key(e, () => openSheet("source", s))}>
                 <SourceIcon source={s} color={sourceColor(s, foldersById())} cls="src-av" />
                 <span class="src-text">
                   <span class="src-name">{s.title}</span>
@@ -175,6 +189,7 @@
         {/if}
       </div>
     {/if}
+    </div>
   {/each}
 
   <div class="list mt">
