@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <!-- «Signal lost» page (#141), res/raw/server_error.html. -->
+    <string name="server_error_lang">en</string>
+    <string name="server_error_title">Signal lost.</string>
+    <string name="server_error_subtitle">Your server isn\'t answering</string>
+    <string name="server_error_label">Server</string>
+    <string name="server_error_message">Check that you\'re connected to the internet. If the connection works, the server may be off or the address may no longer be the right one.</string>
+    <string name="server_error_retry">Retry</string>
+    <string name="server_error_auto_one">Retrying by itself in 1 second</string>
+    <string name="server_error_auto_many" formatted="false">Retrying by itself in %s seconds</string>
+    <string name="server_error_auto_now">Retrying…</string>
+    <string name="server_change">Change server</string>
+</resources>

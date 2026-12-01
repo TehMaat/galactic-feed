@@ -6,6 +6,14 @@ To upgrade, pull the new image: database changes apply by themselves at start. B
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-12-01
+
+### New
+- **Android app: «Signal lost» page** (#141): when the server doesn't answer, the app shows a page in its own style, with the starry sky, the server's address, **Retry** and **Change server**, instead of Android's box with a technical error. It also retries by itself (after 5, 10, 20, then every 30 seconds) and right away when the network comes back. In Italian or English, following the phone's language.
+
+### Upgrade notes
+- The example `docker-compose.yml` now uses `:0.27`: if you have `:0.26`, change the number to get the new features (with `:0.26` you only get the fixes of 0.26).
+
 ## [0.26.1] - 2026-12-01
 
 ### Fixed

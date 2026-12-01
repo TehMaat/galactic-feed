@@ -4,8 +4,15 @@
     <string name="title_activity_main">Galactic Feed</string>
     <string name="package_name">io.github.tehmaat.galacticfeed</string>
     <string name="custom_url_scheme">io.github.tehmaat.galacticfeed</string>
-    <string name="server_error_title">Server non raggiungibile</string>
-    <string name="server_error_message">Non riesco ad aprire %1$s (%2$s). Controlla la connessione o l\'indirizzo.</string>
+    <!-- Pagina «Segnale perso» (#141), res/raw/server_error.html. -->
+    <string name="server_error_lang">it</string>
+    <string name="server_error_title">Segnale perso.</string>
+    <string name="server_error_subtitle">Il tuo server non risponde</string>
+    <string name="server_error_label">Server</string>
+    <string name="server_error_message">Controlla di essere connesso a internet. Se la connessione va, il server potrebbe essere spento o l\'indirizzo non è più quello giusto.</string>
     <string name="server_error_retry">Riprova</string>
+    <string name="server_error_auto_one">Riprovo da solo tra 1 secondo</string>
+    <string name="server_error_auto_many" formatted="false">Riprovo da solo tra %s secondi</string>
+    <string name="server_error_auto_now">Riprovo…</string>
     <string name="server_change">Cambia server</string>
 </resources>
