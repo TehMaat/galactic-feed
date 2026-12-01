@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
 """Catalogo delle testate di Cerca (#93): trova e controlla i feed.
 
-    python3 scripts/catalog.py risolvi            # trova feed e icona delle testate che non li hanno
-    python3 scripts/catalog.py risolvi --tutte    # li ricerca per tutte le testate
+    python3 scripts/catalog.py risolvi            # trova feed e icona delle testate senza feed o con il feed guasto
+    python3 scripts/catalog.py risolvi --tutte    # li ricontrolla per tutte le testate
     python3 scripts/catalog.py controlla          # ricontrolla i feed e segna quelli che non rispondono
     python3 scripts/catalog.py conta              # quante testate, con feed, senza, guaste
 
 Usa la stessa ricerca dei feed dell'app (backend/app/feeds/discovery.py), quindi serve la rete: lo fa
 girare il workflow «Catalogo» su GitHub. Scrive in backend/app/feeds/catalog.json i campi feed, icon,
 checked e broken (con il motivo in error); nome, sito, nazione, lingua e argomento si scrivono a mano.
+
+Feed scritti a mano (#138): per i giornali che dalla home non dicono il loro feed, l'indirizzo si scrive
+nel campo feed. risolvi lo controlla per primo e cerca dal sito solo se non risponde con un feed
+valido; finché non passa il controllo la testata resta segnata broken e non compare in Cerca.
 """
 
 from __future__ import annotations
@@ -63,6 +67,14 @@ async def resolve_one(http, outlet: dict) -> None:
     from app.feeds.net import FetchError
     from app.feeds.private import is_private_feed
 
+    # Prima il feed che c'è già (scritto a mano o trovato prima): se funziona si tiene.
+    if outlet.get("feed") and not is_private_feed(outlet["feed"]) and await check_one(http, outlet):
+        if not outlet.get("icon"):
+            try:
+                outlet["icon"] = await find_icon(http, {"url": outlet["feed"], "site_url": outlet["site"], "kind": "rss"})
+            except Exception:  # noqa: BLE001 - l'icona è facoltativa
+                pass
+        return
     try:
         candidates = [c for c in await discover(http, outlet["site"]) if not is_private_feed(c.url)]
         if not candidates:
@@ -146,7 +158,7 @@ def main(argv: list[str]) -> int:
         print(count(outlets))
         return 0
     if args.cmd == "risolvi":
-        todo = [o for o in outlets if args.tutte or not o.get("feed")]
+        todo = [o for o in outlets if args.tutte or not o.get("feed") or o.get("broken")]
         print(f"Cerco il feed di {len(todo)} testate…")
         asyncio.run(run(resolve_one, todo))
         write(data, outlets)
