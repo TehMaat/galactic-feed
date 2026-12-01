@@ -232,3 +232,31 @@ test("accesso", async ({ browser }) => {
   await shot(page, "accesso-telefono-scuro");
   await page.context().close();
 });
+
+// La pagina «Segnale perso» dell'app Android (#141): la stessa res/raw/server_error.html che riempie
+// MainActivity.java, con i testi italiani di strings.xml e un server inventato.
+test("app Android: segnale perso", async ({ browser }) => {
+  const res = path.resolve(here, "..", "..", "app-android", "android", "app", "src", "main", "res");
+  const strings = Object.fromEntries(
+    [...fs.readFileSync(path.join(res, "values", "strings.xml"), "utf8").matchAll(/<string name="([^"]+)"[^>]*>([^<]*)<\/string>/g)]
+      .map(([, k, v]) => [k, v.replace(/\\'/g, "'")]),
+  );
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  const font = (name) => fs.readFileSync(path.join(res, "raw", name)).toString("base64");
+  const version = fs.readFileSync(path.resolve(here, "..", "..", "VERSION"), "utf8").trim();
+  const fill = {
+    lang: "it", title: esc(strings.server_error_title), subtitle: esc(strings.server_error_subtitle),
+    label: esc(strings.server_error_label), server: "notizie.example.org", text: esc(strings.server_error_message),
+    retry: esc(strings.server_error_retry), change: esc(strings.server_change), auto_one: strings.server_error_auto_one,
+    auto_many: strings.server_error_auto_many, auto_now: strings.server_error_auto_now, version, delay: "12",
+    font_display: font("font_display.woff2"), font_italic: font("font_italic.woff2"),
+  };
+  const html = fs.readFileSync(path.join(res, "raw", "server_error.html"), "utf8").replace(/\{\{(\w+)\}\}/g, (m, k) => fill[k] ?? m);
+  for (const [scheme, tone] of [["dark", "scuro"], ["light", "chiaro"]]) {
+    const page = await newPage(browser, PHONE, scheme);
+    await page.setContent(html);
+    await expect(page.getByRole("heading", { name: "Segnale perso." })).toBeVisible();
+    await shot(page, `app-segnale-perso-telefono-${tone}`);
+    await page.context().close();
+  }
+});
