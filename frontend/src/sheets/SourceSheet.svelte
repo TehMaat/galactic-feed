@@ -1,4 +1,5 @@
 <script>
+  import { t, tn } from "../lib/i18n.svelte.js";
   // Dettagli di una fonte: stato, errori, nome, cartella, intervallo; aggiorna o smetti di seguire.
   import Icon from "../components/Icon.svelte";
   import Sheet from "../components/Sheet.svelte";
@@ -31,7 +32,7 @@
   });
 
   // ---- Tag (#17) ----
-  const otherTags = $derived(data.tags.filter((t) => !source?.tags?.some((x) => x.id === t.id)));
+  const otherTags = $derived(data.tags.filter((tag) => !source?.tags?.some((x) => x.id === tag.id)));
 
   async function setTags(names, message) {
     tagBusy = true;
@@ -53,12 +54,12 @@
     const name = newTag.trim();
     if (!name) return;
     newTag = "";
-    if (source.tags.some((t) => t.name.toLowerCase() === name.toLowerCase())) return;
-    setTags([...source.tags.map((t) => t.name), name], `Tag #${name} aggiunto`);
+    if (source.tags.some((tag) => tag.name.toLowerCase() === name.toLowerCase())) return;
+    setTags([...source.tags.map((tag) => tag.name), name], t("Tag #{name} aggiunto", { name }));
   }
 
   function removeTag(tag) {
-    setTags(source.tags.filter((t) => t.id !== tag.id).map((t) => t.name), `Tag #${tag.name} tolto`);
+    setTags(source.tags.filter((x) => x.id !== tag.id).map((x) => x.name), t("Tag #{name} tolto", { name: tag.name }));
   }
 
   async function suggestTags() {
@@ -67,7 +68,7 @@
       const r = await api(`/sources/${source.id}/tags/suggest`, { method: "POST" });
       source = r.source;
       await loadSources();
-      toast(r.added.length ? `Proposti: ${r.added.map((n) => "#" + n).join(", ")}` : "Nessun tag nuovo da proporre");
+      toast(r.added.length ? t("Proposti: {tags}", { tags: r.added.map((n) => "#" + n).join(", ") }) : t("Nessun tag nuovo da proporre"));
     } catch (err) {
       toast(err.message);
     } finally {
@@ -76,13 +77,13 @@
   }
 
   // ---- Nazione (#20) ----
-  const LANGUAGES = { it: "italiano", en: "inglese", fr: "francese", de: "tedesco", es: "spagnolo", pt: "portoghese", nl: "olandese" };
+  const LANGUAGES = { it: t("italiano"), en: t("inglese"), fr: t("francese"), de: t("tedesco"), es: t("spagnolo"), pt: t("portoghese"), nl: t("olandese") };
   const countryChoices = $derived(source?.country && !COUNTRIES.includes(source.country) ? [source.country, ...COUNTRIES] : COUNTRIES);
   const countryValue = $derived(source ? (source.country_origin === "user" ? (source.country ?? "") : "__auto") : "__auto");
 
   function setCountry(value) {
     const country = value === "__auto" ? null : value;
-    const label = country === null ? "Nazione automatica" : country === "" ? "Nessuna nazione" : `Nazione: ${countryName(country)}`;
+    const label = country === null ? t("Nazione automatica") : country === "" ? t("Nessuna nazione") : t("Nazione: {country}", { country: countryName(country) });
     patch({ country }, label);
   }
 
@@ -111,30 +112,30 @@
       return;
     }
     customOpen = false;
-    iconRequest(`/sources/${source.id}/icon`, { method: "PUT", body: { mode } }, mode === "none" ? "Ora mostra le iniziali" : "Icona automatica");
+    iconRequest(`/sources/${source.id}/icon`, { method: "PUT", body: { mode } }, mode === "none" ? t("Ora mostra le iniziali") : t("Icona automatica"));
   }
 
   async function saveCustom(e) {
     e.preventDefault();
     customError = "";
     if (!customUrl.trim()) return;
-    const ok = await iconRequest(`/sources/${source.id}/icon`, { method: "PUT", body: { mode: "custom", url: customUrl.trim() } }, "Icona cambiata");
+    const ok = await iconRequest(`/sources/${source.id}/icon`, { method: "PUT", body: { mode: "custom", url: customUrl.trim() } }, t("Icona cambiata"));
     if (ok) customOpen = false;
   }
 
   function refreshIcon() {
     customOpen = false;
     iconRequest(`/sources/${source.id}/icon/refresh`, { method: "POST" }, (r) =>
-      r.found ? (source.icon_mode === "auto" ? "Icona aggiornata" : "Icona automatica aggiornata: resta quella che hai scelto") : "Nessuna icona trovata sul sito",
+      r.found ? (source.icon_mode === "auto" ? t("Icona aggiornata") : t("Icona automatica aggiornata: resta quella che hai scelto")) : t("Nessuna icona trovata sul sito"),
     );
   }
 
   const iconNote = $derived.by(() => {
     if (!source) return "";
-    if (source.icon_mode === "none") return "Al posto dell'icona ci sono le iniziali.";
-    if (source.icon_mode === "custom") return "Immagine scelta da te: l'aggiornamento automatico non la cambia.";
-    if (source.icon_auto) return "Trovata in automatico sul sito. Si ricontrolla ogni settimana.";
-    return source.icon_checked_at ? "Sul sito non ho trovato un'icona: restano le iniziali." : "La cerco sul sito tra pochi secondi.";
+    if (source.icon_mode === "none") return t("Al posto dell'icona ci sono le iniziali.");
+    if (source.icon_mode === "custom") return t("Immagine scelta da te: l'aggiornamento automatico non la cambia.");
+    if (source.icon_auto) return t("Trovata in automatico sul sito. Si ricontrolla ogni settimana.");
+    return source.icon_checked_at ? t("Sul sito non ho trovato un'icona: restano le iniziali.") : t("La cerco sul sito tra pochi secondi.");
   });
 
   async function patch(body, message) {
@@ -151,7 +152,7 @@
   function saveTitle(e) {
     e?.preventDefault?.();
     if ((title.trim() || "") === (source.custom_title || "")) return;
-    patch({ title: title.trim() }, "Nome aggiornato");
+    patch({ title: title.trim() }, t("Nome aggiornato"));
   }
 
   async function refresh() {
@@ -159,7 +160,7 @@
     try {
       const r = await api(`/sources/${source.id}/refresh`, { method: "POST" });
       source = r.source;
-      toast(r.source.error ? r.source.error : r.new_articles ? `${r.new_articles} articoli nuovi` : "Nessun articolo nuovo");
+      toast(r.source.error ? r.source.error : r.new_articles ? tn(r.new_articles, "1 articolo nuovo", "{n} articoli nuovi") : t("Nessun articolo nuovo"));
       await Promise.all([loadSources(), loadCounts()]);
     } catch (err) {
       toast(err.message);
@@ -169,10 +170,10 @@
   }
 
   async function unfollow() {
-    if (!(await ask("Gli articoli salvati restano nei Salvati.", { title: `Smettere di seguire «${source.title}»?`, action: "Smetti di seguire" }))) return;
+    if (!(await ask(t("Gli articoli salvati restano nei Salvati."), { title: t("Smettere di seguire «{title}»?", { title: source.title }), action: t("Smetti di seguire") }))) return;
     try {
       await api(`/sources/${source.id}`, { method: "DELETE" });
-      toast(`Non segui più ${source.title}`);
+      toast(t("Non segui più {title}", { title: source.title }));
       closeSheet();
       await loadAll();
     } catch (err) {
@@ -182,13 +183,13 @@
 
   const statusText = $derived.by(() => {
     if (!source) return "";
-    if (source.status === "pending") return "Non ancora controllata: il primo controllo arriva entro un minuto.";
-    if (source.error) return `${source.error} Il problema c'è ${since(source.error_since)}; il server riprova da solo, sempre meno spesso.`;
-    return `Funziona. Ultimo controllo ${timeAgoLong(source.last_fetch_at)}.`;
+    if (source.status === "pending") return t("Non ancora controllata: il primo controllo arriva entro un minuto.");
+    if (source.error) return `${source.error} ${t("Il problema c'è {since}; il server riprova da solo, sempre meno spesso.", { since: since(source.error_since) })}`;
+    return t("Funziona. Ultimo controllo {when}.", { when: timeAgoLong(source.last_fetch_at) });
   });
 </script>
 
-<Sheet name="source" title={source?.title || "Fonte"}>
+<Sheet name="source" title={source?.title || t("Fonte")}>
   {#if source}
     <div class="form-stack">
       <div class="status-box" data-status={source.status}>
@@ -196,19 +197,19 @@
         <p>{statusText}</p>
       </div>
 
-      <button type="button" class="btn-primary" onclick={() => showSource(source)}><Icon name="edition" />Mostra gli articoli</button>
+      <button type="button" class="btn-primary" onclick={() => showSource(source)}><Icon name="edition" />{t("Mostra gli articoli")}</button>
 
       <form class="field" onsubmit={saveTitle}>
-        <label for="src-title">Nome</label>
+        <label for="src-title">{t("Nome")}</label>
         <input class="input" id="src-title" bind:value={title} placeholder={source.feed_title || shortUrl(source.url)} onblur={saveTitle} maxlength="120" />
       </form>
 
       <div class="field">
-        <span class="label">Cartella</span>
+        <span class="label">{t("Cartella")}</span>
         <div class="tags">
-          <button type="button" class="tag" aria-pressed={source.folder_id === null} onclick={() => patch({ folder_id: null }, "Fonte senza cartella")}>Nessuna</button>
+          <button type="button" class="tag" aria-pressed={source.folder_id === null} onclick={() => patch({ folder_id: null }, t("Fonte senza cartella"))}>{t("Nessuna")}</button>
           {#each data.folders as f (f.id)}
-            <button type="button" class="tag" aria-pressed={source.folder_id === f.id} onclick={() => patch({ folder_id: f.id }, `Spostata in ${f.name}`)}>
+            <button type="button" class="tag" aria-pressed={source.folder_id === f.id} onclick={() => patch({ folder_id: f.id }, t("Spostata in {name}", { name: f.name }))}>
               <span class="dot" style="--topic-c:{folderColor(f.color)}"></span>{f.name}
             </button>
           {/each}
@@ -216,86 +217,86 @@
       </div>
 
       <div class="field">
-        <span class="label" id="tags-label">Tag</span>
+        <span class="label" id="tags-label">{t("Tag")}</span>
         {#if source.tags.length}
           <div class="tags" role="group" aria-labelledby="tags-label">
-            {#each source.tags as t (t.id)}
-              <button type="button" class="tag" style="--topic-c:{folderColor(t.color)}" aria-label="Togli il tag {t.name}" disabled={tagBusy} onclick={() => removeTag(t)}>
-                <span class="dot" style="--topic-c:{folderColor(t.color)}"></span>{t.name}{#if t.origin === "auto"}<span class="auto">auto</span>{/if}<Icon name="close" />
+            {#each source.tags as tag (tag.id)}
+              <button type="button" class="tag" style="--topic-c:{folderColor(tag.color)}" aria-label={t("Togli il tag {name}", { name: tag.name })} disabled={tagBusy} onclick={() => removeTag(tag)}>
+                <span class="dot" style="--topic-c:{folderColor(tag.color)}"></span>{tag.name}{#if tag.origin === "auto"}<span class="auto">{t("auto")}</span>{/if}<Icon name="close" />
               </button>
             {/each}
           </div>
         {/if}
         {#if otherTags.length}
           <div class="tags">
-            {#each otherTags.slice(0, 10) as t (t.id)}
-              <button type="button" class="tag" disabled={tagBusy} onclick={() => setTags([...source.tags.map((x) => x.name), t.name], `Tag #${t.name} aggiunto`)}><Icon name="plus" />{t.name}</button>
+            {#each otherTags.slice(0, 10) as tag (tag.id)}
+              <button type="button" class="tag" disabled={tagBusy} onclick={() => setTags([...source.tags.map((x) => x.name), tag.name], t("Tag #{name} aggiunto", { name: tag.name }))}><Icon name="plus" />{tag.name}</button>
             {/each}
           </div>
         {/if}
         <form class="add-inline" onsubmit={addTag}>
-          <input bind:value={newTag} placeholder="Nuovo tag" autocomplete="off" aria-label="Nuovo tag per questa fonte" maxlength="30" />
-          <button type="submit" disabled={tagBusy}>Aggiungi</button>
+          <input bind:value={newTag} placeholder={t("Nuovo tag")} autocomplete="off" aria-label={t("Nuovo tag per questa fonte")} maxlength="30" />
+          <button type="submit" disabled={tagBusy}>{t("Aggiungi")}</button>
         </form>
-        <p class="hint">{source.tags.some((t) => t.origin === "auto") ? "I tag «auto» li ha proposti l'app: tienili o toglili, non torneranno." : "Una fonte può avere più tag: li usi come filtri nel Notiziario e per le Edizioni."}
-          <button type="button" class="link-btn" disabled={tagBusy} onclick={suggestTags}>Proponi i tag</button></p>
+        <p class="hint">{source.tags.some((tag) => tag.origin === "auto") ? t("I tag «auto» li ha proposti l'app: tienili o toglili, non torneranno.") : t("Una fonte può avere più tag: li usi come filtri nel Notiziario e per le Edizioni.")}
+          <button type="button" class="link-btn" disabled={tagBusy} onclick={suggestTags}>{t("Proponi i tag")}</button></p>
       </div>
 
       <div class="field">
-        <label for="src-country">Nazione</label>
+        <label for="src-country">{t("Nazione")}</label>
         <select class="input" id="src-country" value={countryValue} onchange={(e) => setCountry(e.target.value)}>
-          <option value="__auto">{(() => { const auto = source.country_admin ?? source.country_auto; return auto ? `${flag(auto)} ${countryName(auto)} (${source.country_admin != null ? "scelta dall'amministratore" : "proposta"})` : "Automatica: non riconosciuta"; })()}</option>
+          <option value="__auto">{(() => { const auto = source.country_admin ?? source.country_auto; return auto ? `${flag(auto)} ${countryName(auto)} (${source.country_admin != null ? t("scelta dall'amministratore") : t("proposta")})` : t("Automatica: non riconosciuta"); })()}</option>
           {#each countryChoices as c (c)}<option value={c}>{flag(c)} {countryName(c)}</option>{/each}
-          <option value="">Nessuna nazione</option>
+          <option value="">{t("Nessuna nazione")}</option>
         </select>
-        <p class="hint">{source.language ? `Lingua: ${LANGUAGES[source.language] || source.language}. ` : ""}Serve per filtrare il Notiziario e per le Edizioni (per esempio «Politica · Italia»). La tua scelta vale solo per te.</p>
+        <p class="hint">{source.language ? `${t("Lingua: {language}.", { language: LANGUAGES[source.language] || source.language })} ` : ""}{t("Serve per filtrare il Notiziario e per le Edizioni (per esempio «Politica · Italia»). La tua scelta vale solo per te.")}</p>
       </div>
 
       <div class="field">
-        <span class="label" id="icon-label">Icona</span>
+        <span class="label" id="icon-label">{t("Icona")}</span>
         <div class="icon-preview">
           <SourceIcon {source} color={sourceColor(source, foldersById())} cls="src-av" />
           <p class="hint">{iconNote}</p>
         </div>
         <div class="tags" role="group" aria-labelledby="icon-label">
-          <button type="button" class="tag" aria-pressed={source.icon_mode === "auto" && !customOpen} disabled={iconBusy} onclick={() => setIconMode("auto")}>Automatica</button>
-          <button type="button" class="tag" aria-pressed={source.icon_mode === "custom" || customOpen} disabled={iconBusy} onclick={() => setIconMode("custom")}>Un'altra immagine</button>
-          <button type="button" class="tag" aria-pressed={source.icon_mode === "none" && !customOpen} disabled={iconBusy} onclick={() => setIconMode("none")}>Iniziali</button>
+          <button type="button" class="tag" aria-pressed={source.icon_mode === "auto" && !customOpen} disabled={iconBusy} onclick={() => setIconMode("auto")}>{t("Automatica")}</button>
+          <button type="button" class="tag" aria-pressed={source.icon_mode === "custom" || customOpen} disabled={iconBusy} onclick={() => setIconMode("custom")}>{t("Un'altra immagine")}</button>
+          <button type="button" class="tag" aria-pressed={source.icon_mode === "none" && !customOpen} disabled={iconBusy} onclick={() => setIconMode("none")}>{t("Iniziali")}</button>
         </div>
         {#if customOpen}
           <form class="form-stack" onsubmit={saveCustom}>
-            <input class="input" type="url" inputmode="url" aria-label="Indirizzo dell'immagine" placeholder="https://esempio.it/logo.png" bind:value={customUrl} autocapitalize="off" spellcheck="false" />
+            <input class="input" type="url" inputmode="url" aria-label={t("Indirizzo dell'immagine")} placeholder={t("https://esempio.it/logo.png")} bind:value={customUrl} autocapitalize="off" spellcheck="false" />
             {#if customError}<p class="form-error" role="alert">{customError}</p>{/if}
-            <button type="submit" class="btn-secondary" disabled={iconBusy || !customUrl.trim()}><Icon name="check" />{iconBusy ? "Controllo l'immagine…" : "Usa questa immagine"}</button>
+            <button type="submit" class="btn-secondary" disabled={iconBusy || !customUrl.trim()}><Icon name="check" />{iconBusy ? t("Controllo l'immagine…") : t("Usa questa immagine")}</button>
           </form>
         {/if}
-        <button type="button" class="btn-secondary" onclick={refreshIcon} disabled={iconBusy}><Icon name="refresh" />{iconBusy && !customOpen ? "Cerco l'icona…" : "Aggiorna icona"}</button>
+        <button type="button" class="btn-secondary" onclick={refreshIcon} disabled={iconBusy}><Icon name="refresh" />{iconBusy && !customOpen ? t("Cerco l'icona…") : t("Aggiorna icona")}</button>
       </div>
 
       <div class="field">
-        <label for="src-interval">Controlla ogni</label>
-        <select class="input" id="src-interval" value={source.interval_min} onchange={(e) => patch({ interval_min: Number(e.target.value) }, `Controllo ogni ${intervalLabel(Number(e.target.value))}`)}>
+        <label for="src-interval">{t("Controlla ogni")}</label>
+        <select class="input" id="src-interval" value={source.interval_min} onchange={(e) => patch({ interval_min: Number(e.target.value) }, t("Controllo ogni {interval}", { interval: intervalLabel(Number(e.target.value)) }))}>
           {#each data.intervals as m}<option value={m}>{intervalLabel(m)}</option>{/each}
         </select>
       </div>
 
       <div class="set-group">
-        <div class="set-row"><span>Tipo</span><span class="val">{KIND_LABEL[source.kind]}</span></div>
-        <div class="set-row"><span>Feed</span><span class="val ellipsis" title={source.url}>{shortUrl(source.url)}</span></div>
+        <div class="set-row"><span>{t("Tipo")}</span><span class="val">{KIND_LABEL[source.kind]}</span></div>
+        <div class="set-row"><span>{t("Feed")}</span><span class="val ellipsis" title={source.url}>{shortUrl(source.url)}</span></div>
         {#if source.site_url}
-          <a class="set-row link" href={source.site_url} target="_blank" rel="noopener noreferrer"><span>Sito</span><span class="val ellipsis">{shortUrl(source.site_url)} ↗</span></a>
+          <a class="set-row link" href={source.site_url} target="_blank" rel="noopener noreferrer"><span>{t("Sito")}</span><span class="val ellipsis">{shortUrl(source.site_url)} ↗</span></a>
         {/if}
-        <div class="set-row"><span>Articoli</span><span class="val">{source.articles} · {source.unread} non letti</span></div>
+        <div class="set-row"><span>{t("Articoli")}</span><span class="val">{source.articles} · {source.unread} {t("non letti")}</span></div>
         {#if source.mostly_partial}
-          <div class="set-row"><span>Testo completo</span><span class="val">Spesso solo estratto</span></div>
+          <div class="set-row"><span>{t("Testo completo")}</span><span class="val">{t("Spesso solo estratto")}</span></div>
         {/if}
       </div>
       {#if source.mostly_partial}
-        <p class="set-note">Il sito di solito non lascia leggere qui il testo completo: lo trovi nell'articolo originale.{session.user?.prefs?.hide_partial ? " Con la tua impostazione questi articoli sono nascosti." : " Puoi nasconderli in Impostazioni → Lettura."}</p>
+        <p class="set-note">{t("Il sito di solito non lascia leggere qui il testo completo: lo trovi nell'articolo originale.")} {session.user?.prefs?.hide_partial ? t("Con la tua impostazione questi articoli sono nascosti.") : t("Puoi nasconderli in Impostazioni → Lettura.")}</p>
       {/if}
 
-      <button type="button" class="btn-secondary" onclick={refresh} disabled={busy}><Icon name="refresh" />{busy ? "Controllo…" : "Controlla adesso"}</button>
-      <button type="button" class="btn-secondary danger" onclick={unfollow}><Icon name="trash" />Smetti di seguire</button>
+      <button type="button" class="btn-secondary" onclick={refresh} disabled={busy}><Icon name="refresh" />{busy ? t("Controllo…") : t("Controlla adesso")}</button>
+      <button type="button" class="btn-secondary danger" onclick={unfollow}><Icon name="trash" />{t("Smetti di seguire")}</button>
     </div>
   {/if}
 </Sheet>
