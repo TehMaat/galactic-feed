@@ -70,6 +70,8 @@ The [Test](../../.github/workflows/test.yml) workflow runs them on every pull re
 
 The interface will be in Italian and English (#116). Every visible text goes through a function of [`frontend/src/lib/i18n.svelte.js`](../../frontend/src/lib/i18n.svelte.js): `t("Italian text")`, with `{name}` placeholders (`t("{n} da leggere", { n })`), `tn(n, "1 notizia", "{n} notizie")` for singular and plural, and `tk("text")` to mark the texts of constants, which are then translated with `t()` when shown. Dates and numbers use `locale()`. The Italian text is the key: the English translation lives in [`frontend/src/lib/i18n/en.js`](../../frontend/src/lib/i18n/en.js). The `frontend/tests/i18n.test.js` test fails if a text has no translation or if the placeholders don't match.
 
+The server works the same way, in [`backend/app/i18n/`](../../backend/app/i18n/): messages stay in Italian in the code and are marked with `tk("Fonte non trovata.")` or `tk("Al massimo {n} orari.", n=MAX_TIMES)`; they are translated in one place, with `tr()`, when they leave towards the app (the error handlers and the texts saved in the database, such as source errors). Notifications, which leave without a request, use `t(text, lang)` with the user's language. The language of a request comes from the app in the `X-Lang` header, or from the `gf_lang` cookie for pages opened without the app. The English translations are in `backend/app/i18n/en.py` and `backend/tests/test_i18n.py` checks them. The log stays in Italian.
+
 ## Versions and releases
 
 <picture>

@@ -22,6 +22,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from .config import Settings
 from .db import get_setting, set_setting
+from .i18n import tk
 
 PREFIX = "instance."
 DEFAULTS_KEY = PREFIX + "user_defaults"
@@ -48,15 +49,15 @@ class Option:
         """Il valore validato, oppure ValueError con un messaggio in italiano."""
         if self.kind == "bool":
             if not isinstance(value, bool):
-                raise ValueError("Valore non valido: serve sì o no.")
+                raise ValueError(tk("Valore non valido: serve sì o no."))
             return value
         if self.kind == "timezone":
             if not isinstance(value, str) or not valid_timezone(value.strip()):
-                raise ValueError("Fuso orario sconosciuto: scrivilo come Europe/Rome.")
+                raise ValueError(tk("Fuso orario sconosciuto: scrivilo come Europe/Rome."))
             return value.strip()
         if isinstance(value, bool) or not isinstance(value, int) or value not in self.choices:
             choices = ", ".join(str(c) for c in self.choices)
-            raise ValueError(f"Valore non valido: scegli tra {choices} {self.unit}.")
+            raise ValueError(tk("Valore non valido: scegli tra {choices} {unit}.", choices=choices, unit=self.unit))
         return value
 
     def parse(self, stored: str) -> Any:
@@ -169,7 +170,7 @@ class Instance:
         """Salva i valori scelti dall'amministratore (tutti o nessuno). None torna a variabile d'ambiente o predefinito."""
         unknown = [k for k in changes if k not in OPTIONS]
         if unknown:
-            raise ValueError(f"Impostazione sconosciuta: {unknown[0]}.")
+            raise ValueError(tk("Impostazione sconosciuta: {name}.", name=unknown[0]))
         checked = {k: None if v is None else OPTIONS[k].check(v) for k, v in changes.items()}
         with conn:
             for key, value in checked.items():

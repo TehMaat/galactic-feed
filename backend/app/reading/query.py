@@ -12,6 +12,7 @@ import sqlite3
 from dataclasses import dataclass, field, replace
 
 from .text import normalize
+from ..i18n import tk
 
 VIEWS = ("tutti", "perte", "nonletti", "video", "salvati")
 # Articoli di cui si ha solo l'estratto del feed: il sito non lascia leggere il resto
@@ -39,11 +40,11 @@ def check_filter_keys(values) -> list[str]:
         if key.startswith("c:"):
             key = key.upper().replace("C:", "c:", 1)
         if not FILTER_KEY_RE.match(key):
-            raise ValueError(f"Filtro non valido: {key}")
+            raise ValueError(tk("Filtro non valido: {key}", key=key))
         if key not in out:
             out.append(key)
     if len(out) > MAX_FILTER_KEYS:
-        raise ValueError("Troppi filtri insieme.")
+        raise ValueError(tk("Troppi filtri insieme."))
     return out
 
 

@@ -15,6 +15,7 @@ from ..db import now
 from ..deps import User, current_user, get_db
 from ..reading import tagging
 from .folders import COLORS
+from ..i18n import tk
 
 router = APIRouter(prefix="/api/tags", tags=["tag"])
 
@@ -24,9 +25,9 @@ MAX_TAGS = 100
 def clean_tag(value: str) -> str:
     value = " ".join((value or "").split())
     if not value:
-        raise ValueError("Dai un nome al tag.")
+        raise ValueError(tk("Dai un nome al tag."))
     if len(value) > 30:
-        raise ValueError("Il nome del tag può avere al massimo 30 caratteri.")
+        raise ValueError(tk("Il nome del tag può avere al massimo 30 caratteri."))
     return value
 
 
@@ -63,7 +64,7 @@ def tags_by_source(conn: sqlite3.Connection, user_id: int, subscription_ids: lis
 def _get_tag(conn: sqlite3.Connection, user_id: int, tag_id: int) -> sqlite3.Row:
     row = conn.execute("SELECT * FROM tags WHERE id = ? AND user_id = ?", (tag_id, user_id)).fetchone()
     if row is None:
-        raise HTTPException(status_code=404, detail="Tag non trovato.")
+        raise HTTPException(status_code=404, detail=tk("Tag non trovato."))
     return row
 
 
@@ -86,9 +87,9 @@ class NewTag(BaseModel):
 @router.post("", status_code=201)
 def create_tag(body: NewTag, user: User = Depends(current_user), conn: sqlite3.Connection = Depends(get_db)):
     if conn.execute("SELECT COUNT(*) FROM tags WHERE user_id = ?", (user.id,)).fetchone()[0] >= MAX_TAGS:
-        raise HTTPException(status_code=422, detail=f"Puoi avere al massimo {MAX_TAGS} tag.")
+        raise HTTPException(status_code=422, detail=tk("Puoi avere al massimo {n} tag.", n=MAX_TAGS))
     if conn.execute("SELECT 1 FROM tags WHERE user_id = ? AND name = ?", (user.id, body.name)).fetchone():
-        raise HTTPException(status_code=409, detail="Hai già un tag con questo nome.")
+        raise HTTPException(status_code=409, detail=tk("Hai già un tag con questo nome."))
     with conn:
         tag_id = tagging.tag_id_for(conn, user.id, body.name)
         if body.color in COLORS:
@@ -110,7 +111,7 @@ class TagPatch(BaseModel):
     @classmethod
     def _color(cls, v: str | None) -> str | None:
         if v is not None and v not in COLORS:
-            raise ValueError("Colore non valido.")
+            raise ValueError(tk("Colore non valido."))
         return v
 
 
@@ -128,7 +129,7 @@ def update_tag(tag_id: int, body: TagPatch, user: User = Depends(current_user), 
                 # Un tag rinominato è una scelta dell'utente: le fonti che lo hanno lo tengono.
                 conn.execute("UPDATE source_tags SET origin = 'user' WHERE tag_id = ? AND origin = 'auto'", (tag_id,))
     except sqlite3.IntegrityError:
-        raise HTTPException(status_code=409, detail="Hai già un tag con questo nome: per metterli insieme usa «Unisci».")
+        raise HTTPException(status_code=409, detail=tk("Hai già un tag con questo nome: per metterli insieme usa «Unisci»."))
     return _payload(conn, user.id)
 
 
@@ -153,7 +154,7 @@ class Merge(BaseModel):
 def merge(tag_id: int, body: Merge, user: User = Depends(current_user), conn: sqlite3.Connection = Depends(get_db)):
     """Unisce due tag: le fonti del primo passano al secondo, poi il primo sparisce."""
     if tag_id == body.into:
-        raise HTTPException(status_code=422, detail="Scegli un tag diverso.")
+        raise HTTPException(status_code=422, detail=tk("Scegli un tag diverso."))
     _get_tag(conn, user.id, tag_id)
     _get_tag(conn, user.id, body.into)
     with conn:

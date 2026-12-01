@@ -22,6 +22,7 @@ from .. import oidc
 from ..db import now
 from ..deps import AppContext, User, current_user, get_ctx, get_db, load_session_user
 from .common import start_session
+from ..i18n import tk, tr
 
 log = logging.getLogger("galactic_feed.oidc")
 router = APIRouter(prefix="/api", tags=["accesso con provider"])
@@ -36,6 +37,7 @@ def _cookie_args(request: Request) -> dict:
 
 def _back(request: Request, ctx: AppContext, **params) -> RedirectResponse:
     """Torna all'app; senza parametri all'inizio, altrimenti con l'esito (?oidc_error=… o ?oidc_linked=1)."""
+    params = {k: tr(v) for k, v in params.items()}
     url = "/" + ("?" + urlencode(params, quote_via=quote) if params else "")
     resp = RedirectResponse(url, status_code=303)
     resp.delete_cookie(STATE_COOKIE, **_cookie_args(request))
@@ -50,12 +52,12 @@ async def start(
     """Manda il browser al provider. Con link=1 collega l'account del provider all'utente collegato."""
     cfg = oidc.load(conn, ctx.secret)
     if not cfg.ready:
-        raise HTTPException(status_code=404, detail="L'accesso con il provider non è configurato.")
+        raise HTTPException(status_code=404, detail=tk("L'accesso con il provider non è configurato."))
     link_user = None
     if link:
         user = load_session_user(request, conn, ctx)
         if user is None:
-            return _back(request, ctx, oidc_error="Per collegare un account devi prima entrare.")
+            return _back(request, ctx, oidc_error=tk("Per collegare un account devi prima entrare."))
         link_user = user.id
     try:
         doc = await oidc.discover(cfg.issuer)
@@ -151,8 +153,8 @@ def _find_user(conn: sqlite3.Connection, cfg: oidc.OIDCConfig, ctx: AppContext, 
     if user_id is None:
         if not cfg.auto_create:
             raise oidc.OIDCError(
-                "Il tuo account del provider non è collegato a nessun utente di Galactic Feed. "
-                "Chiedi un invito all'amministratore, poi collega l'account dalle Impostazioni."
+                tk("Il tuo account del provider non è collegato a nessun utente di Galactic Feed. "
+                   "Chiedi un invito all'amministratore, poi collega l'account dalle Impostazioni.")
             )
         username = _username_from(claims, conn)
         display = " ".join(str(claims.get("name") or username).split())[:60] or username
@@ -184,18 +186,18 @@ async def callback(
     conn: sqlite3.Connection = Depends(get_db), ctx: AppContext = Depends(get_ctx),
 ):
     if error:
-        return _back(request, ctx, oidc_error=f"Il provider non ha concesso l'accesso: {error_description or error}.")
+        return _back(request, ctx, oidc_error=tk("Il provider non ha concesso l'accesso: {error}.", error=error_description or error))
     cookie = request.cookies.get(STATE_COOKIE, "")
     if not state or not cookie or not secrets.compare_digest(state, cookie):
-        return _back(request, ctx, oidc_error="Accesso non valido o scaduto: riprova dall'inizio.")
+        return _back(request, ctx, oidc_error=tk("Accesso non valido o scaduto: riprova dall'inizio."))
     with conn:
         row = conn.execute("SELECT * FROM oidc_states WHERE state_hash = ?", (oidc.state_hash(state),)).fetchone()
         conn.execute("DELETE FROM oidc_states WHERE state_hash = ?", (oidc.state_hash(state),))
     if row is None or now() - row["created_at"] > oidc.STATE_SECONDS or not code:
-        return _back(request, ctx, oidc_error="Accesso non valido o scaduto: riprova dall'inizio.")
+        return _back(request, ctx, oidc_error=tk("Accesso non valido o scaduto: riprova dall'inizio."))
     cfg = oidc.load(conn, ctx.secret)
     if not cfg.ready:
-        return _back(request, ctx, oidc_error="L'accesso con il provider è stato spento.")
+        return _back(request, ctx, oidc_error=tk("L'accesso con il provider è stato spento."))
     try:
         doc = await oidc.discover(cfg.issuer)
         tokens = await oidc.exchange_code(doc, cfg, code, row["verifier"], oidc.redirect_uri(ctx.settings.public_url))
@@ -211,7 +213,7 @@ async def callback(
                 "SELECT user_id FROM user_identities WHERE issuer = ? AND subject = ?", (issuer, str(claims["sub"]))
             ).fetchone()
             if taken and taken["user_id"] != row["link_user_id"]:
-                raise oidc.OIDCError("Questo account del provider è già collegato a un altro utente.")
+                raise oidc.OIDCError(tk("Questo account del provider è già collegato a un altro utente."))
             if not taken:
                 _add_identity(conn, row["link_user_id"], issuer, claims)
             return _back(request, ctx, oidc_linked="1")
@@ -221,7 +223,7 @@ async def callback(
         return _back(request, ctx, oidc_error=exc.message)
     user = conn.execute("SELECT disabled FROM users WHERE id = ?", (user_id,)).fetchone()
     if user["disabled"]:
-        return _back(request, ctx, oidc_error="Questo account è disattivato. Chiedi all'amministratore.")
+        return _back(request, ctx, oidc_error=tk("Questo account è disattivato. Chiedi all'amministratore."))
     _sync_admin(conn, cfg, user_id, claims)
     with conn:
         conn.execute(
@@ -256,11 +258,11 @@ def my_identities(user: User = Depends(current_user), conn: sqlite3.Connection =
 def unlink(identity_id: int, user: User = Depends(current_user), conn: sqlite3.Connection = Depends(get_db), ctx: AppContext = Depends(get_ctx)):
     rows = conn.execute("SELECT id FROM user_identities WHERE user_id = ?", (user.id,)).fetchall()
     if identity_id not in {r["id"] for r in rows}:
-        raise HTTPException(status_code=404, detail="Account collegato non trovato.")
+        raise HTTPException(status_code=404, detail=tk("Account collegato non trovato."))
     has_password = conn.execute("SELECT password_hash FROM users WHERE id = ?", (user.id,)).fetchone()["password_hash"] != UNUSABLE_PASSWORD
     cfg = oidc.load(conn, ctx.secret)
     if len(rows) == 1 and (not has_password or not oidc.password_login_allowed(cfg)):
-        raise HTTPException(status_code=409, detail="È il tuo unico modo per entrare: scollegandolo non potresti più accedere.")
+        raise HTTPException(status_code=409, detail=tk("È il tuo unico modo per entrare: scollegandolo non potresti più accedere."))
     with conn:
         conn.execute("DELETE FROM user_identities WHERE id = ?", (identity_id,))
     return my_identities(user, conn)

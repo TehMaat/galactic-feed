@@ -15,6 +15,7 @@ from ..deps import AppContext, User, current_user, get_ctx, get_db, user_from_ro
 from ..reading import edition
 from ..reading.matching import recompute_user
 from .common import Prefs, check_password, clean_display_name, prefs_with_defaults, user_payload
+from ..i18n import tk
 
 router = APIRouter(prefix="/api/me", tags=["profilo"])
 avatars = APIRouter(prefix="/api/avatars", tags=["profilo"])
@@ -41,6 +42,7 @@ def me(user: User = Depends(current_user)):
 
 
 class PrefsPatch(BaseModel):
+    lang: str | None = None
     theme: str | None = None
     dark_style: str | None = None
     light_style: str | None = None
@@ -140,7 +142,7 @@ def change_password(
     # Chi è stato creato dal provider OIDC non ha ancora una password: la sceglie senza quella attuale.
     no_password = row["password_hash"] == "!oidc"
     if not no_password and not ctx.passwords.verify(row["password_hash"], body.current):
-        raise HTTPException(status_code=403, detail="La password attuale non è corretta.")
+        raise HTTPException(status_code=403, detail=tk("La password attuale non è corretta."))
     with conn:
         conn.execute("UPDATE users SET password_hash = ? WHERE id = ?", (ctx.passwords.hash(body.new), user.id))
         # Gli altri dispositivi devono rientrare con la nuova password; questo resta collegato.
@@ -177,7 +179,7 @@ def end_session(session_id: int, user: User = Depends(current_user), conn: sqlit
     with conn:
         cur = conn.execute("DELETE FROM sessions WHERE id = ? AND user_id = ?", (session_id, user.id))
     if cur.rowcount == 0:
-        raise HTTPException(status_code=404, detail="Dispositivo non trovato.")
+        raise HTTPException(status_code=404, detail=tk("Dispositivo non trovato."))
     return {"ok": True}
 
 
@@ -191,12 +193,12 @@ def set_avatar(body: AvatarBody, user: User = Depends(current_user), conn: sqlit
     try:
         data = base64.b64decode(raw, validate=True)
     except ValueError:
-        raise HTTPException(status_code=422, detail="La foto non è leggibile.")
+        raise HTTPException(status_code=422, detail=tk("La foto non è leggibile."))
     if len(data) > AVATAR_MAX_BYTES:
-        raise HTTPException(status_code=413, detail="La foto è troppo grande: scegline una più piccola.")
+        raise HTTPException(status_code=413, detail=tk("La foto è troppo grande: scegline una più piccola."))
     kind = _image_type(data)
     if kind is None:
-        raise HTTPException(status_code=422, detail="Usa una foto JPEG, PNG o WebP.")
+        raise HTTPException(status_code=422, detail=tk("Usa una foto JPEG, PNG o WebP."))
     with conn:
         conn.execute(
             "UPDATE users SET avatar = ?, avatar_type = ?, avatar_v = avatar_v + 1 WHERE id = ?", (data, kind, user.id)
@@ -218,7 +220,7 @@ def get_avatar(user_id: int, _: User = Depends(current_user), conn: sqlite3.Conn
     """La foto di un utente dell'istanza (per esempio in Amministrazione). L'indirizzo cambia a ogni foto nuova."""
     row = conn.execute("SELECT avatar, avatar_type FROM users WHERE id = ?", (user_id,)).fetchone()
     if row is None or row["avatar"] is None:
-        raise HTTPException(status_code=404, detail="Nessuna foto.")
+        raise HTTPException(status_code=404, detail=tk("Nessuna foto."))
     return Response(
         content=bytes(row["avatar"]),
         media_type=row["avatar_type"] or "image/jpeg",

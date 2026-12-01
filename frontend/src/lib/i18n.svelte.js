@@ -12,7 +12,11 @@ export const i18n = $state({ lang: "it" });
 /** Cambia la lingua dell'interfaccia (e l'attributo lang della pagina). */
 export function setLang(lang) {
   i18n.lang = LANGS.includes(lang) ? lang : "it";
-  if (typeof document !== "undefined") document.documentElement.lang = i18n.lang;
+  if (typeof document !== "undefined") {
+    document.documentElement.lang = i18n.lang;
+    // Anche per le pagine che il server apre senza l'app (il ritorno dal provider OIDC).
+    document.cookie = `gf_lang=${i18n.lang}; path=/; max-age=31536000; SameSite=Lax`;
+  }
 }
 
 /** La lingua del browser, se è una di quelle dell'app: serve come valore iniziale. */

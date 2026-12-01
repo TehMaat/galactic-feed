@@ -21,6 +21,7 @@ from fastapi.responses import Response
 
 from ..deps import AppContext, User, current_user, get_ctx
 from ..feeds.net import FetchError, fetch, image_type
+from ..i18n import tk
 
 router = APIRouter(prefix="/api", tags=["immagini"])
 
@@ -67,14 +68,14 @@ def proxy_images_in_html(secret: bytes, content: str) -> str:
 async def image(u: str, s: str, _: User = Depends(current_user), ctx: AppContext = Depends(get_ctx)):
     # Il parametro k=icon (icone delle fonti) serve solo al service worker: qui non cambia nulla.
     if not hmac.compare_digest(sign(ctx.secret, u), s):
-        raise HTTPException(status_code=403, detail="Indirizzo dell'immagine non valido.")
+        raise HTTPException(status_code=403, detail=tk("Indirizzo dell'immagine non valido."))
     try:
         got = await fetch(ctx.http, u, accept="image/avif,image/webp,image/*;q=0.8", max_bytes=MAX_IMAGE_BYTES)
     except FetchError as exc:
         raise HTTPException(status_code=502, detail=exc.message)
     kind = image_type(got.content, got.content_type)
     if kind is None:
-        raise HTTPException(status_code=415, detail="Il file non è un'immagine supportata.")
+        raise HTTPException(status_code=415, detail=tk("Il file non è un'immagine supportata."))
     return Response(
         content=got.content,
         media_type=kind,

@@ -16,6 +16,7 @@ from .config import Settings
 from .db import Database, now
 from .hooks import Hooks
 from .security import SESSION_COOKIE, SESSION_TOUCH_SECONDS, Passwords, RateLimiter, new_setup_code, token_hash
+from .i18n import tk
 
 log = logging.getLogger("galactic_feed")
 
@@ -175,11 +176,11 @@ def current_user(
 ) -> User:
     user = load_session_user(request, conn, ctx)
     if user is None:
-        raise HTTPException(status_code=401, detail="Accesso richiesto: entra con il tuo account.")
+        raise HTTPException(status_code=401, detail=tk("Accesso richiesto: entra con il tuo account."))
     return user
 
 
 def require_admin(user: User = Depends(current_user)) -> User:
     if not user.is_admin:
-        raise HTTPException(status_code=403, detail="Solo l'amministratore può farlo.")
+        raise HTTPException(status_code=403, detail=tk("Solo l'amministratore può farlo."))
     return user

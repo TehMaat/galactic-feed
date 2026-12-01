@@ -12,10 +12,11 @@ from ..db import iso, now
 from ..deps import AppContext, get_ctx, get_db, user_from_row
 from ..security import new_token, token_hash
 from .common import NewAccount, check_password, start_session, user_payload
+from ..i18n import tk
 
 router = APIRouter(prefix="/api/invites", tags=["inviti"])
 
-INVALID = "Questo link non è valido, è già stato usato oppure è scaduto. Chiedi un nuovo link all'amministratore."
+INVALID = tk("Questo link non è valido, è già stato usato oppure è scaduto. Chiedi un nuovo link all'amministratore.")
 LINK_PATHS = {"invite": "invito", "reset": "reimposta"}
 
 
@@ -112,7 +113,7 @@ def accept(
         data = AcceptInvite(**body)
         exists = conn.execute("SELECT 1 FROM users WHERE username = ?", (data.username,)).fetchone()
         if exists:
-            raise HTTPException(status_code=409, detail="Questo nome utente è già preso: scegline un altro.")
+            raise HTTPException(status_code=409, detail=tk("Questo nome utente è già preso: scegline un altro."))
         try:
             with conn:
                 # Il nuovo account parte con le preferenze scelte dall'amministratore (tema, colore, font…).
@@ -125,7 +126,7 @@ def accept(
                 if not _consume(conn, row["id"], user_id):
                     raise HTTPException(status_code=404, detail=INVALID)
         except sqlite3.IntegrityError:
-            raise HTTPException(status_code=409, detail="Questo nome utente è già preso: scegline un altro.")
+            raise HTTPException(status_code=409, detail=tk("Questo nome utente è già preso: scegline un altro."))
     else:
         data = AcceptReset(**body)
         user_id = row["target_user_id"]
@@ -138,7 +139,7 @@ def accept(
 
     user_row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
     if user_row["disabled"]:
-        raise HTTPException(status_code=403, detail="Questo account è disattivato. Chiedi all'amministratore.")
+        raise HTTPException(status_code=403, detail=tk("Questo account è disattivato. Chiedi all'amministratore."))
     # Chi crea l'account (o sceglie la password) su questo dispositivo resta collegato, come con «Ricordami».
     start_session(request, response, conn, ctx, user_id, remember=True)
     return {"user": user_payload(user_from_row(user_row))}

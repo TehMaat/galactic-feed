@@ -27,6 +27,7 @@ How the code is made. The starting proposal was approved on 31/10/2026; the init
 | `backend/app/reading/` | matching (interests and muted words), presets (ready-made groups), tagging (suggested tags), dedupe (duplicates), query, edition and schedule (Editions) |
 | `backend/app/ai/` | Configuration, providers (Ollama/OpenAI, Anthropic), AI filter, summaries |
 | `backend/app/push/` | Web Push (VAPID, encryption) and notification rules |
+| `backend/app/i18n/` | Language of the server texts (errors, notifications, default names): `tk()`, `t()`, `tr()` and `en.py` with the English translations |
 | `backend/app/hooks.py` | Hooks between the parts: new articles, Edition ready |
 | `backend/tests/` | pytest, with fake feeds and sites: no calls to the Internet |
 | `frontend/src/styles/` | `base.css` and `app.css` taken from the mockup |

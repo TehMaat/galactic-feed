@@ -13,10 +13,11 @@ from ..db import now
 from ..deps import AppContext, get_ctx, get_db, load_session_user, user_from_row
 from ..security import SESSION_COOKIE, token_hash
 from .common import NewAccount, clear_session_cookie, client_ip, set_session_cookie, start_session, user_payload
+from ..i18n import tk, tr
 
 router = APIRouter(prefix="/api/auth", tags=["accesso"])
 
-TOO_MANY = "Troppi tentativi sbagliati. Riprova tra qualche minuto."
+TOO_MANY = tk("Troppi tentativi sbagliati. Riprova tra qualche minuto.")
 
 
 def users_exist(conn: sqlite3.Connection) -> bool:
@@ -39,7 +40,7 @@ def state(
         "user": user_payload(user) if user else None,
         "version": VERSION,
         # Accesso con il provider (#22): pulsante «Entra con …» e se il modulo con la password resta.
-        "oidc": {"enabled": cfg.ready, "label": cfg.label, "password_login": oidc.password_login_allowed(cfg)},
+        "oidc": {"enabled": cfg.ready, "label": tr(cfg.label), "password_login": oidc.password_login_allowed(cfg)},
     }
 
 
@@ -57,7 +58,7 @@ def setup(
 ):
     """Crea il primo account, che è l'amministratore. Serve il codice scritto nel log."""
     if users_exist(conn):
-        raise HTTPException(status_code=409, detail="L'amministratore esiste già: entra con il tuo account.")
+        raise HTTPException(status_code=409, detail=tk("L'amministratore esiste già: entra con il tuo account."))
     ip_key = "setup:" + client_ip(request)
     if ctx.login_limiter.blocked(ip_key):
         raise HTTPException(status_code=429, detail=TOO_MANY)
@@ -65,7 +66,7 @@ def setup(
         ctx.login_limiter.fail(ip_key)
         raise HTTPException(
             status_code=403,
-            detail="Codice di primo avvio non corretto. Lo trovi nel log del server (docker compose logs galactic-feed).",
+            detail=tk("Codice di primo avvio non corretto. Lo trovi nel log del server (docker compose logs galactic-feed)."),
         )
     ts = now()
     try:
@@ -76,9 +77,9 @@ def setup(
                 (body.username, body.display_name or body.username, ctx.passwords.hash(body.password), ts),
             )
     except sqlite3.IntegrityError:
-        raise HTTPException(status_code=409, detail="L'amministratore esiste già: entra con il tuo account.")
+        raise HTTPException(status_code=409, detail=tk("L'amministratore esiste già: entra con il tuo account."))
     if cur.rowcount == 0:
-        raise HTTPException(status_code=409, detail="L'amministratore esiste già: entra con il tuo account.")
+        raise HTTPException(status_code=409, detail=tk("L'amministratore esiste già: entra con il tuo account."))
     ctx.clear_setup_code()
     start_session(request, response, conn, ctx, cur.lastrowid, remember=True)
     row = conn.execute("SELECT * FROM users WHERE id = ?", (cur.lastrowid,)).fetchone()
@@ -102,7 +103,7 @@ def login(
 ):
     cfg = oidc.load(conn, ctx.secret)
     if not oidc.password_login_allowed(cfg):
-        raise HTTPException(status_code=403, detail=f"L'accesso con password è spento: usa «{cfg.label}».")
+        raise HTTPException(status_code=403, detail=tk("L'accesso con password è spento: usa «{label}».", label=cfg.label))
     username = body.username.strip()
     keys = ("login-ip:" + client_ip(request), "login-user:" + username.lower())
     if ctx.login_limiter.blocked(*keys):
@@ -110,9 +111,9 @@ def login(
     row = conn.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
     if not ctx.passwords.verify(row["password_hash"] if row else None, body.password):
         ctx.login_limiter.fail(*keys)
-        raise HTTPException(status_code=401, detail="Nome utente o password non corretti.")
+        raise HTTPException(status_code=401, detail=tk("Nome utente o password non corretti."))
     if row["disabled"]:
-        raise HTTPException(status_code=403, detail="Questo account è disattivato. Chiedi all'amministratore.")
+        raise HTTPException(status_code=403, detail=tk("Questo account è disattivato. Chiedi all'amministratore."))
     ctx.login_limiter.reset(keys[1])
     if ctx.passwords.needs_rehash(row["password_hash"]):
         with conn:

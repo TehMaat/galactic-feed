@@ -18,12 +18,13 @@ from ..reading import query
 from ..reading.query import VIEWS, ArticleFilter
 from .common import prefs_with_defaults
 from .images import proxied, proxy_images_in_html, source_icon
+from ..i18n import tk
 
 router = APIRouter(prefix="/api/articles", tags=["articoli"])
 
 PAGE_SIZE = 30
 WORDS_PER_MINUTE = 220
-NOT_FOUND = "Articolo non trovato."
+NOT_FOUND = tk("Articolo non trovato.")
 
 
 def make_filter(
@@ -41,15 +42,15 @@ def make_filter(
     unread: bool = False,
 ) -> ArticleFilter:
     if view not in VIEWS:
-        raise HTTPException(status_code=422, detail="Filtro sconosciuto.")
+        raise HTTPException(status_code=422, detail=tk("Filtro sconosciuto."))
     if country is not None and not (len(country) == 2 and country.isalpha()):
-        raise HTTPException(status_code=422, detail="Nazione non valida.")
+        raise HTTPException(status_code=422, detail=tk("Nazione non valida."))
     f = ArticleFilter(view=view, source=source, tag=tag, country=country.upper() if country else None, q=q or "", show_muted=show_muted)
     if folder == "none":
         f.no_folder = True
     elif folder:
         if not folder.isdigit():
-            raise HTTPException(status_code=422, detail="Cartella non valida.")
+            raise HTTPException(status_code=422, detail=tk("Cartella non valida."))
         f.folder = int(folder)
     prefs = prefs_with_defaults(user.prefs)
     f.dedupe = bool(prefs["dedupe"])
@@ -93,7 +94,7 @@ def _cursor(raw: str | None) -> tuple[int, int] | None:
         a, b = raw.split(":")
         return int(a), int(b)
     except ValueError:
-        raise HTTPException(status_code=422, detail="Cursore non valido.")
+        raise HTTPException(status_code=422, detail=tk("Cursore non valido."))
 
 
 def item_payload(row: sqlite3.Row, secret: bytes, others: list[dict] | None = None) -> dict:
@@ -315,7 +316,7 @@ def mark_read(body: MarkRead, user: User = Depends(current_user), conn: sqlite3.
         try:
             f.before = int(datetime.fromisoformat(body.before.replace("Z", "+00:00")).timestamp())
         except ValueError:
-            raise HTTPException(status_code=422, detail="Data non valida.")
+            raise HTTPException(status_code=422, detail=tk("Data non valida."))
     f.view = "nonletti" if f.view == "tutti" else f.view
     cte, params = query.visible_cte(user.id, f)
     ts = now()

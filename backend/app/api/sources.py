@@ -22,6 +22,7 @@ from ..reading.query import PARTIAL_SQL
 from .folders import check_folder
 from .images import proxied_icon, source_icon
 from .tags import set_source_tags, tags_by_source
+from ..i18n import tk, tr
 
 router = APIRouter(prefix="/api/sources", tags=["fonti"])
 
@@ -40,7 +41,7 @@ def check_interval(value: int | None, ctx: AppContext | None = None) -> int:
     if value is None:
         return default_interval(ctx) if ctx else 30
     if value not in INTERVALS:
-        raise HTTPException(status_code=422, detail="Intervallo non valido: scegli tra 15 minuti e 24 ore.")
+        raise HTTPException(status_code=422, detail=tk("Intervallo non valido: scegli tra 15 minuti e 24 ore."))
     return value
 
 
@@ -144,7 +145,7 @@ def source_payload(row: sqlite3.Row, secret: bytes, tags: list[dict] | None = No
         "folder_id": row["folder_id"],
         "interval_min": row["interval_min"],
         "status": source_status(row),
-        "error": row["error_message"],
+        "error": tr(row["error_message"]),
         "error_since": iso(row["error_since"]),
         "last_status": row["last_status"],
         "last_fetch_at": iso(row["last_fetch_at"]),
@@ -195,7 +196,7 @@ def country_info(row: sqlite3.Row) -> dict:
 def get_source(conn: sqlite3.Connection, user_id: int, source_id: int) -> sqlite3.Row:
     row = conn.execute(SOURCE_SELECT + " WHERE s.id = ? AND s.user_id = ?", (source_id, user_id)).fetchone()
     if row is None:
-        raise HTTPException(status_code=404, detail="Fonte non trovata.")
+        raise HTTPException(status_code=404, detail=tk("Fonte non trovata."))
     return row
 
 
@@ -277,7 +278,7 @@ async def add_source(
         (user.id, url),
     ).fetchone()
     if existing:
-        raise HTTPException(status_code=409, detail="Segui già questa fonte.")
+        raise HTTPException(status_code=409, detail=tk("Segui già questa fonte."))
 
     with conn:
         feed_id, created = ensure_feed(conn, url)
@@ -287,11 +288,11 @@ async def add_source(
         if not outcome.ok:
             with conn:
                 remove_feed_if_orphan(conn, feed_id)
-            raise HTTPException(status_code=422, detail=f"Non riesco ad aggiungere questa fonte. {outcome.error}")
+            raise HTTPException(status_code=422, detail=tk("Non riesco ad aggiungere questa fonte. {error}", error=outcome.error))
     with conn:
         source_id = subscribe(conn, user.id, feed_id, body.folder_id, title, interval)
     if source_id is None:
-        raise HTTPException(status_code=409, detail="Segui già questa fonte.")
+        raise HTTPException(status_code=409, detail=tk("Segui già questa fonte."))
     # Tag proposti subito, dagli articoli appena scaricati (se l'utente li vuole).
     if tagging.wants_auto_tags(conn, user.id):
         tagging.apply_suggestions(conn, source_id)
@@ -318,7 +319,7 @@ def check_country(v: str | None) -> str | None:
         return None
     v = v.strip().upper()
     if v and not (len(v) == 2 and v.isalpha()):
-        raise ValueError("Nazione non valida: usa il codice di due lettere, per esempio IT.")
+        raise ValueError(tk("Nazione non valida: usa il codice di due lettere, per esempio IT."))
     return v
 
 
@@ -392,7 +393,7 @@ async def set_icon(
         if not await check_image(ctx.http, custom):
             raise HTTPException(
                 status_code=422,
-                detail="A questo indirizzo non trovo un'immagine utilizzabile (PNG, JPEG, GIF, WebP, AVIF o ICO, al massimo 1 MB).",
+                detail=tk("A questo indirizzo non trovo un'immagine utilizzabile (PNG, JPEG, GIF, WebP, AVIF o ICO, al massimo 1 MB)."),
             )
     with conn:
         conn.execute(
