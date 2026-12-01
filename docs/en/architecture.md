@@ -30,7 +30,7 @@ How the code is made. The starting proposal was approved on 31/10/2026; the init
 | `backend/app/hooks.py` | Hooks between the parts: new articles, Edition ready |
 | `backend/tests/` | pytest, with fake feeds and sites: no calls to the Internet |
 | `frontend/src/styles/` | `base.css` and `app.css` taken from the mockup |
-| `frontend/src/lib/` | API client, state, generative covers, offline queue |
+| `frontend/src/lib/` | API client, state, generative covers, offline queue; `i18n.svelte.js` and `i18n/en.js` for the translations |
 | `frontend/src/views/` | Today, Sources, Interests, Saved, Settings, Administration, Sign-in, First start, Invitation |
 | `frontend/src/components/` | Card, Row, Reader, Sheet, Page (pages with an index), Confirm (the app's confirmations), TabBar, Chips, Toast |
 | `frontend/src/sw.js` | Service worker |

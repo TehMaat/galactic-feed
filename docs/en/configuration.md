@@ -89,5 +89,6 @@ Everything is in `/data` (or in the `DATA_DIR` folder):
 | `galactic-feed.db` (with `-wal` and `-shm`) | The SQLite database: users, sources, articles, preferences |
 | `secret.key` | The key that encrypts the secrets in the database (AI key, OIDC client secret). Without it, those secrets must be entered again |
 | `vapid.pem` | The push notification key. If you lose it, every device must turn them on again |
+| `cache/icons/` | Source icons, kept for 7 days so they show up at once. You can delete it: they download again by themselves |
 
 How to copy and restore them is in [Upgrading and backup](upgrade-and-backup.md#copying-the-data).

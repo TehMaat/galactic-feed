@@ -4,6 +4,7 @@
   // lettura, etichette o ora: l'ora di pubblicazione è nell'articolo aperto.
   import { cover } from "../lib/art.js";
   import { sourceColor } from "../lib/format.js";
+  import { t } from "../lib/i18n.svelte.js";
   import { foldersById, openArticle, setSaved, ui } from "../lib/store.svelte.js";
   import Icon from "./Icon.svelte";
   import SourceIcon from "./SourceIcon.svelte";
@@ -36,11 +37,11 @@
   tabindex="0"
   onclick={open}
   onkeydown={key}
-  aria-label={article.read ? article.title : `${article.title}, da leggere`}
+  aria-label={article.read ? article.title : t("{title}, da leggere", { title: article.title })}
 >
   <div class="card-media">
     <img class="card-img" {src} alt="" decoding="async" loading="lazy" onerror={() => (failed = true)} />
-    {#if !article.read}<span class="unread-dot" title="Da leggere"></span>{/if}
+    {#if !article.read}<span class="unread-dot" title={t("Da leggere")}></span>{/if}
     <span class="src-pill">
       <SourceIcon source={article.source} color={sourceColor(article.source, foldersById())} />
       <span>{article.source.title}</span>
@@ -55,7 +56,7 @@
       class="save-btn"
       class:is-on={article.saved}
       aria-pressed={article.saved}
-      aria-label={article.saved ? "Rimuovi dai salvati" : "Salva"}
+      aria-label={article.saved ? t("Rimuovi dai salvati") : t("Salva")}
       onclick={toggleSave}
       onkeydown={(e) => e.stopPropagation()}
     >

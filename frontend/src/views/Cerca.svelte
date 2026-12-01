@@ -5,6 +5,7 @@
   import SourceIcon from "../components/SourceIcon.svelte";
   import { tallyText } from "../lib/filters.js";
   import { sourceColor } from "../lib/format.js";
+  import { t } from "../lib/i18n.svelte.js";
   import { addOutlet, changeFilter, data, foldersById, loadSearch, search, switchTab, toast } from "../lib/store.svelte.js";
 
   let { active } = $props();
@@ -37,7 +38,8 @@
       adding = null;
     }
   }
-  const outletSub = (o) => [o.domain, o.origin === "instance" ? "già su questo server" : ""].filter(Boolean).join(" · ");
+  // Una lista sola: non si dice se la testata è già su questo server o nel catalogo (#93).
+  const outletSub = (o) => o.domain;
 
   function showSourceNews(s) {
     changeFilter({ scope: "tutte", unread: false, inc: [`s:${s.id}`], exc: [] });
@@ -84,13 +86,13 @@
       </div>
     {/if}
     {#if search.outlets.length}
-      <p class="lbl">Da aggiungere</p>
-      <div class="set-group glass-group outlets" role="list" aria-label="Testate da aggiungere">
+      <p class="lbl">{t("Da aggiungere")}</p>
+      <div class="set-group glass-group outlets" role="list" aria-label={t("Testate da aggiungere")}>
         {#each search.outlets as o (o.feed || o.site)}
           <div class="set-row outlet-row" role="listitem">
             <SourceIcon source={{ title: o.name, icon: o.icon }} color="var(--accent)" />
             <span class="outlet-t"><b>{o.name}</b><small>{outletSub(o)}</small></span>
-            <button type="button" class="icon-btn outlet-add" aria-label="Aggiungi {o.name}" title="Aggiungi" disabled={adding === o} onclick={() => add(o)}><Icon name="plus" /></button>
+            <button type="button" class="icon-btn outlet-add" aria-label={t("Aggiungi {name}", { name: o.name })} title={t("Aggiungi")} disabled={adding === o} onclick={() => add(o)}><Icon name="plus" /></button>
           </div>
         {/each}
       </div>

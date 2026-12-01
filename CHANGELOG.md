@@ -9,12 +9,18 @@ To upgrade, pull the new image: database changes apply by themselves at start. B
 ## [0.20.0] - 2026-12-01
 
 ### New
-- **Documentation in English**: README and every page of the docs in English and Italian, with a banner, the diagrams in both languages and a new logo (#114, #115).
-- **License**: Galactic Feed is released under the [AGPL-3.0](LICENSE) (#108).
 - **Find outlets to add in Search** (#93): from the second letter, Search also shows newspapers, agencies and magazines you can add, with the favicon on the left and a **+** on the right. They come from the outlets other people already follow on your server (without saying who) and from a catalogue of about a thousand outlets that ships with the app. Outlets you already follow and private feeds (with a key in the address, a user name and password, or a login) never appear.
+- **Source icons show up at once** (#93): a source you just added gets its icon right away instead of after half a minute, and the server keeps the icons for 7 days, so Search and the source list don't wait for the sites again.
 
 ### Upgrade notes
 - The example `docker-compose.yml` now uses `:0.20`: if you have `:0.19`, change the number to get the new features (with `:0.19` you only get the fixes of 0.19).
+
+## [0.19.1] - 2026-12-01
+
+### New
+- The interface is getting ready for English (#116): every text of the app shell and of the shared components (reader, Editions, statistics, filters) now goes through the translations. Nothing changes yet: the app stays in Italian until the language can be chosen in the Settings.
+- **Documentation in English**: README and every page of the docs in English and Italian, with a banner, the diagrams in both languages and a new logo (#114, #115).
+- **License**: Galactic Feed is released under the [AGPL-3.0](LICENSE) (#108).
 
 ## [0.19.0] – 2026-11-30
 

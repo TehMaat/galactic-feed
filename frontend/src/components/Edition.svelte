@@ -3,6 +3,7 @@
   // piano e sezioni per cartella. Si legge nel lettore: sopra Oggi sul telefono, a destra sul computer.
   import { paintStars } from "../lib/art.js";
   import { folderColor, nextRun } from "../lib/format.js";
+  import { locale, t, tk, tn } from "../lib/i18n.svelte.js";
   import { deleteEditionIssue, editEditionConfig, edition, foldersById, openArticle, session, ui } from "../lib/store.svelte.js";
   import Icon from "./Icon.svelte";
   import SourceMeta from "./SourceMeta.svelte";
@@ -11,7 +12,7 @@
   let stars = $state();
   const ed = $derived(edition.data);
   const schedule = $derived(edition.schedule);
-  const MODES = { parole: "parole chiave", ai: "AI", entrambi: "parole chiave e AI" };
+  const MODES = { parole: tk("parole chiave"), ai: tk("AI"), entrambi: tk("parole chiave e AI") };
 
   $effect(() => {
     if (stars && ed) paintStars(stars, ed.number + 200);
@@ -19,13 +20,13 @@
 
   function greeting(iso) {
     const h = new Date(iso).getHours();
-    if (h < 13) return "Buongiorno.";
-    if (h < 18) return "Buon pomeriggio.";
-    return "Buonasera.";
+    if (h < 13) return t("Buongiorno.");
+    if (h < 18) return t("Buon pomeriggio.");
+    return t("Buonasera.");
   }
 
   function longDate(iso) {
-    return new Intl.DateTimeFormat("it-IT", { weekday: "long", day: "numeric", month: "long" }).format(new Date(iso));
+    return new Intl.DateTimeFormat(locale(), { weekday: "long", day: "numeric", month: "long" }).format(new Date(iso));
   }
 
   function key(e, id) {
@@ -37,23 +38,23 @@
 
   const color = (a) => foldersById()[a.source.folder_id]?.color || "indaco";
   const total = $derived(ed ? (ed.hero ? 1 : 0) + ed.sections.reduce((n, s) => n + s.items.length, 0) : 0);
-  const mode = $derived(MODES[session.user?.prefs?.ai_mode || "parole"]);
-  const kicker = $derived(ed ? `${ed.name} · ${total === 1 ? "1 notizia" : `${total} notizie`}` : "");
+  const mode = $derived(t(MODES[session.user?.prefs?.ai_mode || "parole"]));
+  const kicker = $derived(ed ? `${ed.name} · ${tn(total, "1 notizia", "{n} notizie")}` : "");
 </script>
 
 {#if ed}
-  <section class="masthead" aria-label="Edizione">
+  <section class="masthead" aria-label={t("Edizione")}>
     <canvas class="stars" bind:this={stars} aria-hidden="true"></canvas>
     <p class="mast-kicker">{kicker}</p>
-    <h2 class="mast-title">{greeting(ed.created_at)}<br />Ecco cosa conta oggi.</h2>
+    <h2 class="mast-title">{greeting(ed.created_at)}<br />{t("Ecco cosa conta oggi.")}</h2>
     <p class="mast-date">{longDate(ed.created_at)}</p>
     <div class="mast-stats">
-      <div><b>{ed.stats.sources}</b><span>fonti</span></div>
-      <div><b>{ed.stats.new}</b><span>nuovi</span></div>
-      <div class="is-star"><b>{ed.stats.selected}</b><span>per te</span></div>
-      <div><b>{ed.stats.hidden}</b><span>nascosti</span></div>
+      <div><b>{ed.stats.sources}</b><span>{t("fonti")}</span></div>
+      <div><b>{ed.stats.new}</b><span>{t("nuovi")}</span></div>
+      <div class="is-star"><b>{ed.stats.selected}</b><span>{t("per te")}</span></div>
+      <div><b>{ed.stats.hidden}</b><span>{t("nascosti")}</span></div>
     </div>
-    <p class="mast-foot">{schedule?.next_at ? `Prossima ${nextRun(schedule.next_at, schedule.timezone)}` : "Nessuna uscita in programma"} · filtri: {mode}</p>
+    <p class="mast-foot">{schedule?.next_at ? t("Prossima {when}", { when: nextRun(schedule.next_at, schedule.timezone) }) : t("Nessuna uscita in programma")} · {t("filtri: {mode}", { mode })}</p>
   </section>
 
   {#if ed.hero}
@@ -62,7 +63,7 @@
       aria-label={a.title} onclick={() => openArticle(a.id)} onkeydown={(e) => key(e, a.id)}>
       <Thumb article={a} color={color(a)} wide />
       <div class="hero-body">
-        <div class="hero-label"><span class="count">In primo piano</span></div>
+        <div class="hero-label"><span class="count">{t("In primo piano")}</span></div>
         <h3 class="hero-title">{a.title}</h3>
         {#if a.excerpt}<p class="excerpt clamp-2">{a.excerpt}</p>{/if}
         <SourceMeta article={a} />
@@ -92,17 +93,17 @@
   <div class="edition-end">
     <Icon name="check" />
     {#if total}
-      <b>Sei in pari</b><span>{ed.stats.selected} notizie scelte tra {ed.stats.new}. Il resto è nel Notiziario.</span>
+      <b>{t("Sei in pari")}</b><span>{t("{selected} notizie scelte tra {total}. Il resto è nel Notiziario.", { selected: ed.stats.selected, total: ed.stats.new })}</span>
     {:else}
-      <b>Niente di nuovo</b><span>Dall'edizione precedente non sono arrivate notizie.</span>
+      <b>{t("Niente di nuovo")}</b><span>{t("Dall'edizione precedente non sono arrivate notizie.")}</span>
     {/if}
   </div>
   <div class="edition-actions">
-    {#if ed.config_id}<button type="button" class="btn-secondary small" onclick={() => editEditionConfig(ed.config_id)}><Icon name="sliders" />Modifica l'Edizione</button>{/if}
-    <button type="button" class="btn-secondary small danger" onclick={() => deleteEditionIssue(ed)}><Icon name="trash" />Elimina questa uscita</button>
+    {#if ed.config_id}<button type="button" class="btn-secondary small" onclick={() => editEditionConfig(ed.config_id)}><Icon name="sliders" />{t("Modifica l'Edizione")}</button>{/if}
+    <button type="button" class="btn-secondary small danger" onclick={() => deleteEditionIssue(ed)}><Icon name="trash" />{t("Elimina questa uscita")}</button>
   </div>
 {:else if edition.error}
-  <div class="empty"><Icon name="alert" /><h3>Non riesco a caricare l'Edizione</h3><p>{edition.error}</p></div>
+  <div class="empty"><Icon name="alert" /><h3>{t("Non riesco a caricare l'Edizione")}</h3><p>{edition.error}</p></div>
 {:else}
-  <p class="loading">Apro l'Edizione…</p>
+  <p class="loading">{t("Apro l'Edizione…")}</p>
 {/if}

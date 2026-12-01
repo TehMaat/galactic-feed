@@ -89,5 +89,6 @@ Tutto sta in `/data` (o nella cartella di `DATA_DIR`):
 | `galactic-feed.db` (con `-wal` e `-shm`) | Il database SQLite: utenti, fonti, articoli, preferenze |
 | `secret.key` | La chiave che cifra i segreti nel database (chiave dell'AI, client secret OIDC). Senza questa, quei segreti vanno reinseriti |
 | `vapid.pem` | La chiave delle notifiche push. Se la perdi, ogni dispositivo deve riaccenderle |
+| `cache/icons/` | Le icone delle fonti, tenute 7 giorni perché compaiano subito. Si può cancellare: si riscaricano da sole |
 
 Come copiarli e ripristinarli è in [Aggiornare e backup](upgrade-and-backup.md#copia-dei-dati).

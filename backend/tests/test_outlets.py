@@ -105,12 +105,14 @@ def test_search_instance_and_catalog(admin, app, fake_catalog):
     names = [o["name"] for o in found]
     # La testata dell'istanza prima, poi il catalogo; niente privati, niente guasti; chi la segue non si dice.
     assert names[0] == "Gazzetta della Luna"
-    assert found[0]["origin"] == "instance" and found[0]["feed"] == "https://gazzetta-luna.example.org/feed"
+    assert found[0]["feed"] == "https://gazzetta-luna.example.org/feed"
+    # Da dove arriva una testata (server o catalogo) non si dice.
+    assert all("origin" not in o for o in found)
     assert "Gazzetta di Esempiopoli" in names
     assert "Gazzetta Segreta" not in names and "Gazzetta Privata" not in names and "Gazzetta Guasta" not in names
     assert all("users" not in o and "followers" not in o for o in found)
     catalog_item = next(o for o in found if o["name"] == "Gazzetta di Esempiopoli")
-    assert catalog_item["origin"] == "catalog" and catalog_item["feed"] == "https://gazzetta.example.org/rss.xml"
+    assert catalog_item["feed"] == "https://gazzetta.example.org/rss.xml"
     assert catalog_item["icon"].startswith("/api/")
 
     # Chi la segue già non la vede fra quelle da aggiungere.
@@ -130,3 +132,37 @@ def test_catalog_hides_site_already_followed(admin, app, fake_catalog):
         conn.execute("UPDATE feeds SET site_url = ? WHERE url = ?", ("https://gazzetta.example.org", "https://gazzetta.example.org/altro.xml"))
     names = [o["name"] for o in admin.get("/api/sources/search", params={"q": "esempiopoli"}).json()["outlets"]]
     assert "Gazzetta di Esempiopoli" not in names
+
+
+def test_added_outlet_gets_catalog_icon_at_once(admin, app, fake_catalog, monkeypatch):
+    """Aggiunta dal catalogo, la fonte ha subito l'icona del catalogo, senza aspettare lo scheduler."""
+    import httpx
+    import respx
+
+    from samples import RSS_EXCERPT
+
+    data = json.loads(fake_catalog.read_text())
+    data["outlets"][0]["icon"] = "https://gazzetta.example.org/icona.png"
+    fake_catalog.write_text(json.dumps(data))
+    with respx.mock(assert_all_called=False) as web:
+        web.get("https://gazzetta.example.org/rss.xml").mock(
+            return_value=httpx.Response(200, text=RSS_EXCERPT, headers={"content-type": "application/rss+xml"})
+        )
+        r = admin.post("/api/sources", json={"url": "https://gazzetta.example.org/rss.xml", "title": "Gazzetta di Esempiopoli"})
+    assert r.status_code == 201, r.text
+    assert r.json()["source"]["icon"]
+
+
+def test_icon_proxy_keeps_icons_on_the_server(admin, app):
+    import httpx
+    import respx
+
+    from app.api.images import proxied_icon
+
+    png = bytes.fromhex("89504e470d0a1a0a0000000d4948445200000001000000010806000000")
+    url = proxied_icon(app.state.ctx.secret, "https://icone.example.org/favicon.png")
+    with respx.mock(assert_all_called=False) as web:
+        route = web.get("https://icone.example.org/favicon.png").mock(return_value=httpx.Response(200, content=png, headers={"content-type": "image/png"}))
+        assert admin.get(url).status_code == 200
+        assert admin.get(url).status_code == 200
+    assert route.call_count == 1

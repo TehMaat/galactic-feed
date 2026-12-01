@@ -6,6 +6,7 @@
   // schermo e rientra tornando su, come le barre delle sezioni (#36).
   import { api } from "../lib/api.js";
   import { barsAfterScroll } from "../lib/bars.js";
+  import { t, tk } from "../lib/i18n.svelte.js";
   import { shortcutFor } from "../lib/keys.js";
   import { explainDedupe } from "../lib/help.js";
   import { isAvailableOffline, overlay } from "../lib/offline.js";
@@ -74,7 +75,7 @@
         if (!cancelled) {
           article = null;
           error = err.status === 0 && !ui.online
-            ? "Questo articolo non è sul dispositivo: lo puoi leggere quando torna la rete. Gli articoli salvati e quelli già letti restano disponibili anche offline."
+            ? t("Questo articolo non è sul dispositivo: lo puoi leggere quando torna la rete. Gli articoli salvati e quelli già letti restano disponibili anche offline.")
             : err.message;
         }
       })
@@ -118,12 +119,12 @@
     if (!article) return;
     setRead(listed(article.id) || article, false);
     article.read = false;
-    toast("Segnato come non letto");
+    toast(t("Segnato come non letto"));
     closeReader();
   }
 
   // Dimensioni del testo, dalla più piccola alla più grande.
-  const SIZES = [...TEXT_SIZES].sort((a, b) => a - b).map((v) => [v, v > 1 ? "Grande" : v < 1 ? "Piccolo" : "Standard"]);
+  const SIZES = [...TEXT_SIZES].sort((a, b) => a - b).map((v) => [v, v > 1 ? tk("Grande") : v < 1 ? tk("Piccolo") : tk("Standard")]);
   const textSize = $derived(session.user?.prefs?.text_size ?? 1);
 
   function openOriginal() {
@@ -144,7 +145,7 @@
       const read = !article.read;
       setRead(listed(article.id) || article, read);
       article.read = read;
-      toast(read ? "Segnato come letto" : "Segnato come da leggere");
+      toast(read ? t("Segnato come letto") : t("Segnato come da leggere"));
     } else if (key === "o") {
       e.preventDefault();
       openOriginal();
@@ -194,31 +195,31 @@
   }
 
   // Niente tempo di lettura (#70); l'ora di pubblicazione è in alto a destra, accanto alla fonte.
-  const byline = $derived(article ? [article.author, article.video ? "video" : ""].filter(Boolean) : []);
+  const byline = $derived(article ? [article.author, article.video ? t("video") : ""].filter(Boolean) : []);
 </script>
 
 <svelte:document onpointerdown={onDocPointer} />
 <svelte:window onkeydown={onKey} />
 
-<article class="reader" class:has-back={ui.edition !== null && ui.reader !== null} class:is-open={open} class:is-empty={!open} class:bar-hidden={barHidden} aria-label="Articolo" aria-hidden={!open && !readerBeside()}>
+<article class="reader" class:has-back={ui.edition !== null && ui.reader !== null} class:is-open={open} class:is-empty={!open} class:bar-hidden={barHidden} aria-label={t("Articolo")} aria-hidden={!open && !readerBeside()}>
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="reader-bar" onfocusin={() => (barHidden = false)} onkeydown={onMenuKey}>
-    <button type="button" class="back-btn" bind:this={backBtn} onclick={closeReaderWithMotion}><Icon name="back" /><span>Indietro</span></button>
-    {#if showEdition}<span class="reader-where">Edizione</span>{/if}
+    <button type="button" class="back-btn" bind:this={backBtn} onclick={closeReaderWithMotion}><Icon name="back" /><span>{t("Indietro")}</span></button>
+    {#if showEdition}<span class="reader-where">{t("Edizione")}</span>{/if}
     <div class="reader-actions" hidden={showEdition}>
-      <button type="button" class="icon-btn" class:is-on={article?.saved} aria-pressed={!!article?.saved} aria-label={article?.saved ? "Rimuovi dai salvati" : "Salva"} title={article?.saved ? "Rimuovi dai salvati" : "Salva"} onclick={toggleSave}><Icon name="bookmark" /></button>
-      <button type="button" class="icon-btn more-btn" bind:this={menuBtn} aria-label="Altre azioni" title="Altre azioni" aria-haspopup="menu" aria-expanded={menuOpen} onclick={() => (menuOpen = !menuOpen)}><Icon name="more" /></button>
+      <button type="button" class="icon-btn" class:is-on={article?.saved} aria-pressed={!!article?.saved} aria-label={article?.saved ? t("Rimuovi dai salvati") : t("Salva")} title={article?.saved ? t("Rimuovi dai salvati") : t("Salva")} onclick={toggleSave}><Icon name="bookmark" /></button>
+      <button type="button" class="icon-btn more-btn" bind:this={menuBtn} aria-label={t("Altre azioni")} title={t("Altre azioni")} aria-haspopup="menu" aria-expanded={menuOpen} onclick={() => (menuOpen = !menuOpen)}><Icon name="more" /></button>
     </div>
     {#if menuOpen}
-      <div class="reader-menu" role="menu" aria-label="Altre azioni">
-        <div class="menu-sizes" role="group" aria-label="Dimensione del testo">
+      <div class="reader-menu" role="menu" aria-label={t("Altre azioni")}>
+        <div class="menu-sizes" role="group" aria-label={t("Dimensione del testo")}>
           {#each SIZES as [value, label], i}
-            <button type="button" role="menuitemradio" aria-checked={textSize === value} aria-label="Testo {label.toLowerCase()}" title={label} onclick={() => savePrefs({ text_size: value })}><span class="aa s{i}">A</span></button>
+            <button type="button" role="menuitemradio" aria-checked={textSize === value} aria-label={t("Testo {size}", { size: t(label).toLowerCase() })} title={t(label)} onclick={() => savePrefs({ text_size: value })}><span class="aa s{i}">A</span></button>
           {/each}
         </div>
-        {#if canShare && article?.url}<button type="button" role="menuitem" onclick={share}><Icon name="share" />Condividi</button>{/if}
-        {#if article?.url}<button type="button" role="menuitem" onclick={openOriginal}><Icon name="external" />{article.video ? "Guarda su YouTube" : "Apri l'originale"}</button>{/if}
-        <button type="button" role="menuitem" onclick={markUnread}><Icon name="check" />Segna come non letto</button>
+        {#if canShare && article?.url}<button type="button" role="menuitem" onclick={share}><Icon name="share" />{t("Condividi")}</button>{/if}
+        {#if article?.url}<button type="button" role="menuitem" onclick={openOriginal}><Icon name="external" />{article.video ? t("Guarda su YouTube") : t("Apri l'originale")}</button>{/if}
+        <button type="button" role="menuitem" onclick={markUnread}><Icon name="check" />{t("Segna come non letto")}</button>
       </div>
     {/if}
     <div class="read-progress" style="--p:{progress}" aria-hidden="true"></div>
@@ -226,15 +227,15 @@
   <div class="reader-scroll" bind:this={scroller} onscroll={onScroll}>
     {#if !open}
       <!-- Si vede solo sul computer, con l'articolo accanto all'elenco. -->
-      <div class="empty reader-empty"><Icon name="edition" /><h3>Scegli un articolo</h3><p>Lo leggi qui, con il testo completo e senza pubblicità.</p></div>
+      <div class="empty reader-empty"><Icon name="edition" /><h3>{t("Scegli un articolo")}</h3><p>{t("Lo leggi qui, con il testo completo e senza pubblicità.")}</p></div>
     {:else if showEdition}
       <div class="reader-edition"><Edition /></div>
     {:else if error}
-      <div class="empty reader-empty"><Icon name="alert" /><h3>Articolo non disponibile</h3><p>{error}</p></div>
+      <div class="empty reader-empty"><Icon name="alert" /><h3>{t("Articolo non disponibile")}</h3><p>{error}</p></div>
     {:else if article && article.id === ui.reader}
       <div class="reader-cover">
         {#if article.video && article.url}
-          <a class="video-link" href={article.url} target="_blank" rel="noopener noreferrer" aria-label="Guarda su YouTube"><Thumb {article} {color} wide /></a>
+          <a class="video-link" href={article.url} target="_blank" rel="noopener noreferrer" aria-label={t("Guarda su YouTube")}><Thumb {article} {color} wide /></a>
         {:else}
           <Thumb {article} {color} wide />
         {/if}
@@ -248,19 +249,19 @@
       {#if byline.length || available}
         <div class="byline">
           {#each byline as part, i}{#if i}<span class="sep"></span>{/if}<span>{part}</span>{/each}
-          {#if available}<span class="offline"><Icon name="check" />Disponibile offline</span>{/if}
+          {#if available}<span class="offline"><Icon name="check" />{t("Disponibile offline")}</span>{/if}
         </div>
       {/if}
       {#if article.also_on.length}
-        <p class="also-on">Anche su: {article.also_on.map((o) => o.title).join(", ")}
-          <button type="button" class="info-btn" aria-label="Come funzionano i doppioni" onclick={explainDedupe}><Icon name="info" /></button></p>
+        <p class="also-on">{t("Anche su: {sources}", { sources: article.also_on.map((o) => o.title).join(", ") })}
+          <button type="button" class="info-btn" aria-label={t("Come funzionano i doppioni")} onclick={explainDedupe}><Icon name="info" /></button></p>
       {/if}
       {#if summary.points}
-        <div class="ai-summary"><div class="lbl"><Icon name="spark" />Riassunto automatico</div>
+        <div class="ai-summary"><div class="lbl"><Icon name="spark" />{t("Riassunto automatico")}</div>
           <ul>{#each summary.points as p}<li>{p}</li>{/each}</ul>
         </div>
       {:else if summary.loading}
-        <div class="ai-summary is-loading" role="status"><div class="lbl"><Icon name="spark" />Riassunto automatico</div>Sto scrivendo il riassunto…</div>
+        <div class="ai-summary is-loading" role="status"><div class="lbl"><Icon name="spark" />{t("Riassunto automatico")}</div>{t("Sto scrivendo il riassunto…")}</div>
       {/if}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
       <div class="reader-body" onclick={bodyClick}>
@@ -272,18 +273,18 @@
         {#if !article.full_text && !article.video}
           <p class="hint">
             {article.full_text_status === "pending"
-              ? "Il testo completo è in arrivo: il server lo sta scaricando dal sito."
-              : "Il sito non permette di leggere qui il testo completo: lo trovi nell'articolo originale."}
+              ? t("Il testo completo è in arrivo: il server lo sta scaricando dal sito.")
+              : t("Il sito non permette di leggere qui il testo completo: lo trovi nell'articolo originale.")}
           </p>
         {/if}
       </div>
       {#if article.url}
         <div class="reader-end">
-          <button type="button" class="btn-primary" onclick={openOriginal}><Icon name="external" />{article.video ? "Guarda su YouTube" : `Leggi su ${article.source.title}`}</button>
+          <button type="button" class="btn-primary" onclick={openOriginal}><Icon name="external" />{article.video ? t("Guarda su YouTube") : t("Leggi su {source}", { source: article.source.title })}</button>
         </div>
       {/if}
     {:else if loading}
-      <p class="loading">Apro l'articolo…</p>
+      <p class="loading">{t("Apro l'articolo…")}</p>
     {/if}
   </div>
 </article>

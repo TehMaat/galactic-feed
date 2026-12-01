@@ -30,7 +30,7 @@ Descrive come è fatto il codice. La proposta di partenza è stata approvata il 
 | `backend/app/hooks.py` | Agganci tra le parti: nuovi articoli, Edizione pronta |
 | `backend/tests/` | pytest, con feed e siti finti: nessuna chiamata a Internet |
 | `frontend/src/styles/` | `base.css` e `app.css` presi dal mockup |
-| `frontend/src/lib/` | Client API, stato, copertine generative, coda offline |
+| `frontend/src/lib/` | Client API, stato, copertine generative, coda offline; `i18n.svelte.js` e `i18n/en.js` per le traduzioni |
 | `frontend/src/views/` | Oggi, Fonti, Interessi, Salvati, Impostazioni, Amministrazione, Accesso, Primo avvio, Invito |
 | `frontend/src/components/` | Card, Row, Reader, Sheet, Page (pagine con indice), Confirm (conferme dell'app), TabBar, Chips, Toast |
 | `frontend/src/sw.js` | Service worker |

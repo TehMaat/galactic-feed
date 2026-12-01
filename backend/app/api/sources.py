@@ -315,6 +315,7 @@ def search_outlets(
     found.sort(key=lambda x: (-x[0], len(x[1]["name"])))
     outlets = []
     instance_domains = {item["domain"] for _, item in found if item["origin"] == "instance"}
+    # Da dove arriva una testata non si dice: per chi cerca è una lista sola (#93).
     for _, item in found:
         # I feed dell'istanza ci sono tutti (anche più d'uno dello stesso sito); del catalogo una testata
         # per sito, e solo se nell'istanza quel sito non c'è già.
@@ -322,7 +323,7 @@ def search_outlets(
             if item["domain"] in instance_domains or item["domain"] in seen_domains:
                 continue
             seen_domains.add(item["domain"])
-        outlets.append(item)
+        outlets.append({k: v for k, v in item.items() if k != "origin"})
         if len(outlets) >= SEARCH_LIMIT:
             break
     return {"outlets": outlets}
@@ -338,6 +339,23 @@ class NewSource(BaseModel):
     title: str = ""
     folder_id: int | None = None
     interval_min: int | None = None
+
+
+ICON_WAIT_SECONDS = 6
+
+
+async def quick_icon(conn: sqlite3.Connection, ctx: AppContext, feed_id: int, url: str) -> None:
+    """L'icona di una fonte appena aggiunta, subito (#93): quella del catalogo se la testata c'è,
+    altrimenti la si cerca per qualche secondo prima di rispondere (poi continua in sottofondo)."""
+    known = next((o.icon for o in catalog.load() if o.feed == url and o.icon), "")
+    if known:
+        with conn:
+            conn.execute("UPDATE feeds SET icon_url = ?, icon_checked_at = ? WHERE id = ?", (known, now(), feed_id))
+        return
+    if ctx.icons is None:
+        return
+    task = asyncio.create_task(ctx.icons.refresh(feed_id))
+    await asyncio.wait({task}, timeout=ICON_WAIT_SECONDS)
 
 
 @router.post("", status_code=201)
@@ -369,6 +387,8 @@ async def add_source(
             with conn:
                 remove_feed_if_orphan(conn, feed_id)
             raise HTTPException(status_code=422, detail=f"Non riesco ad aggiungere questa fonte. {outcome.error}")
+    if created:
+        await quick_icon(conn, ctx, feed_id, url)
     with conn:
         source_id = subscribe(conn, user.id, feed_id, body.folder_id, title, interval)
     if source_id is None:

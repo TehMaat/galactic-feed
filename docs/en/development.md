@@ -7,6 +7,7 @@ How to run Galactic Feed from source, test it and publish a version. How the cod
 - [Running it locally](#running-it-locally)
 - [Tests](#tests)
 - [Pull request rules](#pull-request-rules)
+- [Translations](#translations)
 - [Versions and releases](#versions-and-releases)
 - [Always up-to-date documentation](#always-up-to-date-documentation)
 - [Screenshots](#screenshots)
@@ -64,6 +65,10 @@ The [Test](../../.github/workflows/test.yml) workflow runs them on every pull re
 - **The documentation is updated in the same pull request**, in English and Italian (see below).
 - The title or the description of the pull request states the version.
 - The instructions for Claude are in [`CLAUDE.md`](../../CLAUDE.md): at the top the rules shared by all the projects, from the [shared standard](https://github.com/TehMaat/unified-docs) copied in `.github/standard/`, below them Galactic Feed's.
+
+## Translations
+
+The interface will be in Italian and English (#116). Every visible text goes through a function of [`frontend/src/lib/i18n.svelte.js`](../../frontend/src/lib/i18n.svelte.js): `t("Italian text")`, with `{name}` placeholders (`t("{n} da leggere", { n })`), `tn(n, "1 notizia", "{n} notizie")` for singular and plural, and `tk("text")` to mark the texts of constants, which are then translated with `t()` when shown. Dates and numbers use `locale()`. The Italian text is the key: the English translation lives in [`frontend/src/lib/i18n/en.js`](../../frontend/src/lib/i18n/en.js). The `frontend/tests/i18n.test.js` test fails if a text has no translation or if the placeholders don't match.
 
 ## Versions and releases
 

@@ -50,10 +50,7 @@ I filtri, esclusioni comprese, restano salvati anche quando chiudi l'app. Se cam
 
 **Cerca** trova le parole negli articoli e nei nomi delle fonti; basta l'inizio di una parola («galass» trova «galassie»). Sopra i risultati ci sono le fonti con quel nome (un tocco apre il Notiziario con solo quella fonte) e quante notizie ha trovato, con quante da leggere.
 
-Dalla seconda lettera compaiono anche le testate **da aggiungere** (#93): la favicon a sinistra, il nome e il sito al centro, il **+** a destra. Arrivano da due elenchi, senza doppioni:
-
-- le testate che qualcuno ha già aggiunto su questo server, con la scritta «già su questo server»: non si dice chi le segue;
-- il catalogo incluso nell'app, con circa mille giornali, agenzie e riviste, italiani e internazionali.
+Dalla seconda lettera compaiono anche le testate **da aggiungere** (#93): la favicon a sinistra, il nome e il sito al centro, il **+** a destra. È una lista sola, senza doppioni, che unisce le testate che qualcuno ha già aggiunto su questo server e il catalogo incluso nell'app, con circa mille giornali, agenzie e riviste, italiani e internazionali. Non si dice da dove arriva una testata, né chi la segue.
 
 Un tocco sul **+** aggiunge la testata alle tue fonti. Se del giornale non si conosce ancora il feed, si apre «Aggiungi una fonte» con il suo sito e i feed trovati, da scegliere. Le testate che segui già non compaiono, e nemmeno i feed privati: quelli con una chiave nell'indirizzo (per esempio `?token=`), con utente e password o che chiedono un accesso.
 

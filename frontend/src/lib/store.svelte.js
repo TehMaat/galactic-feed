@@ -7,6 +7,7 @@ import { accentVars, applyCustomAccent } from "./color.js";
 import { neighbour } from "./keys.js";
 import { hasNativeAccent, syncSystemBars } from "./native.js";
 import { editionCard, navigate, readerPanel, tabMotion } from "./motion.js";
+import { t } from "./i18n.svelte.js";
 
 // Le Impostazioni e l'Amministrazione sono pagine come le altre sezioni (non finestre sopra l'app).
 const TABS = {
@@ -658,9 +659,9 @@ export async function addOutlet(outlet) {
     openSheet("add", { url: outlet.site });
     return false;
   }
-  const r = await api("/sources", { method: "POST", body: { url: outlet.feed, title: outlet.origin === "catalog" ? outlet.name : "" } });
+  const r = await api("/sources", { method: "POST", body: { url: outlet.feed, title: outlet.name } });
   search.outlets = search.outlets.filter((o) => o !== outlet);
-  toast(`${r.source.title} aggiunta alle tue fonti`);
+  toast(t("{title} aggiunta alle tue fonti", { title: r.source.title }));
   await loadAll();
   return true;
 }

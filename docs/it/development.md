@@ -7,6 +7,7 @@ Come avviare Galactic Feed dal sorgente, provarlo e pubblicare una versione. Com
 - [Avvio in locale](#avvio-in-locale)
 - [Test](#test)
 - [Regole delle pull request](#regole-delle-pull-request)
+- [Traduzioni](#traduzioni)
 - [Versioni e rilascio](#versioni-e-rilascio)
 - [Documentazione sempre aggiornata](#documentazione-sempre-aggiornata)
 - [Screenshot](#screenshot)
@@ -63,6 +64,10 @@ Il workflow [Test](../../.github/workflows/test.yml) li esegue su ogni PR, insie
 - **La documentazione si aggiorna nella stessa PR**, in italiano e in inglese (vedi sotto).
 - Il titolo o la descrizione della PR dicono la versione.
 - Le istruzioni per Claude sono in [`CLAUDE.md`](../../CLAUDE.md): in cima le regole comuni a tutti i progetti, dallo [standard comune](https://github.com/TehMaat/unified-docs) copiato in `.github/standard/`, sotto quelle di Galactic Feed.
+
+## Traduzioni
+
+L'interfaccia sarà in italiano e in inglese (#116). Ogni testo visibile passa da una funzione di [`frontend/src/lib/i18n.svelte.js`](../../frontend/src/lib/i18n.svelte.js): `t("testo italiano")`, con i segnaposto `{nome}` (`t("{n} da leggere", { n })`), `tn(n, "1 notizia", "{n} notizie")` per singolare e plurale, e `tk("testo")` per segnare i testi delle costanti, che poi si traducono con `t()` quando si mostrano. Date e numeri usano `locale()`. Il testo italiano fa da chiave: la traduzione inglese sta in [`frontend/src/lib/i18n/en.js`](../../frontend/src/lib/i18n/en.js). Il test `frontend/tests/i18n.test.js` fallisce se un testo non ha la traduzione o se i segnaposto non coincidono.
 
 ## Versioni e rilascio
 
