@@ -98,6 +98,7 @@ def test_errori_delle_fonti_salvati_in_italiano(admin, app):
 
 
 def test_preferenza_lingua(admin):
+    assert admin.get("/api/me").json()["user"]["prefs"]["lang"] == ""
     r = admin.patch("/api/me", json={"prefs": {"lang": "en"}})
     assert r.status_code == 200 and r.json()["user"]["prefs"]["lang"] == "en"
     assert admin.patch("/api/me", json={"prefs": {"lang": "fr"}}).status_code == 422

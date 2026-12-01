@@ -1,6 +1,7 @@
 // Ambiente per gli screenshot della documentazione (#55): tutto inventato.
 // - un sito di notizie finto su http://127.0.0.1:8198, con cinque testate che non esistono;
 // - il server di Galactic Feed su http://127.0.0.1:8197, con un database nuovo e la PWA compilata.
+// In inglese (SHOT_LANG=en) le porte sono 8298 e 8297, e testate e articoli sono in inglese.
 // Nomi, testate, articoli e indirizzi sono di fantasia: negli screenshot non deve comparire
 // niente di reale (siti, loghi, persone). Il codice di primo avvio finisce nel log, come sempre.
 
@@ -13,14 +14,17 @@ import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "..", "..");
-export const WORK = path.join(os.tmpdir(), "galactic-feed-screenshots");
+// Una lingua per volta (#116): SHOT_LANG=it (predefinita) o en, con le sue porte e i suoi dati.
+const LANG = process.env.SHOT_LANG === "en" ? "en" : "it";
+const PORT = LANG === "en" ? 8297 : 8197;
+export const WORK = path.join(os.tmpdir(), `galactic-feed-screenshots-${LANG}`);
 fs.rmSync(WORK, { recursive: true, force: true });
 fs.mkdirSync(WORK, { recursive: true });
 
-const SITE = "http://127.0.0.1:8198";
+const SITE = `http://127.0.0.1:${PORT + 1}`;
 const now = Date.now();
 
-const paragraphs = (lead, topic) =>
+const paragraphsIt = (lead, topic) =>
   [
     lead,
     `Chi segue ${topic} da qualche anno lo sa: le notizie vere arrivano piano, una conferma alla volta. Anche questa volta i primi dati sono stati letti e riletti prima di essere annunciati.`,
@@ -32,7 +36,7 @@ const paragraphs = (lead, topic) =>
     .join("");
 
 // [titolo, estratto, ore fa, categoria]
-const SOURCES = {
+const SOURCES_IT = {
   "orione.xml": {
     title: "Cronache di Orione",
     topic: "lo spazio",
@@ -80,6 +84,68 @@ const SOURCES = {
   },
 };
 
+const paragraphsEn = (lead, topic) =>
+  [
+    lead,
+    `Anyone who has followed ${topic} for a few years knows it: real news arrives slowly, one confirmation at a time. This time too, the first data were read and read again before being announced.`,
+    "The working group has published the full numbers, with the tables and the notes on the methods used. Anyone can redo the sums and check where the estimates are less certain.",
+    "Open questions remain, and the coming months will tell how well the first conclusions hold. Meanwhile the calendar is already full: new measurements, a second independent group and a public meeting in the spring.",
+    "«It isn't a finish line», said the project coordinator, «but a good place to start again with more tools and more people».",
+  ]
+    .map((p) => `<p>${p}</p>`)
+    .join("");
+
+const SOURCES_EN = {
+  "orione.xml": {
+    title: "Orion Chronicles",
+    topic: "space",
+    items: [
+      ["The Aurora-7 probe sends the first close-up photo of Tethys, the icy moon", "Cracks hundreds of kilometres long and a surface younger than expected.", 0.6, "Space"],
+      ["Why the next lunar missions all aim for the south pole", "Ice in permanently shadowed craters: water, oxygen and fuel.", 2.5, "Moon"],
+      ["How to measure the distance of a faraway galaxy", "Parallax, Cepheids and redshift: the distance ladder explained well.", 6, "Astronomy"],
+      ["A telescope on the far side of the Moon: the project is ready", "Far from the Earth's radio noise, it listens to the young universe.", 20, "Moon"],
+    ],
+  },
+  "gazzettino.xml": {
+    title: "The Stellar Gazette",
+    topic: "astronomy",
+    items: [
+      ["Meteor shower tonight: the best times to watch it", "Clear skies almost everywhere, peak after midnight.", 1.2, "Astronomy"],
+      ["New comet discovered by a group of amateur astronomers", "It will be visible to the naked eye in February, if it survives the Sun.", 9, "Astronomy"],
+      ["The city planetarium reopens with a new dome", "8K projections and evenings for schools.", 30, "Events"],
+    ],
+  },
+  "officina.xml": {
+    title: "Byte Workshop",
+    topic: "technology",
+    items: [
+      ["A home server on a 150-euro mini PC: a step-by-step guide", "Docker, automatic backups and less than 10 watts.", 1.5, "Technology"],
+      ["Web apps on the phone: what they can really do", "Notifications, badges, offline reading and installation.", 4, "Technology"],
+      ["A Raspberry Pi as a news reader: fast enough?", "Tests on a 4 GB model with a dozen feeds.", 12, "Technology"],
+      ["Passwords and passkeys: how to organise them as a family", "A shared manager and a few simple rules.", 26, "Security"],
+    ],
+  },
+  "circuiti.xml": {
+    title: "Networks & Circuits",
+    topic: "electronics",
+    items: [
+      ["The home-made weather station that talks to your phone", "Cheap sensors, a microcontroller and a live chart.", 3, "Technology"],
+      ["Soldering without fear: the five most common mistakes", "Temperature, solder and a little patience.", 15, "Electronics"],
+    ],
+  },
+  "pedale.xml": {
+    title: "Slow Pedal",
+    topic: "cycling",
+    items: [
+      ["The hills tour in three stages: route and tips", "Gravel roads, short climbs and villages not to miss.", 5, "Sports"],
+      ["Bike and train: where travelling with your bicycle works best", "Spaces, bookings and little tricks.", 18, "Travel"],
+    ],
+  },
+};
+
+const SOURCES = LANG === "en" ? SOURCES_EN : SOURCES_IT;
+const paragraphs = LANG === "en" ? paragraphsEn : paragraphsIt;
+
 const slug = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\W+/g, "-").replace(/^-|-$/g, "");
 
 function rss(file) {
@@ -89,7 +155,7 @@ function rss(file) {
     const date = new Date(now - hours * 3600e3).toUTCString();
     return `<item><title>${t}</title><link>${SITE}/${slug(src.title)}/${id}</link><guid>${id}</guid><pubDate>${date}</pubDate><category>${cat}</category><description>${lead}</description><content:encoded><![CDATA[${paragraphs(lead, src.topic)}]]></content:encoded></item>`;
   });
-  return `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>${src.title}</title><link>${SITE}/${slug(src.title)}/</link><language>it</language>${entries.join("")}</channel></rss>`;
+  return `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>${src.title}</title><link>${SITE}/${slug(src.title)}/</link><language>${LANG}</language>${entries.join("")}</channel></rss>`;
 }
 
 const site = http.createServer((req, res) => {
@@ -101,12 +167,12 @@ const site = http.createServer((req, res) => {
   // Pagine degli articoli: il testo completo è già nel feed, qui basta una pagina semplice.
   if (/^[\w-]+\/[\w-]+$/.test(url)) {
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-    return res.end(`<html><body><article><p>Articolo di prova.</p></article></body></html>`);
+    return res.end(`<html><body><article><p>${LANG === "en" ? "Test article." : "Articolo di prova."}</p></article></body></html>`);
   }
   res.writeHead(404);
   res.end();
 });
-site.listen(8198, "127.0.0.1");
+site.listen(PORT + 1, "127.0.0.1");
 
 const python = process.env.GF_PYTHON || (fs.existsSync(path.join(root, ".venv/bin/python")) ? path.join(root, ".venv/bin/python") : "python3");
 const log = fs.openSync(path.join(WORK, "server.log"), "w");
@@ -115,10 +181,10 @@ const backend = spawn(python, ["-m", "app"], {
   env: {
     ...process.env,
     DATA_DIR: path.join(WORK, "data"),
-    PUBLIC_URL: "http://127.0.0.1:8197",
-    PORT: "8197",
+    PUBLIC_URL: `http://127.0.0.1:${PORT}`,
+    PORT: String(PORT),
     HOST: "127.0.0.1",
-    TZ: "Europe/Rome",
+    TZ: LANG === "en" ? "Europe/London" : "Europe/Rome",
     FRONTEND_DIR: path.join(root, "frontend", "dist"),
   },
   stdio: ["ignore", log, log],

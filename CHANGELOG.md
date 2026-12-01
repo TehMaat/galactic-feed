@@ -6,6 +6,15 @@ To upgrade, pull the new image: database changes apply by themselves at start. B
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-12-01
+
+### New
+- **Interface in English** (#116): choose Italian or English in **Settings → Look → Language**; the page reloads in the new language. The first time you sign in the app uses your browser's language, and the choice applies on all your devices. Messages from the server, notifications, default names and Edition times follow it too. Before signing in, the app uses the language of the last time on that device, or the browser's.
+- Documentation screenshots in English too, with made-up English data; the English docs no longer show Italian names in brackets.
+
+### Upgrade notes
+- The example `docker-compose.yml` now uses `:0.27`: if you have `:0.26`, change the number to get the new features (with `:0.26` you only get the fixes of 0.26).
+
 ## [0.26.2] - 2026-12-01
 
 ### New

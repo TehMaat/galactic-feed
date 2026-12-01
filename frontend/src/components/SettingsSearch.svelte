@@ -17,6 +17,7 @@
 
   // Sinonimi: [parte del nome della voce, parole che la trovano].
   const SYNONYMS = [
+    ["lingua", "language english inglese italiano idioma"],
     ["tema", "dark light scuro chiaro notte giorno modalita"],
     ["scuro", "dark oled amoled nero solarized palette variante"],
     ["chiaro", "light bianco carta solarized palette variante"],
@@ -47,6 +48,7 @@
   ];
   // Gli stessi in inglese: la voce si cerca nella lingua dell'interfaccia.
   const SYNONYMS_EN = [
+    ["language", "lingua italian italiano english"],
     ["theme", "dark light night day mode"],
     ["dark", "oled amoled black solarized palette variant"],
     ["light", "white paper solarized palette variant"],

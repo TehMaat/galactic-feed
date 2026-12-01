@@ -1,6 +1,6 @@
 // Formati nella lingua dell'interfaccia: tempi relativi, iniziali delle fonti, frequenze, colori.
 
-import { i18n, locale, t, tn } from "./i18n.svelte.js";
+import { i18n, locale, t, tk, tn } from "./i18n.svelte.js";
 
 const MONTHS = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
 
@@ -119,38 +119,38 @@ export function pathOf(url) {
 
 /** Colori principali tra cui scegliere (gli stessi valori di styles/base.css, verificati dai test). */
 export const ACCENTS = [
-  { key: "galassia", name: "Galassia", light: "#096E5F", dark: "#5FE0C7" },
-  { key: "indaco", name: "Indaco", light: "#4A54D7", dark: "#A3AAFF" },
-  { key: "blu", name: "Blu", light: "#1B63B7", dark: "#74B2FF" },
-  { key: "viola", name: "Viola", light: "#8141C3", dark: "#C9A3FF" },
-  { key: "rosa", name: "Rosa", light: "#B42F55", dark: "#FF94B4" },
-  { key: "arancio", name: "Arancio", light: "#A5451A", dark: "#FF9F7A" },
-  { key: "ambra", name: "Ambra", light: "#8A5600", dark: "#F2B35B" },
-  { key: "verde", name: "Verde", light: "#277137", dark: "#86DC95" },
+  { key: "galassia", name: tk("Galassia"), light: "#096E5F", dark: "#5FE0C7" },
+  { key: "indaco", name: tk("Indaco"), light: "#4A54D7", dark: "#A3AAFF" },
+  { key: "blu", name: tk("Blu"), light: "#1B63B7", dark: "#74B2FF" },
+  { key: "viola", name: tk("Viola"), light: "#8141C3", dark: "#C9A3FF" },
+  { key: "rosa", name: tk("Rosa"), light: "#B42F55", dark: "#FF94B4" },
+  { key: "arancio", name: tk("Arancio"), light: "#A5451A", dark: "#FF9F7A" },
+  { key: "ambra", name: tk("Ambra"), light: "#8A5600", dark: "#F2B35B" },
+  { key: "verde", name: tk("Verde"), light: "#277137", dark: "#86DC95" },
 ];
 
 /** Varianti dei temi: [chiave, nome, sfondo, scheda, testo] per l'anteprima (valori di base.css). */
 export const DARK_STYLES = [
-  ["notte", "Notte", "#0C0F1C", "#151A2D", "#ECEAF3"],
-  ["grigio", "Grigio", "#18181B", "#232327", "#EDEDF0"],
-  ["nero", "Nero", "#000000", "#121214", "#EDEDF0"],
-  ["solarized", "Solarized", "#002B36", "#05303B", "#EEE8D5"],
+  ["notte", tk("Notte"), "#0C0F1C", "#151A2D", "#ECEAF3"],
+  ["grigio", tk("Grigio"), "#18181B", "#232327", "#EDEDF0"],
+  ["nero", tk("Nero"), "#000000", "#121214", "#EDEDF0"],
+  ["solarized", tk("Solarized"), "#002B36", "#05303B", "#EEE8D5"],
 ];
 export const LIGHT_STYLES = [
-  ["neutro", "Neutro", "#F4F5F9", "#FFFFFF", "#13162A"],
-  ["carta", "Carta", "#F8F5EE", "#FBF8F2", "#26211A"],
-  ["solarized", "Solarized", "#FDF6E3", "#FFFBF0", "#073642"],
+  ["neutro", tk("Neutro"), "#F4F5F9", "#FFFFFF", "#13162A"],
+  ["carta", tk("Carta"), "#F8F5EE", "#FBF8F2", "#26211A"],
+  ["solarized", tk("Solarized"), "#FDF6E3", "#FFFBF0", "#073642"],
 ];
 
 /** Un solo font per interfaccia e articoli (#75): [chiave, nome, font per l'anteprima]. */
 export const FONTS = [
   ["galactic", "Galactic", '"Plus Jakarta Sans Variable", var(--font-system)'],
-  ["classico", "Classico", "var(--font-serif)"],
+  ["classico", tk("Classico"), "var(--font-serif)"],
   ["inter", "Inter", '"Inter Variable", var(--font-system)'],
-  ["sistema", "Sistema", "var(--font-system)"],
-  ["leggibile", "Alta leggibilità", '"Atkinson Hyperlegible", var(--font-system)'],
+  ["sistema", tk("Sistema"), "var(--font-system)"],
+  ["leggibile", tk("Alta leggibilità"), '"Atkinson Hyperlegible", var(--font-system)'],
 ];
-export const SIZES = [[0.92, "Piccolo"], [1, "Normale"], [1.12, "Grande"]];
+export const SIZES = [[0.92, tk("Piccolo")], [1, tk("Normale")], [1.12, tk("Grande")]];
 
 /** Una durata in parole: (90, "giorni") → «90 giorni», (168, "ore") → «1 settimana», (60, "minuti") → «1 ora». */
 export function durationLabel(n, unit) {

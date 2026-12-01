@@ -44,15 +44,15 @@ They go in `docker-compose.yml`, under `environment:`, then `docker compose up -
 | `FRONTEND_DIR` | `/app/frontend` in the image, `frontend/dist` from source | Folder of the built PWA. Already right in the image; used for development | `../frontend/dist` |
 | `EMERGENCY_PASSWORD_LOGIN` | `false` | With `true`, password sign-in stays on even if the administrator turned it off (OIDC emergency, see [Sign-in with OIDC](oidc-login.md#emergency-access)) | `true` |
 
-**Initial value of a panel setting**: they apply until the administrator chooses another value in **Amministrazione** (Administration).
+**Initial value of a panel setting**: they apply until the administrator chooses another value in **Administration**.
 
 | Variable | Default | What it's for | Values in the panel |
 |---|---|---|---|
 | `TZ` | `Europe/Rome` | Time zone of the log and of the instance: Edition times for those who haven't chosen one | any time zone, e.g. `Europe/Rome`, `UTC` |
 | `RETENTION_DAYS` | `90` | After how many days unsaved articles are deleted | 14, 30, 60, 90, 180, 365, 730 |
 | `BLOCK_PRIVATE_NETWORKS` | `false` | With `true`, sources on the home network (private addresses) can't be added, redirects included | yes / no |
-| `REMEMBER_DAYS` | `90` | Length of a sign-in with «Ricordami» (Remember me), in days since the last use | 7, 30, 90, 180, 365 |
-| `SESSION_HOURS` | `12` | Without «Ricordami»: after how many hours without using the app you sign in again | 1, 4, 12, 24, 72 |
+| `REMEMBER_DAYS` | `90` | Length of a sign-in with «Remember me», in days since the last use | 7, 30, 90, 180, 365 |
+| `SESSION_HOURS` | `12` | Without «Remember me»: after how many hours without using the app you sign in again | 1, 4, 12, 24, 72 |
 | `INVITE_HOURS` | `48` | For how many hours invitation links and new-password links are valid | 24, 48, 72, 168 |
 
 Yes/no values mean «yes» with `true`, `1`, `yes`, `si`, `sì` or `on`, and «no» with anything else. For numbers the variable can also take values other than the panel's; an invalid number is ignored and the default applies. An unknown time zone in `TZ` is ignored the same way.
@@ -61,24 +61,24 @@ This table is checked by the tests: if the server reads a variable that isn't he
 
 ## From the administration panel
 
-**Impostazioni** (Settings, `/impostazioni`) and **Amministrazione** (Administration, `/amministrazione`, administrators only) are pages: on the computer they open from the top bar, on the right, and take the whole width, with the index of the sections on the left. On phone and tablet the Settings open from the icon at the top right, and Administration from there. Changes apply at once, without restarting.
+**Settings** (`/impostazioni`) and **Administration** (`/amministrazione`, administrators only) are pages: on the computer they open from the top bar, on the right, and take the whole width, with the index of the sections on the left. On phone and tablet the Settings open from the icon at the top right, and Administration from there. Changes apply at once, without restarting.
 
-- **Utenti e inviti** (Users and invitations): invitations, new passwords, permissions, link validity; for each user you see whether they sign in with a password, with the OIDC provider or with both.
-- **Accesso con OIDC** (OIDC sign-in): a provider's «Entra con …» (Sign in with …) button (see [Sign-in with OIDC](oidc-login.md)).
-- **Sessioni** (Sessions): length of the sessions with and without «Ricordami».
-- **Fonti e archivio** (Sources and archive): how many days to keep the articles, how often to check new sources (15 minutes – 1 day, default 30 minutes), home-network sources yes or no, country of the feeds.
-- **Gruppi di parole pronti** (Ready-made word groups): the ones offered to everyone in the Interests.
+- **Users and invitations**: invitations, new passwords, permissions, link validity; for each user you see whether they sign in with a password, with the OIDC provider or with both.
+- **OIDC sign-in**: a provider's «Sign in with …» button (see [Sign-in with OIDC](oidc-login.md)).
+- **Sessions**: length of the sessions with and without «Remember me».
+- **Sources and archive**: how many days to keep the articles, how often to check new sources (15 minutes – 1 day, default 30 minutes), home-network sources yes or no, country of the feeds.
+- **Ready-made word groups**: the ones offered to everyone in the Interests.
 - **AI**: provider, model, key (stored encrypted) and daily limit (see [AI, Editions and notifications](ai-editions-notifications.md)).
-- **Predefiniti per i nuovi utenti** (Defaults for new users): theme and its variants, color, font, Edition and times new users start with.
-- **Stato del sistema** (System status): version, space used, last feed check, recent errors, time zone, start variables.
+- **Defaults for new users**: theme and its variants, color, font, Edition and times new users start with.
+- **System status**: version, space used, last feed check, recent errors, time zone, start variables.
 
 <p align="center">
-  <img src="../img/screenshot/it/amministrazione-computer-dark.webp" width="720" alt="Administration on the computer, Users and invitations section">
+  <img src="../img/screenshot/en/amministrazione-computer-dark.webp" width="720" alt="Administration on the computer, Users and invitations section">
 </p>
 
 ## Each user's preferences
 
-Everyone, in **Impostazioni** (Settings), chooses for themselves: account and open sessions, Editions, notifications, use of AI, look, reading. The choices apply on all their devices. The details are in [Using the app](usage.md).
+Everyone, in **Settings**, chooses for themselves: account and open sessions, Editions, notifications, use of AI, look, reading. The choices apply on all their devices. The details are in [Using the app](usage.md).
 
 ## The files in the data folder
 

@@ -28,6 +28,17 @@ export function browserLang(languages = typeof navigator !== "undefined" ? navig
   return "it";
 }
 
+/** La lingua usata l'ultima volta su questo dispositivo (cookie gf_lang, scritto da setLang). */
+export function savedLang(cookie = typeof document !== "undefined" ? document.cookie : "") {
+  const m = /(?:^|;\s*)gf_lang=(\w+)/.exec(cookie || "");
+  return m && LANGS.includes(m[1]) ? m[1] : null;
+}
+
+/** All'avvio: quella dell'ultima volta, altrimenti quella del browser. Dopo l'accesso vale la preferenza dell'utente. */
+export function startLang() {
+  setLang(savedLang() || browserLang());
+}
+
 function fill(text, params) {
   return params ? text.replace(/\{(\w+)\}/g, (m, k) => (k in params ? String(params[k]) : m)) : text;
 }

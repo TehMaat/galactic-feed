@@ -31,7 +31,7 @@ Galactic Feed è un solo container Docker che contiene il server e l'app. Gira s
    ```yaml
    services:
      galactic-feed:
-       image: ghcr.io/tehmaat/galactic-feed:0.26
+       image: ghcr.io/tehmaat/galactic-feed:0.27
        container_name: galactic-feed
        restart: unless-stopped
        ports:
@@ -53,7 +53,7 @@ Galactic Feed è un solo container Docker che contiene il server e l'app. Gira s
    docker compose up -d
    ```
 
-L'etichetta `:0.26` riceve da sola le correzioni della serie 0.26; come passare alla serie successiva è in [Aggiornare e backup](upgrade-and-backup.md).
+L'etichetta `:0.27` riceve da sola le correzioni della serie 0.27; come passare alla serie successiva è in [Aggiornare e backup](upgrade-and-backup.md).
 
 ## Primo avvio
 
@@ -99,7 +99,7 @@ docker volume create galactic-data
 ```
 
 ```bash
-docker run -d --name galactic-feed --restart unless-stopped -p 8080:8080 -e PUBLIC_URL=https://notizie.example.org -e TZ=Europe/Rome -v galactic-data:/data ghcr.io/tehmaat/galactic-feed:0.26
+docker run -d --name galactic-feed --restart unless-stopped -p 8080:8080 -e PUBLIC_URL=https://notizie.example.org -e TZ=Europe/Rome -v galactic-data:/data ghcr.io/tehmaat/galactic-feed:0.27
 ```
 
 Il codice di primo avvio si legge con `docker logs galactic-feed`.

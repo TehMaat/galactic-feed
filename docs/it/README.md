@@ -44,7 +44,7 @@ Tutto quello che serve per installare, configurare e usare Galactic Feed, e per 
 
 ## Immagini
 
-- **Screenshot** in [`docs/img/screenshot/it/`](../img/screenshot/it/): li scatta Playwright su un'istanza con dati inventati (vedi [Sviluppo](development.md#screenshot)).
+- **Screenshot** in [`docs/img/screenshot/it/`](../img/screenshot/it/) e [`docs/img/screenshot/en/`](../img/screenshot/en/): li scatta Playwright su un'istanza con dati inventati (vedi [Sviluppo](development.md#screenshot)).
 - **Diagrammi** in [`docs/img/diagrams/`](../img/diagrams/), in versione chiara e scura, in italiano e in inglese: si scrivono in Mermaid in [`docs/diagrams/`](../diagrams/) e diventano SVG (vedi [Sviluppo](development.md#diagrammi)).
 
 Nomi, indirizzi e dati negli esempi e nelle immagini sono inventati: domini `example.org`, indirizzi IP riservati alla documentazione (`192.0.2.x`), persone e testate che non esistono.
