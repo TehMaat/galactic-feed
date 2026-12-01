@@ -27,6 +27,12 @@
     if (ui.sheet === "add") {
       found = null;
       error = "";
+      // Da Cerca (#93): una testata senza feed nel catalogo, si cercano subito i feed dal suo sito.
+      if (ui.sheetArg?.url) {
+        type = "rss";
+        url = ui.sheetArg.url;
+        search();
+      }
     }
   });
 
@@ -38,7 +44,7 @@
   }
 
   async function search(e) {
-    e.preventDefault();
+    e?.preventDefault();
     if (!url.trim()) return;
     searching = true;
     error = "";

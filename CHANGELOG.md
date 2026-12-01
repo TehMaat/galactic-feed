@@ -6,6 +6,15 @@ To upgrade, pull the new image: database changes apply by themselves at start. B
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-01
+
+### New
+- **Find outlets to add in Search** (#93): from the second letter, Search also shows newspapers, agencies and magazines you can add, with the favicon on the left and a **+** on the right. They come from the outlets other people already follow on your server (without saying who) and from a catalogue of about a thousand outlets that ships with the app. Outlets you already follow and private feeds (with a key in the address, a user name and password, or a login) never appear.
+- **Source icons show up at once** (#93): a source you just added gets its icon right away instead of after half a minute, and the server keeps the icons for 7 days, so Search and the source list don't wait for the sites again.
+
+### Upgrade notes
+- The example `docker-compose.yml` now uses `:0.20`: if you have `:0.19`, change the number to get the new features (with `:0.19` you only get the fixes of 0.19).
+
 ## [0.19.3] - 2026-12-01
 
 ### New

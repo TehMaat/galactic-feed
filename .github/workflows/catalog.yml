@@ -1,0 +1,108 @@
+name: Catalogo
+
+# Catalogo delle testate di Cerca (#93): backend/app/feeds/catalog.json.
+# - Su una PR che cambia il catalogo: cerca feed e icona delle testate nuove e li aggiunge al branch.
+# - Ogni lunedì (o a mano) su main: ricontrolla i feed, segna «broken» quelli che non rispondono,
+#   cerca quelli mancanti e apre (o aggiorna) la PR «Catalogo aggiornato» dal branch chore/catalogo.
+#   È una PR di soli dati del catalogo: nessuna versione nuova.
+#
+# Per aprire la PR serve, in Settings → Actions → General, «Allow GitHub Actions to create and
+# approve pull requests».
+
+on:
+  pull_request:
+    paths:
+      - backend/app/feeds/catalog.json
+      - scripts/catalog.py
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: catalog-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pr:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - run: pip install -r backend/requirements.txt
+      - name: Feed delle testate nuove
+        run: python scripts/catalog.py risolvi
+      - name: Salva nel branch
+        id: commit
+        run: |
+          if git diff --quiet backend/app/feeds/catalog.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Catalogo: feed e icone trovati" backend/app/feeds/catalog.json
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: Test sul nuovo commit
+        # I commit fatti da un workflow non fanno partire gli altri workflow: si lanciano a mano.
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run test.yml --repo "$GITHUB_REPOSITORY" --ref "${{ github.head_ref }}"
+
+  weekly:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - run: pip install -r backend/requirements.txt
+      - name: Ricontrolla i feed
+        run: python scripts/catalog.py controlla
+      - name: Cerca quelli che mancano
+        run: python scripts/catalog.py risolvi
+      - name: Resoconto
+        id: report
+        run: |
+          {
+            echo "body<<FINE"
+            cat catalog-report.md 2>/dev/null || python scripts/catalog.py conta
+            echo "FINE"
+          } >> "$GITHUB_OUTPUT"
+      - name: PR «Catalogo aggiornato»
+        id: pr
+        uses: peter-evans/create-pull-request@v8
+        with:
+          branch: chore/catalogo
+          add-paths: backend/app/feeds/catalog.json
+          commit-message: "Catalogo delle testate aggiornato"
+          title: "Catalogo aggiornato"
+          body: |
+            ${{ steps.report.outputs.body }}
+
+            Fatto dal workflow «Catalogo» (${{ github.sha }}). Sono solo i dati del catalogo: nessuna versione nuova.
+          labels: manutenzione
+          delete-branch: true
+      - name: Test sulla PR
+        if: steps.pr.outputs.pull-request-operation == 'created' || steps.pr.outputs.pull-request-operation == 'updated'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run test.yml --repo "$GITHUB_REPOSITORY" --ref chore/catalogo

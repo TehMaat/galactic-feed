@@ -52,6 +52,10 @@ Filters, exclusions included, stay saved even when you close the app. If you cha
 
 **Cerca** (Search) finds words in the articles and in the names of the sources; the start of a word is enough («galass» finds «galassie»). Above the results there are the sources with that name (a tap opens the News feed with only that source) and how many items it found, with how many to read.
 
+From the second letter you also see outlets **to add** (#93): the favicon on the left, name and site in the middle, the **+** on the right. It's a single list, without duplicates, that joins the outlets someone already added on this server and the catalogue that ships with the app, with about a thousand newspapers, agencies and magazines, Italian and international. Where an outlet comes from, and who follows it, is never shown.
+
+A tap on **+** adds the outlet to your sources. If the outlet's feed isn't known yet, «Aggiungi una fonte» (Add a source) opens with its site and the feeds found, to pick from. Outlets you already follow don't appear, and neither do private feeds: those with a key in the address (for example `?token=`), with a user name and password, or that ask for a login.
+
 ## Profile and statistics
 
 The **Profilo** (Profile: in the Dock on the phone, the avatar at the top right on the computer) shows who you are and the shortcuts to Salvati (Saved), Fonti (Sources), Interessi (Interests), Impostazioni (Settings) and, for administrators, Amministrazione (Administration).

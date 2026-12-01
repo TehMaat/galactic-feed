@@ -10,3 +10,4 @@ data/
 *.db-shm
 frontend/test-results/
 frontend/playwright-report/
+catalog-report.md

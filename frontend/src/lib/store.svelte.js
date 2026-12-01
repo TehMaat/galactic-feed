@@ -102,7 +102,7 @@ export const stream = $state({
 export const saved = $state({ items: [], cursor: null, loading: false, error: "", done: false });
 
 // Ricerca (sezione Cerca): negli articoli e nelle fonti.
-export const search = $state({ q: "", items: [], cursor: null, loading: false, error: "", done: false, tally: null });
+export const search = $state({ q: "", items: [], cursor: null, loading: false, error: "", done: false, tally: null, outlets: [] });
 
 // Edizioni in Oggi (#64): l'ultima uscita di ogni Edizione accesa.
 export const today = $state({ editions: [], loaded: false });
@@ -639,7 +639,38 @@ export async function loadTally() {
 // ---------- Ricerca ----------
 
 let searchRequest = 0;
+// Testate da aggiungere (#93): quelle dell'istanza e del catalogo che somigliano alla ricerca.
+let outletsRequest = 0;
+export async function loadOutlets() {
+  const q = search.q.trim();
+  const ticket = ++outletsRequest;
+  if (q.length < 2) {
+    search.outlets = [];
+    return;
+  }
+  try {
+    const r = await api("/sources/search" + qs({ q }));
+    if (ticket === outletsRequest) search.outlets = r.outlets;
+  } catch {
+    if (ticket === outletsRequest) search.outlets = [];
+  }
+}
+
+/** Il «+» di una testata trovata in Cerca: col feed si aggiunge subito, senza si cercano i feed dal sito. */
+export async function addOutlet(outlet) {
+  if (!outlet.feed) {
+    openSheet("add", { url: outlet.site });
+    return false;
+  }
+  const r = await api("/sources", { method: "POST", body: { url: outlet.feed, title: outlet.name } });
+  search.outlets = search.outlets.filter((o) => o !== outlet);
+  toast(t("{title} aggiunta alle tue fonti", { title: r.source.title }));
+  await loadAll();
+  return true;
+}
+
 export async function loadSearch(reset = false) {
+  if (reset) loadOutlets();
   if (!search.q.trim()) {
     search.items = [];
     search.tally = null;

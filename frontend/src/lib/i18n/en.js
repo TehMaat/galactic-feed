@@ -968,4 +968,10 @@ export default {
   "«{word}» tolta": "«{word}» removed",
   "«{name}» spenta": "«{name}» turned off",
   "«{name}» accesa": "«{name}» turned on",
+
+  // Cerca: testate da aggiungere (#93)
+  "Da aggiungere": "To add",
+  "Testate da aggiungere": "Outlets to add",
+  "Aggiungi {name}": "Add {name}",
+  "{title} aggiunta alle tue fonti": "{title} added to your sources",
 };
