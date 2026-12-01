@@ -1002,7 +1002,27 @@ export function goTab(tab) {
 
 // ---------- Calendario (#129) ----------
 
-export const calendar = $state({ month: null, saved: {}, today: null, loading: false });
+export const calendar = $state({ month: null, saved: {}, today: null, loading: false, year: null, months: {}, years: {} });
+
+/** I mesi dell'anno (AAAA) con notizie salvate (#132). */
+export async function loadCalendarYear(year) {
+  calendar.year = year;
+  try {
+    const r = await api("/articles/calendar" + qs({ year }));
+    if (calendar.year === year) calendar.months = r.saved;
+  } catch {
+    if (calendar.year === year) calendar.months = {};
+  }
+}
+
+/** Gli anni con notizie salvate (#132). */
+export async function loadCalendarYears() {
+  try {
+    calendar.years = (await api("/articles/calendar/years")).saved;
+  } catch {
+    calendar.years = {};
+  }
+}
 export const dayView = $state({ day: null, saved: [], news: [], cursor: null, done: false, loading: false, error: "" });
 
 /** I giorni del mese (AAAA-MM) con notizie salvate, per i puntini del calendario. */

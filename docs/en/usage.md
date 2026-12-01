@@ -59,7 +59,7 @@ A tap on **+** adds the outlet to your sources. If the outlet's feed isn't known
 
 ## Calendar
 
-Tapping the **date at the top** (on the computer in the top bar, next to Settings) opens the calendar (#129): one month at a time, with arrows for the month before and after and today highlighted. A **dot** marks the days you saved articles. Tapping a day opens its **day page**: at the top the articles you saved that day, below them the news published that day. News older than the period chosen by the administrator is deleted, except the saved articles: for those days only the first part remains. Days follow your time zone (Settings → Editions).
+Tapping the **date at the top** (on the computer in the top bar, next to Settings) opens the calendar (#129): one month at a time, with arrows for the month before and after and today highlighted. A **dot** marks the days you saved articles. You can also change month with a **swipe** left or right (#131). Tapping the title («Dicembre 2026») shows the **months** of the year and, tapping it again, the **years**, with the dot where you saved something; a year or a month brings you back down (#132). Tapping a day opens its **day page**: at the top the articles you saved that day, below them the news published that day. News older than the period chosen by the administrator is deleted, except the saved articles: for those days only the first part remains. Days follow your time zone (Settings → Editions).
 
 <p align="center">
   <img src="../img/screenshot/it/calendario-telefono-light.webp" width="280" alt="The calendar opened from the date at the top, with the dot on the day with saved articles">

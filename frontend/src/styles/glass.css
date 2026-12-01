@@ -471,6 +471,32 @@ button.date-pill:active { transform: scale(0.96); }
 .giorno-view .back-btn { margin-bottom: -4px; }
 .giorno-view .sec-title.small { margin-top: 22px; }
 
+/* ---------- Calendario: swipe e livelli mesi/anni (#131, #132) ---------- */
+.cal-title { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; color: var(--ink); }
+.cal-title:not(:disabled):hover { background: var(--surface-2); }
+.cal-title .ico { width: 16px; height: 16px; color: var(--ink-3); }
+.cal-head .icon-btn.is-off { visibility: hidden; }
+.cal-title:disabled { opacity: 1; cursor: default; }
+.cal-pane { overflow: hidden; touch-action: pan-y; }
+.cal-level { display: grid; gap: 10px; transition: transform 0.22s var(--vt-spring, cubic-bezier(0.32, 0.72, 0, 1)); will-change: transform; }
+.cal-level.is-dragging { transition: none; }
+.cal-level[data-zoom="out"] { animation: cal-zoom-out 0.28s var(--vt-spring, ease) both; }
+.cal-level[data-zoom="in"] { animation: cal-zoom-in 0.28s var(--vt-spring, ease) both; }
+@keyframes cal-zoom-out { from { opacity: 0; transform: scale(1.12); } }
+@keyframes cal-zoom-in { from { opacity: 0; transform: scale(0.88); } }
+.cal-months, .cal-years { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.cal-months { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cal-cell { position: relative; height: 58px; display: grid; place-items: center; border-radius: 16px; font-size: 15px; font-weight: 600; text-transform: capitalize; color: var(--ink); background: var(--surface-2); transition: background-color 0.15s, transform 0.15s; }
+.cal-cell:active:not(:disabled) { transform: scale(0.95); }
+.cal-cell:disabled { opacity: 0.4; cursor: default; }
+.cal-cell.is-today { background: var(--accent); color: var(--on-accent, #fff); }
+.cal-cell .cal-dot { position: absolute; bottom: 9px; left: 50%; transform: translateX(-50%); }
+.cal-cell.is-today .cal-dot { background: currentColor; }
+@media (prefers-reduced-motion: reduce) {
+  .cal-level { transition: none; }
+  .cal-level[data-zoom] { animation: none; }
+}
+
 /* ---------- Cerca: «Fonti da aggiungere» chiusa a 3 (#133) ----------
    Chiusa: 3 fonti e mezza la 4ª, che sfuma; un tocco sulla sfumatura apre tutto l'elenco. */
 .outlets-wrap { position: relative; }

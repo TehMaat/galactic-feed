@@ -57,7 +57,7 @@ Un tocco sul **+** aggiunge la testata alle tue fonti. Se del giornale non si co
 
 ## Calendario
 
-Toccando la **data in alto** (sul computer nella barra in alto, accanto a Impostazioni) si apre il calendario (#129): un mese per volta, con le frecce per il mese prima e dopo e oggi evidenziato. Un **puntino** segna i giorni in cui hai salvato delle notizie. Toccando un giorno si apre la sua **giornata**: in cima le notizie salvate quel giorno, sotto le notizie uscite quel giorno. Le notizie più vecchie del periodo scelto dall'amministratore si cancellano, tranne le salvate: per quei giorni resta solo la prima parte. I giorni seguono il tuo fuso orario (Impostazioni → Edizioni).
+Toccando la **data in alto** (sul computer nella barra in alto, accanto a Impostazioni) si apre il calendario (#129): un mese per volta, con le frecce per il mese prima e dopo e oggi evidenziato. Un **puntino** segna i giorni in cui hai salvato delle notizie. Per cambiare mese basta anche uno **swipe** a sinistra o a destra (#131). Toccando il titolo («Dicembre 2026») si vedono i **mesi** dell'anno e, toccandolo ancora, gli **anni**, con il puntino dove hai salvato qualcosa; un anno o un mese riportano giù (#132). Toccando un giorno si apre la sua **giornata**: in cima le notizie salvate quel giorno, sotto le notizie uscite quel giorno. Le notizie più vecchie del periodo scelto dall'amministratore si cancellano, tranne le salvate: per quei giorni resta solo la prima parte. I giorni seguono il tuo fuso orario (Impostazioni → Edizioni).
 
 <p align="center">
   <img src="../img/screenshot/it/calendario-telefono-light.webp" width="280" alt="Il calendario aperto dalla data in alto, con il puntino sul giorno con notizie salvate">
