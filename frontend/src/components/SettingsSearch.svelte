@@ -6,6 +6,7 @@
   // torna appena si risale; sul computer sta fermo nella colonna a sinistra.
   import { tick } from "svelte";
   import { ui } from "../lib/store.svelte.js";
+  import { t, tn } from "../lib/i18n.svelte.js";
   import Icon from "./Icon.svelte";
 
   let { place = "main" } = $props();
@@ -196,15 +197,15 @@
 <div class="settings-search {place}" class:is-hidden={hidden} bind:this={box}>
   <label class="search-field glass">
     <Icon name="search" />
-    <input bind:this={input} type="search" placeholder="Cerca nelle impostazioni" autocomplete="off" aria-label="Cerca nelle impostazioni" bind:value={ui.settingsQuery} />
-    {#if ui.settingsQuery}<button type="button" class="clear-btn" aria-label="Cancella" onclick={clear}><Icon name="close" /></button>{/if}
+    <input bind:this={input} type="search" placeholder={t("Cerca nelle impostazioni")} autocomplete="off" aria-label={t("Cerca nelle impostazioni")} bind:value={ui.settingsQuery} />
+    {#if ui.settingsQuery}<button type="button" class="clear-btn" aria-label={t("Cancella")} onclick={clear}><Icon name="close" /></button>{/if}
   </label>
   {#if result && place === "main"}
     <p class="search-count" role="status">
       {#if result.rows}
-        {result.rows === 1 ? "1 impostazione" : `${result.rows} impostazioni`} in {result.sections === 1 ? "1 sezione" : `${result.sections} sezioni`}
+        {t("{rows} in {sections}", { rows: tn(result.rows, "1 impostazione", "{n} impostazioni"), sections: tn(result.sections, "1 sezione", "{n} sezioni") })}
       {:else}
-        Nessuna impostazione per «{ui.settingsQuery.trim()}». Prova con «tema», «password» o «colore».
+        {t("Nessuna impostazione per «{query}». Prova con «tema», «password» o «colore».", { query: ui.settingsQuery.trim() })}
       {/if}
     </p>
   {/if}

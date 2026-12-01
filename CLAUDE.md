@@ -28,11 +28,13 @@ Galactic Feed è un lettore di notizie self-hosted: backend Python in `backend/`
   - screenshot: `cd frontend && npm run build && npx playwright test -c playwright.screenshots.config.js` (in `docs/img/screenshot/it/`); una schermata nuova è uno `shot()` in `frontend/screenshots/screenshots.spec.js`. Dopo il merge il workflow «Screenshot» li rifà e apre una PR se cambiano;
   - `how-its-made.md` si aggiorna quando cambia il modo di lavorare;
   - banner e anteprima del link: dati in `.github/progetto.json`, `node .github/standard/immagini.mjs`.
+- **Traduzioni dell'interfaccia** (#116): ogni testo visibile passa da `t("testo italiano")`, `tn(n, "singolare", "plurale")` o, nelle costanti, `tk("testo")` (in `frontend/src/lib/i18n.svelte.js`); la traduzione inglese va in `frontend/src/lib/i18n/en.js`. Date e numeri con `locale()`. Il test `frontend/tests/i18n.test.js` fallisce se manca una traduzione.
 - **Rilascio**: al merge su `main` il workflow «Immagine Docker» pubblica le immagini `X.Y.Z`, `X.Y` e `latest`, il tag e la release.
 
 ## Eccezioni allo standard
 
 - **Bump con `scripts/release.py`** invece di `bump.py`: aggiorna anche `backend/pyproject.toml`, l'app Android e la serie del `docker-compose.yml` d'esempio. `bump.py controlla` resta valido.
 - **Interfaccia e screenshot solo in italiano** finché non si chiude #116: le docs in inglese usano gli screenshot di `docs/img/screenshot/it/`.
+- **Lingua di riferimento dell'interfaccia: l'italiano.** Il testo italiano fa da chiave delle traduzioni, quindi se una traduzione mancasse si vedrebbe l'italiano, non l'inglese. Il test delle traduzioni impedisce che succeda.
 - **`docs/storia/`** (l'analisi iniziale) resta in italiano: è un documento d'archivio.
 - **CHANGELOG**: le voci fino alla 0.19.0 restano in italiano; dalla versione successiva si scrivono in inglese.

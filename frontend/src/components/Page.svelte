@@ -2,6 +2,7 @@
   // Pagina a tutto schermo per le Impostazioni e l'Amministrazione: su telefono e tablet come le altre
   // sezioni, sul computer larga, con l'indice delle sezioni a sinistra (nav) e il contenuto a destra.
   import Icon from "./Icon.svelte";
+  import { t } from "../lib/i18n.svelte.js";
   import { docScroll } from "../lib/scroll.js";
   import { navigate } from "../lib/motion.js";
 
@@ -21,7 +22,7 @@
 <section bind:this={el} class="view page-view" class:is-entering={active} class:has-nav={!!nav} hidden={!active} aria-label={label}>
   <div class="page-wrap">
     {#if nav}
-      <nav class="page-nav" aria-label="Sezioni di {label}">
+      <nav class="page-nav" aria-label={t("Sezioni di {page}", { page: label })}>
         <p class="page-nav-title">{label}</p>
         {#if navTop && active}{@render navTop()}{/if}
         {#each nav as [key, icon, text] (key)}
@@ -32,7 +33,7 @@
     <div class="page-main">
       <header class="page-head">
         {#if back}
-          <button type="button" class="back-btn" onclick={() => navigate("pop", back)}><Icon name="back" /><span>Indietro</span></button>
+          <button type="button" class="back-btn" onclick={() => navigate("pop", back)}><Icon name="back" /><span>{t("Indietro")}</span></button>
         {/if}
         <h2>{title}</h2>
       </header>

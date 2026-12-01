@@ -6,7 +6,10 @@ To upgrade, pull the new image: database changes apply by themselves at start. B
 
 ## [Unreleased]
 
+## [0.19.1] - 2026-12-01
+
 ### New
+- The interface is getting ready for English (#116): every text of the app shell and of the shared components (reader, Editions, statistics, filters) now goes through the translations. Nothing changes yet: the app stays in Italian until the language can be chosen in the Settings.
 - **Documentation in English**: README and every page of the docs in English and Italian, with a banner, the diagrams in both languages and a new logo (#114, #115).
 - **License**: Galactic Feed is released under the [AGPL-3.0](LICENSE) (#108).
 
