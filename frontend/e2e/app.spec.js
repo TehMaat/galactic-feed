@@ -228,6 +228,22 @@ test("primo avvio, fonti, interessi, lettura e salvati sul telefono", async ({ p
   await page.goBack();
   await expect(page.locator(".reader.is-open")).toHaveCount(0);
 
+  // La data in alto apre il calendario (#129): oggi ha il puntino delle notizie salvate e apre la
+  // giornata, con la salvata in cima e sotto le notizie uscite oggi; «Indietro» torna dov'eri.
+  await barClick(page.locator(".appbar .date-pill"));
+  const cal = page.locator(".sheet.is-open .cal-grid");
+  await expect(cal.locator(".cal-day.is-today")).toHaveClass(/has-saved/);
+  await cal.locator(".cal-day.is-today").click();
+  await settle(page);
+  await expect(page).toHaveURL(/\/giorno\?d=\d{4}-\d{2}-\d{2}$/);
+  const giorno = page.locator(".giorno-view");
+  await expect(giorno.locator(".stack").first().locator(".card")).toHaveCount(1);
+  await expect(giorno.getByRole("heading", { name: "Uscite quel giorno" })).toBeVisible();
+  await expect.poll(() => giorno.locator(".stack").nth(1).locator(".card").count()).toBeGreaterThan(0);
+  await giorno.getByRole("button", { name: "Indietro" }).click();
+  await settle(page);
+  await expect(page).toHaveURL(/\/salvati$/);
+
   // Tema scuro e invito.
   await tab(page, "Oggi");
   await tab(page, "Impostazioni");

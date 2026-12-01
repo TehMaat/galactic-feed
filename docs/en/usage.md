@@ -7,6 +7,7 @@ The interface is in Italian for now: the names of screens and buttons are writte
 - [Today: Editions and News feed](#today-editions-and-news-feed)
 - [News feed filters and presets](#news-feed-filters-and-presets)
 - [Search](#search)
+- [Calendar](#calendar)
 - [Profile and statistics](#profile-and-statistics)
 - [Sources](#sources)
 - [Interests, word groups and duplicates](#interests-word-groups-and-duplicates)
@@ -55,6 +56,15 @@ Filters, exclusions included, stay saved even when you close the app. If you cha
 From the second letter you also see outlets **to add** (#93): the favicon on the left, name and site in the middle, the **+** on the right. It's a single list, without duplicates, that joins the outlets someone already added on this server and the catalogue that ships with the app, with about a thousand newspapers, agencies and magazines, Italian and international. Where an outlet comes from, and who follows it, is never shown.
 
 A tap on **+** adds the outlet to your sources. If the outlet's feed isn't known yet, «Aggiungi una fonte» (Add a source) opens with its site and the feeds found, to pick from. Outlets you already follow don't appear, and neither do private feeds: those with a key in the address (for example `?token=`), with a user name and password, or that ask for a login.
+
+## Calendar
+
+Tapping the **date at the top** (on the computer in the top bar, next to Settings) opens the calendar (#129): one month at a time, with arrows for the month before and after and today highlighted. A **dot** marks the days you saved articles. Tapping a day opens its **day page**: at the top the articles you saved that day, below them the news published that day. News older than the period chosen by the administrator is deleted, except the saved articles: for those days only the first part remains. Days follow your time zone (Settings → Editions).
+
+<p align="center">
+  <img src="../img/screenshot/it/calendario-telefono-light.webp" width="280" alt="The calendar opened from the date at the top, with the dot on the day with saved articles">
+  <img src="../img/screenshot/it/giorno-telefono-light.webp" width="280" alt="The day page: the articles saved that day and, below, those published">
+</p>
 
 ## Profile and statistics
 

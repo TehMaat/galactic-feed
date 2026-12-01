@@ -175,6 +175,20 @@ for (const scheme of ["light", "dark"]) {
     await expect(page.locator(".stat-grid")).toBeVisible();
     await page.waitForTimeout(500);
     await shot(page, `profilo-telefono-${tone}`);
+
+    // Calendario dalla data in alto e giornata (#129): prima si salvano due notizie, per il puntino.
+    if (scheme === "light") {
+      const list = await (await page.request.get("/api/articles?view=tutti&limit=3")).json();
+      await page.request.post("/api/articles/sync", { data: { actions: list.items.slice(0, 2).map((a) => ({ id: a.id, saved: true })) } });
+      await page.locator(".appbar .date-pill").click();
+      await expect(page.locator(".sheet.is-open .cal-grid")).toBeVisible();
+      await page.waitForTimeout(700);
+      await shot(page, "calendario-telefono-chiaro");
+      await page.locator(".sheet.is-open .cal-day.is-today").click();
+      await expect(page.locator(".giorno-view h2")).toBeVisible();
+      await page.waitForTimeout(900);
+      await shot(page, "giorno-telefono-chiaro");
+    }
     await page.context().close();
   });
 

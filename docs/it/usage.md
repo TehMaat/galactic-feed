@@ -5,6 +5,7 @@
 - [Oggi: Edizioni e Notiziario](#oggi-edizioni-e-notiziario)
 - [Filtri e preset del Notiziario](#filtri-e-preset-del-notiziario)
 - [Cerca](#cerca)
+- [Calendario](#calendario)
 - [Profilo e statistiche](#profilo-e-statistiche)
 - [Fonti](#fonti)
 - [Interessi, gruppi di parole e doppioni](#interessi-gruppi-di-parole-e-doppioni)
@@ -53,6 +54,15 @@ I filtri, esclusioni comprese, restano salvati anche quando chiudi l'app. Se cam
 Dalla seconda lettera compaiono anche le testate **da aggiungere** (#93): la favicon a sinistra, il nome e il sito al centro, il **+** a destra. È una lista sola, senza doppioni, che unisce le testate che qualcuno ha già aggiunto su questo server e il catalogo incluso nell'app, con circa mille giornali, agenzie e riviste, italiani e internazionali. Non si dice da dove arriva una testata, né chi la segue.
 
 Un tocco sul **+** aggiunge la testata alle tue fonti. Se del giornale non si conosce ancora il feed, si apre «Aggiungi una fonte» con il suo sito e i feed trovati, da scegliere. Le testate che segui già non compaiono, e nemmeno i feed privati: quelli con una chiave nell'indirizzo (per esempio `?token=`), con utente e password o che chiedono un accesso.
+
+## Calendario
+
+Toccando la **data in alto** (sul computer nella barra in alto, accanto a Impostazioni) si apre il calendario (#129): un mese per volta, con le frecce per il mese prima e dopo e oggi evidenziato. Un **puntino** segna i giorni in cui hai salvato delle notizie. Toccando un giorno si apre la sua **giornata**: in cima le notizie salvate quel giorno, sotto le notizie uscite quel giorno. Le notizie più vecchie del periodo scelto dall'amministratore si cancellano, tranne le salvate: per quei giorni resta solo la prima parte. I giorni seguono il tuo fuso orario (Impostazioni → Edizioni).
+
+<p align="center">
+  <img src="../img/screenshot/it/calendario-telefono-light.webp" width="280" alt="Il calendario aperto dalla data in alto, con il puntino sul giorno con notizie salvate">
+  <img src="../img/screenshot/it/giorno-telefono-light.webp" width="280" alt="La giornata: le notizie salvate quel giorno e, sotto, quelle uscite">
+</p>
 
 ## Profilo e statistiche
 

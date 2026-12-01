@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import sqlite3
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
@@ -15,6 +18,7 @@ from ..db import iso, now
 from ..deps import AppContext, User, current_user, get_ctx, get_db
 from ..feeds.sanitize import drop_lead_image
 from ..reading import query
+from ..reading.edition import user_timezone
 from ..reading.query import VIEWS, ArticleFilter
 from .common import prefs_with_defaults
 from .images import proxied, proxy_images_in_html, source_icon
@@ -65,6 +69,31 @@ def make_filter(
     return f
 
 
+DAY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+MONTH_RE = re.compile(r"^\d{4}-\d{2}$")
+
+
+def user_zone(user: User, ctx: AppContext) -> ZoneInfo:
+    """Il fuso dell'utente (o dell'istanza), come per le Edizioni: i giorni del calendario sono i suoi."""
+    try:
+        return ZoneInfo(user_timezone(ctx, prefs_with_defaults(user.prefs)) or "UTC")
+    except (ZoneInfoNotFoundError, ValueError):
+        return ZoneInfo("UTC")
+
+
+def day_range(day: str, zone: ZoneInfo) -> tuple[int, int]:
+    """Inizio e fine (esclusa) di un giorno AAAA-MM-GG nel fuso dato, in secondi."""
+    if not DAY_RE.match(day):
+        raise HTTPException(status_code=422, detail="Giorno non valido: usa AAAA-MM-GG.")
+    try:
+        d = date.fromisoformat(day)
+    except ValueError:
+        raise HTTPException(status_code=422, detail="Giorno non valido: usa AAAA-MM-GG.")
+    start = datetime(d.year, d.month, d.day, tzinfo=zone)
+    end = datetime.combine(d + timedelta(days=1), datetime.min.time(), tzinfo=zone)
+    return int(start.timestamp()), int(end.timestamp())
+
+
 def _keys(raw: str) -> list[str]:
     return [k for k in (raw or "").split(",") if k.strip()]
 
@@ -81,9 +110,16 @@ def filter_params(
     inc: str = Query("", max_length=2000, description="filtri inclusi, separati da virgole: t:3,g:5,f:none,s:12,c:IT,v"),
     exc: str = Query("", max_length=2000, description="filtri esclusi, stesso formato di inc"),
     unread: bool = Query(False, description="solo gli articoli da leggere"),
+    day: str | None = Query(None, description="un giorno AAAA-MM-GG (#129): salvati quel giorno, oppure usciti quel giorno"),
     user: User = Depends(current_user),
+    ctx: AppContext = Depends(get_ctx),
 ) -> ArticleFilter:
-    return make_filter(user, view, folder, source, q, show_muted, tag, country, show_partial, _keys(inc), _keys(exc), unread)
+    f = make_filter(user, view, folder, source, q, show_muted, tag, country, show_partial, _keys(inc), _keys(exc), unread)
+    if day:
+        f.day_start, f.day_end = day_range(day, user_zone(user, ctx))
+        # Il giorno si guarda tutto: anche le notizie già lette.
+        f.unread = unread
+    return f
 
 
 def _cursor(raw: str | None) -> tuple[int, int] | None:
@@ -151,6 +187,32 @@ def list_articles(
         "hidden_partial": 0 if cursor else query.partial_hidden(conn, user.id, f),
         "server_time": iso(now()),
     }
+
+
+@router.get("/calendar")
+def calendar(
+    month: str = Query(..., description="il mese, AAAA-MM"),
+    user: User = Depends(current_user),
+    conn: sqlite3.Connection = Depends(get_db),
+    ctx: AppContext = Depends(get_ctx),
+):
+    """I giorni del mese in cui l'utente ha salvato notizie (#129), nel suo fuso orario."""
+    if not MONTH_RE.match(month):
+        raise HTTPException(status_code=422, detail="Mese non valido: usa AAAA-MM.")
+    year, mon = int(month[:4]), int(month[5:])
+    if not 1 <= mon <= 12:
+        raise HTTPException(status_code=422, detail="Mese non valido: usa AAAA-MM.")
+    zone = user_zone(user, ctx)
+    start = int(datetime(year, mon, 1, tzinfo=zone).timestamp())
+    end = int(datetime(year + (mon == 12), mon % 12 + 1, 1, tzinfo=zone).timestamp())
+    rows = conn.execute(
+        "SELECT saved_at FROM user_articles WHERE user_id = ? AND saved_at >= ? AND saved_at < ?", (user.id, start, end)
+    ).fetchall()
+    days: dict[str, int] = {}
+    for r in rows:
+        d = datetime.fromtimestamp(r["saved_at"], zone).date().isoformat()
+        days[d] = days.get(d, 0) + 1
+    return {"month": month, "saved": days, "today": datetime.now(zone).date().isoformat()}
 
 
 @router.get("/counts")
