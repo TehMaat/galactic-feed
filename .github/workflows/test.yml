@@ -23,7 +23,8 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          app="$(git diff --name-only "$BASE" HEAD -- backend/app frontend/src frontend/public frontend/index.html Dockerfile backend/requirements.txt frontend/package.json)"
+          # Il catalogo delle testate (#93) lo aggiorna anche il workflow «Catalogo»: sono dati, non una versione nuova.
+          app="$(git diff --name-only "$BASE" HEAD -- backend/app frontend/src frontend/public frontend/index.html Dockerfile backend/requirements.txt frontend/package.json ':!backend/app/feeds/catalog.json')"
           if [ -z "$app" ]; then
             echo "La PR non cambia l'app: nessuna versione nuova."
             exit 0

@@ -6,12 +6,21 @@ To upgrade, pull the new image: database changes apply by themselves at start. B
 
 ## [Unreleased]
 
-## [0.20.0] - 2026-12-01
+## [0.21.0] - 2026-12-01
 
 ### New
 - **Sources: folders that open and close** (#124): tap a folder's name to hide or show its sources; a closed folder shows how many sources it has and the unread count. The choice is remembered on the device.
 - **Sources: the ones that don't work stand out** (#123): a red edge, the reason under the name and a warning icon in the list; tap the notice at the top to see only those.
 - **Sources: more room at the top** (#122): regular spacing between title, notice and country chips; the chips are roomier and the row fades out on the right when it scrolls sideways.
+
+### Upgrade notes
+- The example `docker-compose.yml` now uses `:0.21`: if you have `:0.20`, change the number to get the new features (with `:0.20` you only get the fixes of 0.20).
+
+## [0.20.0] - 2026-12-01
+
+### New
+- **Find outlets to add in Search** (#93): from the second letter, Search also shows newspapers, agencies and magazines you can add, with the favicon on the left and a **+** on the right. They come from the outlets other people already follow on your server (without saying who) and from a catalogue of about a thousand outlets that ships with the app. Outlets you already follow and private feeds (with a key in the address, a user name and password, or a login) never appear.
+- **Source icons show up at once** (#93): a source you just added gets its icon right away instead of after half a minute, and the server keeps the icons for 7 days, so Search and the source list don't wait for the sites again.
 
 ### Upgrade notes
 - The example `docker-compose.yml` now uses `:0.20`: if you have `:0.19`, change the number to get the new features (with `:0.19` you only get the fixes of 0.19).

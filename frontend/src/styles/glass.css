@@ -379,6 +379,15 @@ html, body { background: var(--app-bg); }
 }
 .empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 
+/* ---------- Cerca: testate da aggiungere (#93) ----------
+   Favicon a sinistra, nome e sito al centro, «+» a destra. */
+.outlet-row { gap: 12px; }
+.outlet-row .mono-av { width: 32px; height: 32px; flex: none; border-radius: 9px; }
+.outlet-t { display: grid; flex: 1; min-width: 0; text-align: left; }
+.outlet-t b { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.outlet-t small { font-size: 12.5px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.outlet-add { flex: none; color: var(--accent); background: var(--accent-soft); border-radius: 50%; }
+.outlet-add:disabled { opacity: 0.5; }
 /* ---------- Fonti: parte in alto, fonti guaste, cartelle (#122, #123, #124) ---------- */
 .fonti-view .large-title { padding-bottom: 4px; }
 /* L'avviso delle fonti guaste è un pulsante: mostra solo quelle (#123). */

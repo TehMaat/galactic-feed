@@ -968,6 +968,12 @@ export default {
   "«{name}» spenta": "«{name}» turned off",
   "«{name}» accesa": "«{name}» turned on",
 
+  // Cerca: testate da aggiungere (#93)
+  "Da aggiungere": "To add",
+  "Testate da aggiungere": "Outlets to add",
+  "Aggiungi {name}": "Add {name}",
+  "{title} aggiunta alle tue fonti": "{title} added to your sources",
+
   // Fonti: parte in alto, fonti guaste, cartelle (#122, #123, #124)
   "Vedi solo queste: tocca qui per vedere tutte le fonti.": "Showing only these: tap here to see all sources.",
   "Tocca qui per vedere solo quelle, poi tocca la fonte per il motivo e cosa puoi fare.": "Tap here to see only those, then tap a source for the reason and what you can do.",

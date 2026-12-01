@@ -6,7 +6,7 @@
   import SourceIcon from "../components/SourceIcon.svelte";
   import { tallyText } from "../lib/filters.js";
   import { sourceColor } from "../lib/format.js";
-  import { changeFilter, data, foldersById, loadSearch, search, switchTab } from "../lib/store.svelte.js";
+  import { addOutlet, changeFilter, data, foldersById, loadSearch, search, switchTab, toast } from "../lib/store.svelte.js";
 
   let { active } = $props();
   let input = $state();
@@ -27,6 +27,20 @@
     search.q = q;
     loadSearch(true);
   }
+  let adding = $state(null);
+  async function add(o) {
+    adding = o;
+    try {
+      await addOutlet(o);
+    } catch (err) {
+      toast(err.message);
+    } finally {
+      adding = null;
+    }
+  }
+  // Una lista sola: non si dice se la testata è già su questo server o nel catalogo (#93).
+  const outletSub = (o) => o.domain;
+
   function showSourceNews(s) {
     changeFilter({ scope: "tutte", unread: false, inc: [`s:${s.id}`], exc: [] });
     switchTab("oggi");
@@ -68,6 +82,18 @@
       <div class="opt-chips">
         {#each matchingSources as s (s.id)}
           <button type="button" class="chip glass" onclick={() => showSourceNews(s)}><SourceIcon source={s} color={sourceColor(s, foldersById())} />{s.title}</button>
+        {/each}
+      </div>
+    {/if}
+    {#if search.outlets.length}
+      <p class="lbl">{t("Da aggiungere")}</p>
+      <div class="set-group glass-group outlets" role="list" aria-label={t("Testate da aggiungere")}>
+        {#each search.outlets as o (o.feed || o.site)}
+          <div class="set-row outlet-row" role="listitem">
+            <SourceIcon source={{ title: o.name, icon: o.icon }} color="var(--accent)" />
+            <span class="outlet-t"><b>{o.name}</b><small>{outletSub(o)}</small></span>
+            <button type="button" class="icon-btn outlet-add" aria-label={t("Aggiungi {name}", { name: o.name })} title={t("Aggiungi")} disabled={adding === o} onclick={() => add(o)}><Icon name="plus" /></button>
+          </div>
         {/each}
       </div>
     {/if}
