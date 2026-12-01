@@ -6,6 +6,16 @@ To upgrade, pull the new image: database changes apply by themselves at start. B
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-01
+
+### New
+- **Sources: folders that open and close** (#124): tap a folder's name to hide or show its sources; a closed folder shows how many sources it has and the unread count. The choice is remembered on the device.
+- **Sources: the ones that don't work stand out** (#123): a red edge, the reason under the name and a warning icon in the list; tap the notice at the top to see only those.
+- **Sources: more room at the top** (#122): regular spacing between title, notice and country chips; the chips are roomier and the row fades out on the right when it scrolls sideways.
+
+### Upgrade notes
+- The example `docker-compose.yml` now uses `:0.21`: if you have `:0.20`, change the number to get the new features (with `:0.20` you only get the fixes of 0.20).
+
 ## [0.20.0] - 2026-12-01
 
 ### New

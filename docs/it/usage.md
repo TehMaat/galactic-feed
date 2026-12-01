@@ -75,7 +75,8 @@ In **Fonti** aggiungi un sito, un feed o un canale YouTube. Sul computer Fonti �
 
 - **Basta l'indirizzo del sito**: il server cerca da solo il feed nella pagina. Se ne trova più d'uno (tutte le notizie, una categoria) scegli tu; i feed dei commenti non vengono proposti.
 - **YouTube**: il link del canale o `@nome` bastano, il server ricava il feed pubblico. Non serve un account.
-- **Cartelle**: ogni fonte sta in una cartella, che si rinomina, colora o elimina dalla matita accanto al titolo.
+- **Cartelle**: ogni fonte sta in una cartella, che si rinomina, colora o elimina dalla matita accanto al titolo. Toccando il nome la cartella si chiude o si riapre (#124): da chiusa mostra quante fonti ha e i non letti. La scelta si ricorda su questo dispositivo; con un filtro acceso (nazione, fonti che non funzionano) le cartelle si vedono tutte aperte.
+- **Fonti che non funzionano** (#123): nell'elenco hanno un bordo rosso, il motivo sotto il nome e un'icona di avviso al posto dei non letti. In alto un avviso dice quante sono: toccandolo vedi solo quelle, toccandolo di nuovo torni a tutte.
 - **Ogni quanto controllarla**: di solito ogni 30 minuti; si cambia dalla scheda della fonte. Il server rispetta gli header di cache dei siti e dirada i controlli quando un sito dà errore.
 - **OPML**: importi le fonti da un altro lettore o le esporti, dal fondo della pagina Fonti.
 - **Icone**: accanto a ogni fonte compare l'icona del sito o l'avatar del canale YouTube, trovata in automatico. Dalla scheda della fonte la puoi aggiornare, sostituire con un'altra immagine o togliere per tornare alle iniziali.

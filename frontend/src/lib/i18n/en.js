@@ -330,7 +330,6 @@ export default {
   "Su iPhone le notifiche arrivano solo nell'app aggiunta alla schermata Home: aprila da lì e riprova.": "On iPhone notifications arrive only in the app added to the Home screen: open it from there and try again.",
   "Tipo": "Type",
   "Tocca il segnalibro su un articolo per ritrovarlo qui, anche senza connessione.": "Tap the bookmark on an article to find it here, even without a connection.",
-  "Tocca la fonte per vedere il motivo e cosa puoi fare.": "Tap the source to see why and what you can do.",
   "tocca per la priorità": "tap for the priority",
   "Togli": "Remove",
   "Togli e torna al gruppo pronto": "Remove and go back to the ready-made group",
@@ -974,4 +973,15 @@ export default {
   "Testate da aggiungere": "Outlets to add",
   "Aggiungi {name}": "Add {name}",
   "{title} aggiunta alle tue fonti": "{title} added to your sources",
+
+  // Fonti: parte in alto, fonti guaste, cartelle (#122, #123, #124)
+  "Vedi solo queste: tocca qui per vedere tutte le fonti.": "Showing only these: tap here to see all sources.",
+  "Tocca qui per vedere solo quelle, poi tocca la fonte per il motivo e cosa puoi fare.": "Tap here to see only those, then tap a source for the reason and what you can do.",
+  "Chiudi la cartella {name}": "Close the folder {name}",
+  "Apri la cartella {name}": "Open the folder {name}",
+  "Modifica": "Edit",
+  "Fonte {name}, non funziona": "Source {name}, not working",
+  "Non funziona": "Not working",
+  "1 non letto": "1 unread",
+  "{n} non letti": "{n} unread",
 };
