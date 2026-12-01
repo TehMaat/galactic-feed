@@ -118,7 +118,7 @@ At the top, the box says how many items of the last 24 hours would be for you wi
 ## Source tags and countries
 
 - **Source tags**: when you add a source the app suggests up to three tags (for example #Tecnologia) by looking at the titles and categories of the articles. You keep them, remove them or add others from the source's card; the ones you remove don't come back. The tags that are on appear among the interests in the News feed Filters; in **Fonti → Tag delle fonti** (Sources → Source tags) you rename, color, sort, merge or remove them from the Filters.
-- **Source country**: suggested from the domain (.it, .co.uk…) and from the feed's language. You change it for yourself from the source's card; the administrator corrects it for everyone in **Amministrazione → Fonti e archivio**. With sources from several countries, the countries appear in the News feed Filters and as a filter in Sources.
+- **Source country**: suggested, in this order, from the catalogue of outlets, from the domain (.it, .co.uk…; not from those used as generic ones, like .tv or .fm), from the language declared by the site's page or by the feed (`it-IT`, `en-GB`) and from the language of the titles. A feed that declares `en-US` but writes in Italian doesn't end up in the United States; when the country isn't clear (for example a Spanish site with no other clue) it stays empty. You change it for yourself from the source's card; the administrator corrects it for everyone in **Amministrazione → Fonti e archivio**. With sources from several countries, the countries appear in the News feed Filters and as a filter in Sources.
 
 ## Reading, saving and offline
 

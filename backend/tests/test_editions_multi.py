@@ -246,10 +246,50 @@ def test_user_timezone(admin):
 def test_country_and_language_are_guessed():
     assert detect(["https://www.ilpost.it/", "https://www.ilpost.it/feed"], None, []) == ("", "IT")
     assert detect(["https://www.bbc.co.uk/news"], "en-gb", []) == ("en", "GB")
-    assert detect(["https://www.theverge.com/"], "en-US", []) == ("en", "US")
-    assert detect(["https://www.theverge.com/"], "en", []) == ("en", "")
+    assert detect(["https://www.example.com/"], "en-US", []) == ("en", "US")
+    assert detect(["https://www.example.com/"], "en", []) == ("en", "")
     assert detect(["https://example.com/"], None, ["Il governo e la manovra", "La Luna e il polo sud", "Una nuova legge per la scuola"]) == ("it", "IT")
     assert detect(["https://lemonde.fr/"], "fr-FR", []) == ("fr", "FR")
+
+
+IT_TITLES = ["Il governo e la manovra", "La Luna e il polo sud", "Una nuova legge per la scuola"]
+EN_TITLES = ["How the new budget will change taxes", "Why the vote is late", "What is new in the city"]
+
+
+def test_country_more_reliable():
+    # #137: un feed in italiano che dichiara «en-US» per abitudine non è degli Stati Uniti.
+    assert detect(["https://notizie.example.com/"], "en-US", IT_TITLES) == ("it", "IT")
+    # Domini nazionali usati come generici: non dicono la nazione.
+    assert detect(["https://radio.example.fm/"], None, []) == ("", "")
+    assert detect(["https://blog.example.st/"], "en", EN_TITLES) == ("en", "")
+    # Spagnolo, portoghese, francese e tedesco senza regione: nazione vuota, meglio che sbagliata.
+    assert detect(["https://noticias.example.com/"], "es", []) == ("es", "")
+    assert detect(["https://noticias.example.com/"], "pt", []) == ("pt", "")
+    assert detect(["https://noticias.example.com/"], "es-MX", []) == ("es", "MX")
+    # La pagina del sito dice la regione; quella del feed conta solo se la lingua è la stessa dei titoli.
+    assert detect(["https://news.example.com/"], "en", EN_TITLES, "en-GB") == ("en", "GB")
+    assert detect(["https://news.example.com/"], "en-US", IT_TITLES, "it_IT") == ("it", "IT")
+    assert detect(["https://news.example.com/"], "en-US", EN_TITLES) == ("en", "US")
+
+
+def test_country_from_catalog(tmp_path, monkeypatch):
+    from app.feeds import catalog
+
+    path = tmp_path / "catalog.json"
+    path.write_text('{"outlets": [{"name": "Gazzetta di Esempio", "site": "https://www.example.net/", "country": "ch", "broken": true}]}')
+    monkeypatch.setattr(catalog, "CATALOG_FILE", path)
+    # Il catalogo vince sulla lingua dichiarata, anche per i sottodomini e le testate senza feed.
+    assert detect(["https://feeds.example.net/rss"], "de-DE", []) == ("de", "CH")
+    assert detect(["https://example.org/"], "de-DE", []) == ("de", "DE")
+
+
+def test_page_language():
+    from app.feeds.geo import page_language
+
+    assert page_language('<!doctype html><html class="x" lang="it-IT"><head>') == "it-IT"
+    assert page_language('<html><head><meta property="og:locale" content="en_GB" />') == "en_GB"
+    assert page_language('<html><head><meta content="fr_CA" property="og:locale">') == "fr_CA"
+    assert page_language("<html><head><title>x</title>") == ""
 
 
 def test_country_from_fetch_override_and_filter(admin, app):

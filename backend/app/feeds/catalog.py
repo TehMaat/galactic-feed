@@ -75,6 +75,26 @@ def _load(path: str, mtime: float) -> tuple[Outlet, ...]:
     return tuple(outlets)
 
 
+@lru_cache(maxsize=4)
+def _countries(path: str, mtime: float) -> dict[str, str]:
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    out: dict[str, str] = {}
+    for row in data.get("outlets", []):
+        # Anche le testate senza feed che funziona: la nazione di un sito non cambia per questo.
+        domain = site_domain(row.get("site", ""))
+        if domain and row.get("country") and domain not in out:
+            out[domain] = row["country"].upper()
+    return out
+
+
+def countries_by_domain(path: Path | None = None) -> dict[str, str]:
+    """Dominio del sito → nazione, per tutte le testate del catalogo (#137)."""
+    path = path or CATALOG_FILE
+    if not path.exists():
+        return {}
+    return _countries(str(path), path.stat().st_mtime)
+
+
 def load(path: Path | None = None) -> tuple[Outlet, ...]:
     path = path or CATALOG_FILE
     if not path.exists():

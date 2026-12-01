@@ -191,3 +191,15 @@ def test_custom_image_must_be_an_image(admin, app, web):
     assert admin.put(f"/api/sources/{sid}/icon", json={"mode": "altro"}).status_code == 422
     bruno = invite_user(admin, app, "bruno")
     assert bruno.put(f"/api/sources/{sid}/icon", json={"mode": "none"}).status_code == 404
+
+
+def test_site_page_language_fixes_the_country(admin, app, web):
+    # #137: un feed in inglese su un dominio generico, senza regione: la pagina del sito la dice.
+    sid = _follow(app, admin, url="https://orbita.example.com/feed", site="https://orbita.example.com/")
+    with app.state.ctx.db.session() as conn, conn:
+        conn.execute("UPDATE feeds SET feed_language = 'en', country = '' WHERE url = ?", ("https://orbita.example.com/feed",))
+    _page(web, "https://orbita.example.com/", PAGE.replace("<html>", '<html lang="en-GB">'))
+    _image(web, "https://orbita.example.com/apple.png")
+    assert _run(admin, app) == 1
+    s = _source(admin, sid)
+    assert (s["country"], s["country_origin"]) == ("GB", "auto")
