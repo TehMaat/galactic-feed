@@ -6,6 +6,11 @@ To upgrade, pull the new image: database changes apply by themselves at start. B
 
 ## [Unreleased]
 
+## [0.26.1] - 2026-12-01
+
+### Fixed
+- **Sources get the right country more often** (#137): the country now comes first from the catalogue of outlets, then from the domain (no longer from domains used as generic ones, like .tv, .fm or .st), then from the language declared by the site's page. A feed that declares «en-US» but writes in Italian no longer ends up in the United States, and Spanish, Portuguese, French or German alone no longer mean Spain, Portugal, France or Germany: without other clues the country stays empty. Countries are recomputed by themselves in the next hours; the ones you or the administrator chose stay as they are.
+
 ## [0.26.0] - 2026-12-01
 
 ### New

@@ -116,7 +116,7 @@ In cima, il riquadro dice quante notizie delle ultime 24 ore sarebbero per te co
 ## Tag e nazioni delle fonti
 
 - **Tag delle fonti**: quando aggiungi una fonte l'app propone fino a tre tag (per esempio #Tecnologia) guardando titoli e categorie degli articoli. Li tieni, li togli o ne aggiungi altri dalla scheda della fonte; quelli che togli non tornano. I tag accesi compaiono tra gli interessi nei Filtri del Notiziario; in **Fonti → Tag delle fonti** li rinomini, colori, ordini, unisci o togli dai Filtri.
-- **Nazione delle fonti**: proposta dal dominio (.it, .co.uk…) e dalla lingua del feed. La cambi per te dalla scheda della fonte; l'amministratore la corregge per tutti in **Amministrazione → Fonti e archivio**. Con fonti di più nazioni le nazioni compaiono nei Filtri del Notiziario e come filtro nelle Fonti.
+- **Nazione delle fonti**: proposta, nell'ordine, dal catalogo delle testate, dal dominio (.it, .co.uk…; non da quelli usati come generici, come .tv o .fm), dalla lingua dichiarata dalla pagina del sito o dal feed (`it-IT`, `en-GB`) e dalla lingua dei titoli. Un feed che dichiara `en-US` ma scrive in italiano non finisce fra gli Stati Uniti; se la nazione non è chiara (per esempio un sito in spagnolo senza altri indizi) resta vuota. La cambi per te dalla scheda della fonte; l'amministratore la corregge per tutti in **Amministrazione → Fonti e archivio**. Con fonti di più nazioni le nazioni compaiono nei Filtri del Notiziario e come filtro nelle Fonti.
 
 ## Leggere, salvare e offline
 
