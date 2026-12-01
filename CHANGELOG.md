@@ -6,6 +6,11 @@ To upgrade, pull the new image: database changes apply by themselves at start. B
 
 ## [Unreleased]
 
+## [0.19.2] - 2026-12-01
+
+### New
+- More of the interface is ready for English (#116): Today, Search, Saved, Profile, Sources and Interests, the News feed filters and the app's messages (errors, confirmations, notifications) now go through the translations. Nothing changes yet: the app stays in Italian until the language can be chosen in the Settings.
+
 ## [0.19.1] - 2026-12-01
 
 ### New

@@ -1,6 +1,7 @@
 <script>
   // Cerca (#64): negli articoli e nei nomi delle fonti, con «X notizie · X da leggere» (#66).
   import Card from "../components/Card.svelte";
+  import { t } from "../lib/i18n.svelte.js";
   import Icon from "../components/Icon.svelte";
   import SourceIcon from "../components/SourceIcon.svelte";
   import { tallyText } from "../lib/filters.js";
@@ -46,24 +47,24 @@
   const suggestions = $derived([...data.tags.slice(0, 4).map((t) => t.name), ...(data.interests.groups || []).filter((g) => g.mode === "interest").slice(0, 3).map((g) => g.name)]);
 </script>
 
-<section class="view cerca-view" class:is-entering={active} hidden={!active} aria-label="Cerca">
-  <div class="sec-head"><div><p class="eyebrow">Cerca</p><h1 class="sec-title">Notizie e fonti</h1></div></div>
+<section class="view cerca-view" class:is-entering={active} hidden={!active} aria-label={t("Cerca")}>
+  <div class="sec-head"><div><p class="eyebrow">{t("Cerca")}</p><h1 class="sec-title">{t("Notizie e fonti")}</h1></div></div>
   <label class="search-field glass">
     <Icon name="search" />
-    <input bind:this={input} type="search" placeholder="Cerca negli articoli e nelle fonti" autocomplete="off" aria-label="Cerca negli articoli e nelle fonti" value={search.q} oninput={onInput} />
-    {#if search.q}<button type="button" class="clear-btn" aria-label="Cancella" onclick={() => quick("")}><Icon name="close" /></button>{/if}
+    <input bind:this={input} type="search" placeholder={t("Cerca negli articoli e nelle fonti")} autocomplete="off" aria-label={t("Cerca negli articoli e nelle fonti")} value={search.q} oninput={onInput} />
+    {#if search.q}<button type="button" class="clear-btn" aria-label={t("Cancella")} onclick={() => quick("")}><Icon name="close" /></button>{/if}
   </label>
 
   {#if !search.q.trim()}
     {#if suggestions.length}
-      <p class="lbl">Prova con</p>
+      <p class="lbl">{t("Prova con")}</p>
       <div class="opt-chips">
         {#each suggestions as s (s)}<button type="button" class="chip glass" onclick={() => quick(s)}>{s}</button>{/each}
       </div>
     {/if}
   {:else}
     {#if matchingSources.length}
-      <p class="lbl">Fonti</p>
+      <p class="lbl">{t("Fonti")}</p>
       <div class="opt-chips">
         {#each matchingSources as s (s.id)}
           <button type="button" class="chip glass" onclick={() => showSourceNews(s)}><SourceIcon source={s} color={sourceColor(s, foldersById())} />{s.title}</button>
@@ -75,11 +76,11 @@
       {#each search.items as article (article.id)}<Card {article} />{/each}
     </div>
     {#if search.error}
-      <div class="empty"><Icon name="alert" /><h3>Non riesco a cercare</h3><p>{search.error}</p></div>
+      <div class="empty"><Icon name="alert" /><h3>{t("Non riesco a cercare")}</h3><p>{search.error}</p></div>
     {:else if !search.loading && !search.items.length}
-      <div class="empty"><Icon name="search" /><h3>Nessun risultato</h3><p>Prova un'altra parola, o l'inizio di una parola: «galass» trova anche «galassie».</p></div>
+      <div class="empty"><Icon name="search" /><h3>{t("Nessun risultato")}</h3><p>{t("Prova un'altra parola, o l'inizio di una parola: «galass» trova anche «galassie».")}</p></div>
     {/if}
     <div bind:this={sentinel} class="sentinel" aria-hidden="true"></div>
-    {#if search.loading}<p class="loading">Cerco…</p>{/if}
+    {#if search.loading}<p class="loading">{t("Cerco…")}</p>{/if}
   {/if}
 </section>

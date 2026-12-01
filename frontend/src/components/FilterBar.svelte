@@ -4,7 +4,7 @@
   // con «Salva come preset» e «Azzera».
   import { describeFilter } from "../lib/filters.js";
   import { t } from "../lib/i18n.svelte.js";
-  import { allPresets, applyPreset, currentPreset, data, openSheet, stream } from "../lib/store.svelte.js";
+  import { allPresets, applyPreset, currentPreset, data, openSheet, presetLabel, stream } from "../lib/store.svelte.js";
   import Icon from "./Icon.svelte";
 
   let row = $state();
@@ -40,7 +40,7 @@
       {#each allPresets() as p (p.id)}
         {@const tally = stream.presetTally[p.id]}
         <button type="button" class="chip glass" aria-pressed={cur?.id === p.id} onclick={() => applyPreset(p.id)}>
-          {#if p.icon}<Icon name={p.icon} />{/if}{p.name}{#if tally}<span class="n">{p.filter.unread ? tally.total : tally.unread}</span>{/if}
+          {#if p.icon}<Icon name={p.icon} />{/if}{presetLabel(p)}{#if tally}<span class="n">{p.filter.unread ? tally.total : tally.unread}</span>{/if}
         </button>
       {/each}
     </div>
