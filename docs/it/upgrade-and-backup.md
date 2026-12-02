@@ -10,18 +10,18 @@
 
 ## Versioni e serie
 
-Le versioni sono numerate `MAGGIORE.MINORE.CORRETTIVA` ([semver](https://semver.org/lang/it/)) e sono elencate, con le novità, nel [CHANGELOG](../../CHANGELOG.md) e nelle [release di GitHub](https://github.com/TehMaat/galactic-feed/releases). Finché la versione comincia con `0.` l'app è giovane: le novità arrivano con le versioni minori (0.25, 0.27…), le correzioni con le correttive (0.27.1).
+Le versioni sono numerate `MAGGIORE.MINORE.CORRETTIVA` ([semver](https://semver.org/lang/it/)) e sono elencate, con le novità, nel [CHANGELOG](../../CHANGELOG.md) e nelle [release di GitHub](https://github.com/TehMaat/galactic-feed/releases). Finché la versione comincia con `0.` l'app è giovane: le novità arrivano con le versioni minori (0.27, 0.28…), le correzioni con le correttive (0.28.1).
 
 Le immagini sono su GitHub Container Registry, `ghcr.io/tehmaat/galactic-feed`, per amd64, arm64 e armv7:
 
 | Etichetta dell'immagine | Cosa ricevi |
 |---|---|
-| `0.27` (consigliata) | La serie 0.27 con tutte le sue correzioni |
-| `0.27.0` | Esattamente quella versione, senza aggiornamenti |
+| `0.28` (consigliata) | La serie 0.28 con tutte le sue correzioni |
+| `0.28.0` | Esattamente quella versione, senza aggiornamenti |
 | `latest` | L'ultima modifica del ramo principale, anche prima di una release |
 | `sha-xxxxxxx` | Un commit preciso |
 
-Le versioni di prova, come `0.27.0-rc.1`, hanno solo la loro etichetta e su GitHub sono segnate come pre-release.
+Le versioni di prova, come `0.28.0-rc.1`, hanno solo la loro etichetta e su GitHub sono segnate come pre-release.
 
 ## Aggiornare
 
@@ -30,7 +30,7 @@ Le versioni di prova, come `0.27.0-rc.1`, hanno solo la loro etichetta e su GitH
   <img alt="Per le correzioni della stessa serie basta pull e up; per una serie nuova si legge il CHANGELOG, si fa una copia dei dati, si cambia il numero nel docker-compose.yml e poi pull e up. Il database si aggiorna da solo e le app installate prendono la versione nuova" src="../img/diagrams/upgrade.it-light.svg">
 </picture>
 
-**Correzioni della serie che usi** (per esempio da 0.27.0 a 0.27.1), nella cartella del `docker-compose.yml`:
+**Correzioni della serie che usi** (per esempio da 0.28.0 a 0.28.1), nella cartella del `docker-compose.yml`:
 
 ```bash
 docker compose pull
@@ -40,11 +40,11 @@ docker compose pull
 docker compose up -d
 ```
 
-**Una serie nuova** (per esempio da 0.27 a 0.27):
+**Una serie nuova** (per esempio da 0.27 a 0.28):
 
 1. Leggi cosa cambia nel [CHANGELOG](../../CHANGELOG.md), soprattutto «Upgrade notes» (fino alla 0.19 «Da sapere per aggiornare»).
 2. Fai una [copia dei dati](#copia-dei-dati).
-3. Nel `docker-compose.yml` cambia il numero dell'immagine (`ghcr.io/tehmaat/galactic-feed:0.27`).
+3. Nel `docker-compose.yml` cambia il numero dell'immagine (`ghcr.io/tehmaat/galactic-feed:0.28`).
 4. Ripeti i due comandi qui sopra.
 
 Il database si aggiorna da solo all'avvio. La versione in uso è in **Impostazioni → Informazioni**; l'app installata sui telefoni passa da sola alla versione nuova (vedi [L'app sul telefono](phone-app.md#aggiornamenti-dellapp-installata)).

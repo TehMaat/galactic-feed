@@ -144,6 +144,25 @@ def test_ai_filter_pauses_after_error_and_respects_limit(admin, app):
     assert asyncio.run(worker.run()) == 0
 
 
+@respx.mock
+def test_ai_filter_theme_in_the_language_of_the_user(admin, app):
+    """Il tema degli articoli pertinenti nella lingua dell'utente (#146)."""
+    feed(app, admin, "https://b.example/feed", [entry("Una galassia lontana", hours_ago=1)], title="B")
+    use_ollama(admin)
+    prompts = []
+
+    def answer(request):
+        prompts.append(json.loads(request.content)["messages"][0]["content"])
+        return chat_reply({"articoli": [{"n": 1, "pertinenza": "alta", "tema": "astronomy"}]})
+
+    respx.post(f"{OLLAMA}/chat/completions").mock(side_effect=answer)
+    admin.patch("/api/me", json={"prefs": {"ai_mode": "ai", "ai_text": "Space", "lang": "en"}})
+    assert asyncio.run(app.state.ctx.relevance.run()) == 1
+    assert "in inglese e minuscolo" in prompts[0]
+    match = admin.get("/api/articles?view=perte").json()["items"][0]["match"]
+    assert match["keyword"] == "astronomy"
+
+
 @pytest.fixture
 def claude(monkeypatch):
     """Claude simulato: risponde alle richieste dell'SDK senza rete."""
@@ -195,6 +214,17 @@ def test_summary_with_claude(admin, app, claude):
     assert len(calls) == 1
     assert admin.get(f"/api/articles/{long_id}").json()["article"]["summary"][2] == "Terzo fatto."
     assert admin.post(f"/api/articles/{short_id}/summary").status_code == 422
+    assert "in italiano" in json.loads(calls[0].content)["system"]
+
+    # Chi legge in inglese ha il suo riassunto, scritto in inglese; quello italiano resta (#146).
+    state["text"] = json.dumps({"punti": ["First fact.", "Second fact.", "Third fact."]})
+    en = {"X-Lang": "en"}
+    assert admin.get(f"/api/articles/{long_id}", headers=en).json()["article"]["summary"] is None
+    assert admin.post(f"/api/articles/{long_id}/summary", headers=en).json()["points"][0] == "First fact."
+    assert len(calls) == 2 and "in inglese" in json.loads(calls[1].content)["system"]
+    assert admin.get(f"/api/articles/{long_id}", headers=en).json()["article"]["summary"][0] == "First fact."
+    assert admin.get(f"/api/articles/{long_id}").json()["article"]["summary"][0] == "Primo fatto."
+    assert len(calls) == 2
 
     # Modello senza ripiego, e rifiuto del modello.
     admin.put("/api/admin/ai", json={"provider": "anthropic", "model": "claude-haiku-5-5"})

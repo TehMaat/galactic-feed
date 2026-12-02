@@ -6,6 +6,15 @@ To upgrade, pull the new image: database changes apply by themselves at start. B
 
 ## [Unreleased]
 
+## [0.28.0] - 2026-12-02
+
+### New
+- **AI in your language** (#146): automatic summaries and the topic the AI gives to relevant articles are written in the language you read in. Summaries already written stay in Italian for whoever reads in Italian; reading in English asks the AI for a new summary, one more request per article.
+
+### Upgrade notes
+- The database gets a new migration (summaries by language), applied by itself at start.
+- The example `docker-compose.yml` uses the 0.28 series: change the image number to `0.28` to get it ([Upgrading and backup](docs/en/upgrade-and-backup.md)).
+
 ## [0.27.0] - 2026-12-01
 
 ### New
