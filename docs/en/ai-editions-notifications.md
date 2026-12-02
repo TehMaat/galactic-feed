@@ -33,7 +33,7 @@ AI picks the news based on a free description of your interests and writes three
 - **Cloud**: Anthropic (Claude) or OpenAI, with the service's API key, stored encrypted. The default model for Claude is `claude-opus-5-5`; to pick and summarize news `claude-haiku-5-5` is enough, and costs much less. You pay per use, and the titles and texts of the articles are sent to the service.
 - The **daily request limit** caps the spending; **Test the connection** says at once if something is wrong. After an error the server stops for 15 minutes before trying again.
 
-Then each user, in the **Interests**, chooses between keywords, AI or both, describes what they care about and can turn on automatic summaries. The server sends the model the articles of the last 48 hours in batches of 20; each article is rated only once, and a written summary is shared by everyone.
+Then each user, in the **Interests**, chooses between keywords, AI or both, describes what they care about and can turn on automatic summaries. The server sends the model the articles of the last 48 hours in batches of 20; each article is rated only once. Summaries and the topic of the relevant articles are written in the language you read in: a summary already written is shared by everyone who reads in that language, and an article read in both languages costs one request per language.
 
 ## Notifications
 

@@ -12,7 +12,7 @@ from ..ai.providers import AIError, complete_json
 from ..deps import AppContext, User, current_user, get_ctx, get_db, require_admin
 from ..reading import query
 from .common import prefs_with_defaults
-from ..i18n import t, tk, tr
+from ..i18n import current_lang, t, tk, tr
 
 router = APIRouter(prefix="/api", tags=["ai"])
 
@@ -130,7 +130,8 @@ async def article_summary(article_id: int, user: User = Depends(current_user), c
     with ctx.db.session() as conn:
         if not query.is_visible(conn, user.id, article_id):
             raise HTTPException(status_code=404, detail=tk("Articolo non trovato."))
-        points = summary.cached(conn, article_id)
+        # Nella lingua in cui si legge (#146): quella della richiesta.
+        points = summary.cached(conn, article_id, current_lang())
         if points:
             return {"points": points}
         if not prefs_with_defaults(user.prefs)["summaries"]:
@@ -139,6 +140,6 @@ async def article_summary(article_id: int, user: User = Depends(current_user), c
         if not summary.eligible(row):
             raise HTTPException(status_code=422, detail=tk("L'articolo è troppo breve per un riassunto."))
     try:
-        return {"points": await summary.summarize(ctx, article_id)}
+        return {"points": await summary.summarize(ctx, article_id, current_lang())}
     except AIError as exc:
         raise HTTPException(status_code=503, detail=exc.message)

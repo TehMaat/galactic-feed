@@ -22,7 +22,7 @@ from ..reading.edition import user_timezone
 from ..reading.query import VIEWS, ArticleFilter
 from .common import prefs_with_defaults
 from .images import proxied, proxy_images_in_html, source_icon
-from ..i18n import tk
+from ..i18n import current_lang, tk
 
 router = APIRouter(prefix="/api/articles", tags=["articoli"])
 
@@ -299,7 +299,7 @@ def article(
     payload["categories"] = json.loads(row["categories"] or "[]")
     payload["site_url"] = row["site_url"]
     # Riassunto automatico: già pronto, oppure da chiedere con POST /api/articles/{id}/summary.
-    points = summary.cached(conn, article_id)
+    points = summary.cached(conn, article_id, current_lang())
     payload["summary"] = points
     payload["summary_available"] = bool(points) or (
         prefs_with_defaults(user.prefs)["summaries"] and summary.eligible(row) and ai_config.load(conn, ctx.secret).enabled
