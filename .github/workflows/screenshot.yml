@@ -70,7 +70,7 @@ jobs:
             Gli screenshot della documentazione rifatti dopo le ultime modifiche all'interfaccia (workflow «Screenshot», da ${{ github.sha }}).
 
             Sono fatti con dati inventati (`frontend/screenshots/`). Controlla che le schermate siano quelle giuste, poi fai il merge. È una PR di soli documenti: nessuna versione nuova.
-          labels: documentation
+          labels: docs
           delete-branch: true
 
       - name: Test sulla PR
