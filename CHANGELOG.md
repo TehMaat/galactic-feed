@@ -6,6 +6,11 @@ To upgrade, pull the new image: database changes apply by themselves at start. B
 
 ## [Unreleased]
 
+## [0.28.1] - 2026-12-13
+
+### New
+- **New icon** (#154): the Galactic Feed icon (squircle with the orbit and the comet) on the web (favicon, home screen, installed app) and in the Android app.
+
 ## [0.28.0] - 2026-12-02
 
 ### New
