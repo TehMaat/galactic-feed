@@ -10,6 +10,7 @@ To upgrade, pull the new image: database changes apply by themselves at start. B
 
 ### New
 - **New icon** (#154): the Galactic Feed icon (squircle with the orbit and the comet) on the web (favicon, home screen, installed app) and in the Android app.
+- **Opening animation**: the loading screen shows a short animation of the comet forming the new icon (the app opens at the same speed as before).
 
 ## [0.28.0] - 2026-12-02
 

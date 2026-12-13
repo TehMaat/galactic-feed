@@ -8,7 +8,7 @@
 </script>
 
 {#if session.phase === "loading"}
-  <div class="boot" aria-busy="true"><svg class="ico" aria-hidden="true"><use href="#i-orbit" /></svg></div>
+  <div class="boot" aria-busy="true"><img src="/brand/apertura.gif" alt="" width="160" height="160" /></div>
 {:else if session.phase === "ready"}
   <Shell />
 {:else}
