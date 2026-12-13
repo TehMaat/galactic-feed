@@ -19,6 +19,7 @@ To upgrade, pull the new image: database changes apply by themselves at start. B
 - The first-start code is 10 characters long (letters and digits without the confusable ones) instead of 6 digits; it is accepted with spaces, dashes or lower case.
 - The OPML import uses a parser that refuses external entities and oversized XML.
 - Image addresses are signed with their own key, separate from the one that protects stored secrets.
+- The Android app no longer lets the system back up its data, which includes the sign-in session.
 
 ### Upgrade notes
 - Sources on the home network are now refused unless the administrator sets `BLOCK_PRIVATE_NETWORKS=false` (or allows them in **Administration**).

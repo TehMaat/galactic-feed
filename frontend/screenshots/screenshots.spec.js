@@ -87,7 +87,7 @@ test("primo avvio e dati demo", async ({ browser }) => {
   await expect(page.getByRole("heading", { name: L.firstStart })).toBeVisible();
   await shot(page, "primo-avvio-telefono-chiaro");
 
-  const code = fs.readFileSync(LOG, "utf8").match(/Codice di primo avvio: (\d{6})/)[1];
+  const code = fs.readFileSync(LOG, "utf8").match(/Codice di primo avvio: ([A-Z2-9]{10})/)[1];
   const r = page.request;
   await api(r, "POST", "/auth/setup", { ...ADMIN, code });
 
