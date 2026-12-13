@@ -10,6 +10,7 @@
   import { shortcutFor } from "../lib/keys.js";
   import { explainDedupe } from "../lib/help.js";
   import { isAvailableOffline, overlay } from "../lib/offline.js";
+  import { webUrl } from "../lib/url.js";
   import { sourceColor, timeAgoLong } from "../lib/format.js";
   import { TEXT_SIZES, readerBeside, closeReader, closeReaderWithMotion, confirmation, foldersById, savePrefs, session, setRead, setSaved, stream, saved, ui, toast } from "../lib/store.svelte.js";
   import Edition from "./Edition.svelte";
@@ -129,7 +130,8 @@
 
   function openOriginal() {
     menuOpen = false;
-    if (article?.url) window.open(article.url, "_blank", "noopener,noreferrer");
+    const url = webUrl(article?.url);
+    if (url) window.open(url, "_blank", "noopener,noreferrer");
   }
 
   // Scorciatoie sull'articolo aperto (#94): «s» salva, «m» letto o da leggere, «o» l'originale.
@@ -154,9 +156,10 @@
 
   async function share() {
     menuOpen = false;
-    if (!article?.url) return;
+    const url = webUrl(article?.url);
+    if (!url) return;
     try {
-      await navigator.share({ title: article.title, url: article.url });
+      await navigator.share({ title: article.title, url });
     } catch {
       // annullato da chi legge: niente da dire
     }
@@ -235,7 +238,7 @@
     {:else if article && article.id === ui.reader}
       <div class="reader-cover">
         {#if article.video && article.url}
-          <a class="video-link" href={article.url} target="_blank" rel="noopener noreferrer" aria-label={t("Guarda su YouTube")}><Thumb {article} {color} wide /></a>
+          <a class="video-link" href={webUrl(article.url)} target="_blank" rel="noopener noreferrer" aria-label={t("Guarda su YouTube")}><Thumb {article} {color} wide /></a>
         {:else}
           <Thumb {article} {color} wide />
         {/if}

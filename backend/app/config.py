@@ -68,6 +68,8 @@ class Settings:
     retention_days: int | None = None
     block_private_networks: bool | None = None
     log_level: str = "info"
+    # La documentazione interattiva delle API (/api/docs): spenta di default, si accende con API_DOCS=true.
+    api_docs: bool = False
     frontend_dir: Path = field(default_factory=lambda: Path(__file__).resolve().parent.parent.parent / "frontend" / "dist")
     # Nei test lo scheduler resta spento e i feed si controllano a comando.
     scheduler_enabled: bool = True
@@ -109,6 +111,7 @@ class Settings:
             retention_days=_env_opt_int("RETENTION_DAYS"),
             block_private_networks=_env_opt_bool("BLOCK_PRIVATE_NETWORKS"),
             log_level=os.environ.get("LOG_LEVEL", "info").lower(),
+            api_docs=bool(_env_opt_bool("API_DOCS")),
             remember_days=_env_opt_int("REMEMBER_DAYS"),
             session_hours=_env_opt_int("SESSION_HOURS"),
             invite_hours=_env_opt_int("INVITE_HOURS"),

@@ -105,16 +105,25 @@ def login(
     if not oidc.password_login_allowed(cfg):
         raise HTTPException(status_code=403, detail=tk("L'accesso con password è spento: usa «{label}».", label=cfg.label))
     username = body.username.strip()
-    keys = ("login-ip:" + client_ip(request), "login-user:" + username.lower())
-    if ctx.login_limiter.blocked(*keys):
+    ip = client_ip(request)
+    pair = "login-pair:" + ip + ":" + username.lower()
+    ip_key = "login-ip:" + ip
+    user_key = "login-user:" + username.lower()
+    if (
+        ctx.login_limiter.blocked(pair)
+        or ctx.login_ip_limiter.blocked(ip_key)
+        or ctx.login_user_limiter.blocked(user_key)
+    ):
         raise HTTPException(status_code=429, detail=TOO_MANY)
     row = conn.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
     if not ctx.passwords.verify(row["password_hash"] if row else None, body.password):
-        ctx.login_limiter.fail(*keys)
+        ctx.login_limiter.fail(pair)
+        ctx.login_ip_limiter.fail(ip_key)
+        ctx.login_user_limiter.fail(user_key)
         raise HTTPException(status_code=401, detail=tk("Nome utente o password non corretti."))
     if row["disabled"]:
         raise HTTPException(status_code=403, detail=tk("Questo account è disattivato. Chiedi all'amministratore."))
-    ctx.login_limiter.reset(keys[1])
+    ctx.login_limiter.reset(pair)
     if ctx.passwords.needs_rehash(row["password_hash"]):
         with conn:
             conn.execute("UPDATE users SET password_hash = ? WHERE id = ?", (ctx.passwords.hash(body.password), row["id"]))

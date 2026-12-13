@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import sqlite3
 import xml.etree.ElementTree as ET
+
+from defusedxml import ElementTree as SafeET  # lettura: niente entità esterne né «bomb» XML
 from datetime import datetime
 from email.utils import formatdate
 
@@ -28,7 +30,7 @@ def parse_opml(data: bytes) -> list[tuple[str, str, str | None]]:
     """(indirizzo del feed, titolo, cartella) per ogni fonte del file."""
     if b"<!ENTITY" in data[:4096].upper():
         raise ValueError("entità non permesse")
-    root = ET.fromstring(data)
+    root = SafeET.fromstring(data)
     if root.tag.lower() != "opml":
         raise ValueError("non è OPML")
     body = root.find("body")
@@ -61,7 +63,7 @@ async def import_opml(
         raise HTTPException(status_code=413, detail=tk("Il file è troppo grande (massimo 2 MB)."))
     try:
         entries = parse_opml(data)
-    except (ET.ParseError, ValueError):
+    except (SafeET.ParseError, ValueError):
         raise HTTPException(status_code=422, detail=INVALID)
 
     added = existing = invalid = folders_created = 0

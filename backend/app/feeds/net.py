@@ -121,11 +121,8 @@ def _is_private(ip: str) -> bool:
     return not addr.is_global
 
 
-async def check_destination(url: str, block_private: bool) -> None:
-    """Se la rete locale è vietata (pannello di amministrazione o BLOCK_PRIVATE_NETWORKS), rifiuta i suoi indirizzi."""
-    if not block_private:
-        return
-    host = urlsplit(url).hostname or ""
+async def resolve_public(host: str) -> list[str]:
+    """Gli indirizzi IP di un host, se sono tutti pubblici; altrimenti FetchError."""
     try:
         ipaddress.ip_address(host)
         addresses = [host]
@@ -135,18 +132,34 @@ async def check_destination(url: str, block_private: bool) -> None:
         except socket.gaierror:
             raise FetchError(tk("Impossibile raggiungere il sito: l'indirizzo non esiste."))
         addresses = [info[4][0] for info in infos]
-    if any(_is_private(a) for a in addresses):
+    if not addresses or any(_is_private(a) for a in addresses):
         raise FetchError(tk("Su questo server le fonti nella rete locale sono disattivate dall'amministratore."))
+    return addresses
 
 
-def make_client(settings: Settings, block_private: Callable[[], bool] = lambda: False) -> httpx.AsyncClient:
-    """Client HTTP condiviso. block_private dice, a ogni richiesta, se la rete locale è vietata."""
+def make_client(
+    settings: Settings, block_private: Callable[[], bool] = lambda: False, transport: httpx.AsyncBaseTransport | None = None
+) -> httpx.AsyncClient:
+    """Client HTTP condiviso. block_private dice, a ogni richiesta, se la rete locale è vietata.
+
+    Con la rete locale vietata la richiesta si collega all'indirizzo IP già controllato, non al nome:
+    così un DNS che cambia risposta tra il controllo e il collegamento (DNS rebinding) non porta
+    la richiesta su un indirizzo privato. Host e nome per il certificato TLS restano quelli del sito.
+    """
 
     async def guard(request: httpx.Request) -> None:
         # Vale anche per ogni redirect, non solo per il primo indirizzo.
-        await check_destination(str(request.url), block_private())
+        if not block_private():
+            return
+        host = request.url.host
+        address = (await resolve_public(host))[0]
+        request.headers["Host"] = request.url.netloc.decode("ascii")
+        if request.url.scheme == "https":
+            request.extensions["sni_hostname"] = host
+        request.url = request.url.copy_with(host=address)
 
     return httpx.AsyncClient(
+        transport=transport,
         timeout=httpx.Timeout(TIMEOUT_SECONDS),
         follow_redirects=True,
         max_redirects=5,

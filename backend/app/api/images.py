@@ -59,8 +59,13 @@ def _store_icon(path: Path, content: bytes, kind: str) -> None:
 _IMG_SRC = re.compile(r'(<img\b[^>]*?\ssrc=")([^"]+)(")', re.I)
 
 
+def _signing_key(secret: bytes) -> bytes:
+    """Chiave propria per le firme degli indirizzi: separata da quella che cifra i segreti."""
+    return hmac.new(secret, b"galactic-feed/image-urls", hashlib.sha256).digest()
+
+
 def sign(secret: bytes, url: str) -> str:
-    digest = hmac.new(secret, url.encode("utf-8"), hashlib.sha256).digest()[:18]
+    digest = hmac.new(_signing_key(secret), url.encode("utf-8"), hashlib.sha256).digest()[:18]
     return base64.urlsafe_b64encode(digest).decode().rstrip("=")
 
 

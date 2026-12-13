@@ -37,7 +37,8 @@ They go in `docker-compose.yml`, under `environment:`, then `docker compose up -
 |---|---|---|---|
 | `PUBLIC_URL` | `http://localhost:8080` | Full public address of the app: invitation links, PWA manifest, origin check of the requests, user agent of the fetcher | `https://news.example.org` |
 | `DATA_DIR` | `/data` | Folder of the database and the keys (see below) | `/data` |
-| `FORWARDED_ALLOW_IPS` | `*` | Which addresses to accept the reverse proxy's `X-Forwarded-*` headers from (see [Behind a reverse proxy](reverse-proxy.md)) | `172.18.0.5` |
+| `FORWARDED_ALLOW_IPS` | `127.0.0.1` | Which addresses to accept the reverse proxy's `X-Forwarded-*` headers from: only the proxy you write here can say who the visitor is (see [Behind a reverse proxy](reverse-proxy.md)) | `172.18.0.5` |
+| `API_DOCS` | `false` | With `true`, the interactive API documentation is at `/api/docs` (for developers; off on public servers) | `true` |
 | `LOG_LEVEL` | `info` | Log detail: `debug`, `info`, `warning` | `debug` |
 | `PORT` | `8080` | Internal port of the container | `8080` |
 | `HOST` | `0.0.0.0` | Address the server listens on inside the container. Only needed in special cases (development, tests) | `127.0.0.1` |
@@ -50,7 +51,7 @@ They go in `docker-compose.yml`, under `environment:`, then `docker compose up -
 |---|---|---|---|
 | `TZ` | `Europe/Rome` | Time zone of the log and of the instance: Edition times for those who haven't chosen one | any time zone, e.g. `Europe/Rome`, `UTC` |
 | `RETENTION_DAYS` | `90` | After how many days unsaved articles are deleted | 14, 30, 60, 90, 180, 365, 730 |
-| `BLOCK_PRIVATE_NETWORKS` | `false` | With `true`, sources on the home network (private addresses) can't be added, redirects included | yes / no |
+| `BLOCK_PRIVATE_NETWORKS` | `true` | With `true`, sources on the home network or on private addresses (including cloud metadata) can't be added, redirects included; the server connects to the address it has checked, so a name can't change its answer in between | yes / no |
 | `REMEMBER_DAYS` | `90` | Length of a sign-in with «Remember me», in days since the last use | 7, 30, 90, 180, 365 |
 | `SESSION_HOURS` | `12` | Without «Remember me»: after how many hours without using the app you sign in again | 1, 4, 12, 24, 72 |
 | `INVITE_HOURS` | `48` | For how many hours invitation links and new-password links are valid | 24, 48, 72, 168 |
