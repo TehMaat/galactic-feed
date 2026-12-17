@@ -31,7 +31,14 @@ C'è anche un'app Android vera, un APK costruito con Capacitor (#99). È ancora 
 2. Aprilo dal telefono e consenti l'installazione da questa fonte quando Android lo chiede.
 3. Al primo avvio scrivi l'indirizzo del server, lo stesso che apri nel browser (per esempio `https://notizie.example.org`), ed entra con il tuo account.
 
-L'app carica l'interfaccia dal server: quando aggiorni l'immagine Docker si aggiorna anche lei, senza un APK nuovo. Disegna anche sotto la barra di stato, con le icone chiare o scure secondo il tema, e con **Colore del sistema** (Impostazioni → Aspetto) usa il colore di Material You del telefono (Android 12 e successivi). Se il server non risponde propone **Riprova** o **Cambia server**; in **Impostazioni → Informazioni** trovi la versione dell'app, il server in uso e **Cambia server**.
+L'app carica l'interfaccia dal server: quando aggiorni l'immagine Docker si aggiorna anche lei, senza un APK nuovo. Disegna anche sotto la barra di stato, con le icone chiare o scure secondo il tema, e con **Colore del sistema** (Impostazioni → Aspetto) usa il colore di Material You del telefono (Android 12 e successivi). Se il server non risponde mostra **Segnale perso** (#141), con l'indirizzo del server, **Riprova** e **Cambia server**: riprova anche da sola, dopo 5, 10, 20 e poi ogni 30 secondi, e subito quando torna la rete. In **Impostazioni → Informazioni** trovi la versione dell'app, il server in uso e **Cambia server**.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../img/screenshot/it/app-segnale-perso-telefono-dark.webp">
+    <img src="../img/screenshot/it/app-segnale-perso-telefono-light.webp" width="260" alt="La pagina Segnale perso dell'app Android, con l'indirizzo del server e i pulsanti Riprova e Cambia server">
+  </picture>
+</p>
 
 Un APK nuovo si installa sopra quello vecchio, tenendo server e accesso, solo se è firmato con la stessa chiave. Se Android dice «App non installata», l'APK installato ha una firma diversa (per esempio uno di prova con la chiave di debug): togli quello vecchio e installa il nuovo.
 

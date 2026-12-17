@@ -1,14 +1,20 @@
 package io.github.tehmaat.galacticfeed;
 
+import android.graphics.Bitmap;
+import android.net.Uri;
 import android.os.Bundle;
+import android.util.Base64;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
-import androidx.appcompat.app.AlertDialog;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebViewClient;
 import com.getcapacitor.CapConfig;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -22,7 +28,16 @@ import org.json.JSONObject;
  */
 public class MainActivity extends BridgeActivity {
 
-    private AlertDialog errorDialog;
+    /** I pulsanti della pagina «Segnale perso»: galacticfeed-app://retry e galacticfeed-app://change. */
+    private static final String ACTION_SCHEME = "galacticfeed-app";
+    /** L'indirizzo finto della pagina d'errore: non è il server, così i suoi errori non si confondono. */
+    private static final String ERROR_BASE = "https://galactic-feed.invalid/";
+    /** Secondi prima del nuovo tentativo automatico, uno per tentativo (poi resta l'ultimo). */
+    private static final int[] RETRY_DELAYS = { 5, 10, 20, 30 };
+
+    private boolean failed;
+    private boolean showingError;
+    private int attempts;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -55,21 +70,65 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
-    /** Il server non risponde o dà un errore sulla pagina principale: riprova o cambia server. */
-    private void showServerError(String detail) {
-        runOnUiThread(() -> {
-            if (isFinishing() || (errorDialog != null && errorDialog.isShowing())) return;
-            errorDialog = new AlertDialog.Builder(this)
-                .setTitle(R.string.server_error_title)
-                .setMessage(getString(R.string.server_error_message, ServerStore.get(this), detail))
-                .setCancelable(false)
-                .setPositiveButton(R.string.server_error_retry, (d, w) -> bridge.getWebView().loadUrl(ServerStore.get(this)))
-                .setNegativeButton(R.string.server_change, (d, w) -> {
-                    ServerStore.clear(this);
-                    recreate();
-                })
-                .show();
-        });
+    /**
+     * Il server non risponde o dà un errore sulla pagina principale (#141): al posto della pagina
+     * d'errore della WebView si mostra «Segnale perso» (res/raw/server_error.html), nello stile
+     * dell'app, con Riprova, Cambia server e un nuovo tentativo da solo (5, 10, 20, poi 30 secondi).
+     */
+    private void showServerError() {
+        WebView view = bridge.getWebView();
+        String server = ServerStore.get(this);
+        if (server == null || isFinishing()) return;
+        int delay = RETRY_DELAYS[Math.min(attempts, RETRY_DELAYS.length - 1)];
+        attempts++;
+        String html;
+        try {
+            html = raw(R.raw.server_error)
+                .replace("{{lang}}", getString(R.string.server_error_lang))
+                .replace("{{title}}", html(getString(R.string.server_error_title)))
+                .replace("{{subtitle}}", html(getString(R.string.server_error_subtitle)))
+                .replace("{{label}}", html(getString(R.string.server_error_label)))
+                .replace("{{server}}", html(server.replaceFirst("^https?://", "")))
+                .replace("{{text}}", html(getString(R.string.server_error_message)))
+                .replace("{{retry}}", html(getString(R.string.server_error_retry)))
+                .replace("{{change}}", html(getString(R.string.server_change)))
+                .replace("{{auto_one}}", js(getString(R.string.server_error_auto_one)))
+                .replace("{{auto_many}}", js(getString(R.string.server_error_auto_many)))
+                .replace("{{auto_now}}", js(getString(R.string.server_error_auto_now)))
+                .replace("{{version}}", html(BuildConfig.VERSION_NAME))
+                .replace("{{delay}}", String.valueOf(delay))
+                .replace("{{font_display}}", base64(R.raw.font_display))
+                .replace("{{font_italic}}", base64(R.raw.font_italic));
+        } catch (IOException e) {
+            html = "<p>" + html(getString(R.string.server_error_title)) + "</p>";
+        }
+        showingError = true;
+        view.loadDataWithBaseURL(ERROR_BASE, html, "text/html", "utf-8", null);
+    }
+
+    private byte[] rawBytes(int id) throws IOException {
+        try (InputStream in = getResources().openRawResource(id); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            byte[] buf = new byte[16384];
+            int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            return out.toByteArray();
+        }
+    }
+
+    private String raw(int id) throws IOException {
+        return new String(rawBytes(id), StandardCharsets.UTF_8);
+    }
+
+    private String base64(int id) throws IOException {
+        return Base64.encodeToString(rawBytes(id), Base64.NO_WRAP);
+    }
+
+    private static String html(String text) {
+        return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;");
+    }
+
+    private static String js(String text) {
+        return text.replace("\\", "\\\\").replace("\"", "\\\"").replace("<", "\\u003c").replace("\n", " ");
     }
 
     private class ServerWebViewClient extends BridgeWebViewClient {
@@ -79,17 +138,61 @@ public class MainActivity extends BridgeActivity {
         }
 
         @Override
+        public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+            Uri url = request.getUrl();
+            if (ACTION_SCHEME.equals(url.getScheme())) {
+                // I pulsanti della pagina d'errore valgono solo mentre è aperta.
+                if (showingError) {
+                    if ("change".equals(url.getHost())) {
+                        ServerStore.clear(MainActivity.this);
+                        recreate();
+                    } else {
+                        retry();
+                    }
+                }
+                return true;
+            }
+            return super.shouldOverrideUrlLoading(view, request);
+        }
+
+        @Override
+        public void onPageStarted(WebView view, String url, Bitmap favicon) {
+            super.onPageStarted(view, url, favicon);
+            if (!isErrorPage(url)) failed = false;
+        }
+
+        @Override
+        public void onPageFinished(WebView view, String url) {
+            super.onPageFinished(view, url);
+            if (isErrorPage(url)) return;
+            if (failed) {
+                showServerError();
+            } else {
+                attempts = 0;
+                showingError = false;
+            }
+        }
+
+        @Override
         public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
             super.onReceivedError(view, request, error);
-            if (request.isForMainFrame()) showServerError(String.valueOf(error.getDescription()));
+            if (request.isForMainFrame()) failed = true;
         }
 
         @Override
         public void onReceivedHttpError(WebView view, WebResourceRequest request, WebResourceResponse response) {
             super.onReceivedHttpError(view, request, response);
-            if (request.isForMainFrame() && response.getStatusCode() >= 500) {
-                showServerError("HTTP " + response.getStatusCode());
-            }
+            if (request.isForMainFrame() && response.getStatusCode() >= 500) failed = true;
         }
+    }
+
+    /** La pagina d'errore stessa (a seconda della versione della WebView l'indirizzo è la base o about:blank). */
+    private static boolean isErrorPage(String url) {
+        return url == null || url.startsWith(ERROR_BASE) || url.startsWith("about:") || url.startsWith("data:");
+    }
+
+    private void retry() {
+        String server = ServerStore.get(this);
+        if (server != null) bridge.getWebView().loadUrl(server);
     }
 }
