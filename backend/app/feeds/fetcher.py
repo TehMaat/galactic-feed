@@ -23,13 +23,14 @@ from .extract import initial_full_status
 from .net import FetchError, fetch
 from .parser import Entry, NotAFeed, parse_feed
 from .sanitize import canonical_url, html_to_text, normalize_feed_url
+from ..i18n import tk
 
 log = logging.getLogger("galactic_feed.fetcher")
 
 CONCURRENCY = 4
 MAX_ENTRIES = 200
 MAX_BACKOFF_MIN = 24 * 60
-NOT_A_FEED = "L'indirizzo non contiene un feed RSS o Atom valido."
+NOT_A_FEED = tk("L'indirizzo non contiene un feed RSS o Atom valido.")
 
 
 @dataclass
@@ -115,7 +116,7 @@ class Fetcher:
     async def _fetch(self, feed_id: int) -> FetchOutcome:
         feed = await asyncio.to_thread(self._load, feed_id)
         if feed is None:
-            return FetchOutcome(feed_id, ok=False, error="Fonte non trovata.")
+            return FetchOutcome(feed_id, ok=False, error=tk("Fonte non trovata."))
         async with self._sem:
             try:
                 got = await fetch(self.ctx.http, feed["url"], etag=feed["etag"], last_modified=feed["last_modified"])
@@ -123,7 +124,7 @@ class Fetcher:
                 return await asyncio.to_thread(self._record_error, feed, exc.message, exc.status, exc.retry_after)
             except Exception:
                 log.exception("Errore inatteso scaricando %s", feed["url"])
-                return await asyncio.to_thread(self._record_error, feed, "Errore inatteso durante il download.", None, None)
+                return await asyncio.to_thread(self._record_error, feed, tk("Errore inatteso durante il download."), None, None)
 
         if got.status == 304:
             return await asyncio.to_thread(self._record_success, feed, got, None, [])

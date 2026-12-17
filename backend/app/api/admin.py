@@ -14,6 +14,7 @@ from ..deps import AppContext, User, get_ctx, get_db, require_admin
 from .common import Prefs, prefs_with_defaults
 from .invites import create_invite
 from .oidc import UNUSABLE_PASSWORD
+from ..i18n import t, tk, tr
 
 router = APIRouter(prefix="/api/admin", tags=["amministrazione"])
 
@@ -38,7 +39,7 @@ def _user_row(row: sqlite3.Row, conn: sqlite3.Connection) -> dict:
 def _get_user(conn: sqlite3.Connection, user_id: int) -> sqlite3.Row:
     row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
     if row is None:
-        raise HTTPException(status_code=404, detail="Utente non trovato.")
+        raise HTTPException(status_code=404, detail=tk("Utente non trovato."))
     return row
 
 
@@ -64,7 +65,7 @@ def update_user(
     if user_id == admin.id and (body.is_admin is False or body.disabled is True):
         raise HTTPException(
             status_code=400,
-            detail="Non puoi togliere i permessi a te stesso né disattivarti: chiedilo a un altro amministratore.",
+            detail=tk("Non puoi togliere i permessi a te stesso né disattivarti: chiedilo a un altro amministratore."),
         )
     is_admin = row["is_admin"] if body.is_admin is None else int(body.is_admin)
     disabled = row["disabled"] if body.disabled is None else int(body.disabled)
@@ -81,7 +82,7 @@ def update_user(
 @router.delete("/users/{user_id}")
 def delete_user(user_id: int, admin: User = Depends(require_admin), conn: sqlite3.Connection = Depends(get_db)):
     if user_id == admin.id:
-        raise HTTPException(status_code=400, detail="Non puoi eliminare il tuo stesso account.")
+        raise HTTPException(status_code=400, detail=tk("Non puoi eliminare il tuo stesso account."))
     _get_user(conn, user_id)
     with conn:
         # Fonti, interessi, letti e salvati dell'utente spariscono con lui (ON DELETE CASCADE).
@@ -158,7 +159,7 @@ def revoke_invite(invite_id: int, _: User = Depends(require_admin), conn: sqlite
     with conn:
         cur = conn.execute("DELETE FROM invites WHERE id = ?", (invite_id,))
     if cur.rowcount == 0:
-        raise HTTPException(status_code=404, detail="Invito non trovato.")
+        raise HTTPException(status_code=404, detail=tk("Invito non trovato."))
     return {"ok": True}
 
 
@@ -196,13 +197,13 @@ def status(_: User = Depends(require_admin), conn: sqlite3.Connection = Depends(
             {
                 "title": r["title"] or r["url"],
                 "url": r["url"],
-                "error": r["error_message"],
+                "error": tr(r["error_message"]),
                 "since": iso(r["error_since"]),
                 "followers": r["followers"],
             }
             for r in errors
         ],
-        "ai_error": {"message": ai_error, "at": iso(int(ai_error_at)) if ai_error_at.isdigit() else None} if ai_error else None,
+        "ai_error": {"message": tr(ai_error), "at": iso(int(ai_error_at)) if ai_error_at.isdigit() else None} if ai_error else None,
         # Restano variabili d'ambiente: si leggono all'avvio, non si cambiano dal pannello.
         "environment": {name: read(ctx.settings) for name, read in instance.ENV_ONLY.items()},
     }
@@ -258,7 +259,7 @@ def put_defaults(
     """Sostituisce le preferenze iniziali dei nuovi account. Valgono per chi si iscrive da adesso."""
     unknown = [k for k in body if k not in instance.DEFAULT_PREFS]
     if unknown:
-        raise HTTPException(status_code=422, detail=f"Preferenza sconosciuta: {unknown[0]}.")
+        raise HTTPException(status_code=422, detail=tk("Preferenza sconosciuta: {name}.", name=unknown[0]))
     checked = Prefs(**{**Prefs().model_dump(), **body}).model_dump()
     ctx.instance.save_user_defaults(conn, {k: checked[k] for k in body})
     return _defaults_payload(ctx, conn)
@@ -304,7 +305,7 @@ def update_feed(feed_id: int, body: FeedPatch, _: User = Depends(require_admin),
     with conn:
         cur = conn.execute("UPDATE feeds SET country_admin = ? WHERE id = ?", (country, feed_id))
     if cur.rowcount == 0:
-        raise HTTPException(status_code=404, detail="Feed non trovato.")
+        raise HTTPException(status_code=404, detail=tk("Feed non trovato."))
     return list_feeds(_, conn)
 
 
@@ -354,12 +355,12 @@ def put_oidc(
         setattr(cfg, key, value)
     cfg.issuer = cfg.issuer.rstrip("/")
     if cfg.issuer and not cfg.issuer.startswith(("https://", "http://")):
-        raise HTTPException(status_code=422, detail="L'issuer deve iniziare con https:// (o http:// nella rete di casa).")
+        raise HTTPException(status_code=422, detail=tk("L'issuer deve iniziare con https:// (o http:// nella rete di casa)."))
     if "openid" not in cfg.scopes.split():
         cfg.scopes = ("openid " + cfg.scopes).strip()
-    cfg.label = " ".join(cfg.label.split())[:40] or "Entra con il tuo account"
+    cfg.label = " ".join(cfg.label.split())[:40] or oidc.DEFAULT_LABEL
     if cfg.enabled and (not cfg.issuer or not cfg.client_id):
-        raise HTTPException(status_code=422, detail="Per accendere l'accesso servono issuer e client ID.")
+        raise HTTPException(status_code=422, detail=tk("Per accendere l'accesso servono issuer e client ID."))
     if not cfg.password_login:
         linked = conn.execute(
             "SELECT 1 FROM users u JOIN user_identities i ON i.user_id = u.id WHERE u.is_admin = 1 AND u.disabled = 0 LIMIT 1"
@@ -367,7 +368,7 @@ def put_oidc(
         if not cfg.ready or not linked:
             raise HTTPException(
                 status_code=422,
-                detail="Prima di spegnere l'accesso con password, accendi il provider e collega l'account di almeno un amministratore.",
+                detail=tk("Prima di spegnere l'accesso con password, accendi il provider e collega l'account di almeno un amministratore."),
             )
     oidc.save(conn, cfg, ctx.secret)
     oidc.forget_cache()
@@ -380,7 +381,7 @@ async def test_oidc(_: User = Depends(require_admin), ctx: AppContext = Depends(
     with ctx.db.session() as conn:
         cfg = oidc.load(conn, ctx.secret)
     if not cfg.issuer or not cfg.client_id:
-        raise HTTPException(status_code=422, detail="Scrivi almeno issuer e client ID.")
+        raise HTTPException(status_code=422, detail=tk("Scrivi almeno issuer e client ID."))
     try:
         doc = await oidc.discover(cfg.issuer, fresh=True)
         keys = await oidc.jwks(doc, fresh=True)
@@ -388,12 +389,12 @@ async def test_oidc(_: User = Depends(require_admin), ctx: AppContext = Depends(
         raise HTTPException(status_code=502, detail=exc.message)
     algs = doc.get("id_token_signing_alg_values_supported") or ["RS256"]
     if any(a.startswith("HS") for a in algs) and not any(not a.startswith("HS") for a in algs) and not cfg.client_secret:
-        raise HTTPException(status_code=422, detail="Il provider firma i token con il client secret: inseriscilo.")
+        raise HTTPException(status_code=422, detail=tk("Il provider firma i token con il client secret: inseriscilo."))
     return {
         "ok": True,
         "issuer": doc["issuer"],
         "keys": len(keys),
         "algorithms": algs,
         "end_session": bool(doc.get("end_session_endpoint")),
-        "message": f"Il provider risponde: {len(keys)} chiavi, firma {', '.join(algs)}. Ora prova a entrare con «{cfg.label}».",
+        "message": t("Il provider risponde: {keys} chiavi, firma {algorithms}. Ora prova a entrare con «{label}».", keys=len(keys), algorithms=", ".join(algs), label=tr(cfg.label)),
     }

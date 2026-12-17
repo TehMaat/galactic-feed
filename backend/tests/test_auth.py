@@ -11,7 +11,7 @@ def test_fresh_server_needs_setup(client, setup_code):
     state = client.get("/api/auth/state").json()
     assert state["setup_needed"] is True
     assert state["user"] is None
-    assert len(setup_code) == 6 and setup_code.isdigit()
+    assert len(setup_code) == 10 and setup_code.isalnum() and setup_code == setup_code.upper()
 
 
 def test_setup_requires_the_code(client, setup_code):

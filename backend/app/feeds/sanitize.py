@@ -183,6 +183,18 @@ def canonical_url(url: str) -> str:
     return urlunsplit(("", host, path, urlencode(sorted(query)), "")).lstrip("/")
 
 
+def web_url(value: str) -> str:
+    """L'indirizzo se è http o https, altrimenti stringa vuota (niente javascript:, data:, file:…)."""
+    value = (value or "").strip()
+    if not value:
+        return ""
+    try:
+        scheme = urlsplit(value).scheme.lower()
+    except ValueError:
+        return ""
+    return value if scheme in ("http", "https") else ""
+
+
 def normalize_feed_url(url: str) -> str:
     """Forma unica dell'indirizzo di un feed, per non scaricarlo due volte."""
     parts = urlsplit(url.strip())

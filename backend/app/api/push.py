@@ -11,6 +11,7 @@ from ..db import now
 from ..deps import AppContext, User, current_user, get_ctx, get_db
 from ..push.webpush import allowed_endpoint, unb64u
 from .common import user_agent
+from ..i18n import t, tk
 
 router = APIRouter(prefix="/api/push", tags=["notifiche"])
 
@@ -48,13 +49,13 @@ def subscriptions(user: User = Depends(current_user), conn: sqlite3.Connection =
 @router.post("/subscriptions", status_code=201)
 def subscribe(body: NewSubscription, request: Request, user: User = Depends(current_user), conn: sqlite3.Connection = Depends(get_db)):
     if not allowed_endpoint(body.endpoint):
-        raise HTTPException(status_code=422, detail="Il servizio di notifiche di questo browser non è supportato.")
+        raise HTTPException(status_code=422, detail=tk("Il servizio di notifiche di questo browser non è supportato."))
     try:
         ok = len(unb64u(body.keys.p256dh)) == 65 and len(unb64u(body.keys.auth)) == 16
     except ValueError:
         ok = False
     if not ok:
-        raise HTTPException(status_code=422, detail="Chiavi di iscrizione non valide.")
+        raise HTTPException(status_code=422, detail=tk("Chiavi di iscrizione non valide."))
     with conn:
         # Lo stesso dispositivo può passare a un altro account: l'iscrizione segue chi è entrato.
         conn.execute(
@@ -86,12 +87,12 @@ async def test(body: EndpointBody | None = None, user: User = Depends(current_us
     endpoint = body.endpoint if body else None
     sent, errors = await ctx.notifier.send_to_user(
         user.id,
-        {"title": "Galactic Feed", "body": "Le notifiche funzionano su questo dispositivo.", "url": "/"},
+        {"title": "Galactic Feed", "body": t("Le notifiche funzionano su questo dispositivo."), "url": "/"},
         endpoint=endpoint,
     )
     if not sent:
         if errors:
             raise HTTPException(status_code=502, detail=errors[0])
-        detail = "Questo dispositivo non risulta iscritto: spegni e riaccendi le notifiche." if endpoint else "Nessun dispositivo iscritto alle notifiche."
+        detail = tk("Questo dispositivo non risulta iscritto: spegni e riaccendi le notifiche.") if endpoint else tk("Nessun dispositivo iscritto alle notifiche.")
         raise HTTPException(status_code=404, detail=detail)
     return {"sent": sent}

@@ -33,7 +33,7 @@ L'AI sceglie le notizie in base a una descrizione libera dei tuoi interessi e sc
 - **Cloud**: Anthropic (Claude) oppure OpenAI, con la chiave API del servizio, salvata cifrata. Il modello predefinito per Claude è `claude-opus-5-5`; per scegliere e riassumere notizie basta `claude-haiku-5-5`, che costa molto meno. Si paga a consumo e titoli e testi degli articoli vengono inviati al servizio.
 - Il **tetto di richieste al giorno** limita la spesa; **Prova il collegamento** dice subito se qualcosa non va. Dopo un errore il server si ferma 15 minuti prima di riprovare.
 
-Poi ogni utente, negli **Interessi**, sceglie tra parole chiave, AI o entrambi, descrive cosa gli interessa e può accendere i riassunti automatici. Il server manda al modello gli articoli delle ultime 48 ore a lotti di 20; ogni articolo si valuta una volta sola, e un riassunto scritto vale per tutti.
+Poi ogni utente, negli **Interessi**, sceglie tra parole chiave, AI o entrambi, descrive cosa gli interessa e può accendere i riassunti automatici. Il server manda al modello gli articoli delle ultime 48 ore a lotti di 20; ogni articolo si valuta una volta sola. I riassunti e il tema degli articoli pertinenti si scrivono nella lingua in cui leggi: un riassunto già scritto vale per tutti quelli che leggono in quella lingua, e un articolo letto in tutte e due le lingue costa una richiesta per lingua.
 
 ## Notifiche
 

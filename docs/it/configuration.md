@@ -37,7 +37,8 @@ Si scrivono nel `docker-compose.yml`, sotto `environment:`, poi `docker compose 
 |---|---|---|---|
 | `PUBLIC_URL` | `http://localhost:8080` | Indirizzo pubblico completo dell'app: link d'invito, manifest della PWA, controllo dell'origine delle richieste, user agent del fetcher | `https://notizie.example.org` |
 | `DATA_DIR` | `/data` | Cartella del database e delle chiavi (vedi sotto) | `/data` |
-| `FORWARDED_ALLOW_IPS` | `*` | Da quali indirizzi accettare gli header `X-Forwarded-*` del reverse proxy (vedi [Dietro un reverse proxy](reverse-proxy.md)) | `172.18.0.5` |
+| `FORWARDED_ALLOW_IPS` | `127.0.0.1` | Da quali indirizzi accettare gli header `X-Forwarded-*` del reverse proxy: solo il proxy indicato qui può dire chi è il visitatore (vedi [Dietro un reverse proxy](reverse-proxy.md)) | `172.18.0.5` |
+| `API_DOCS` | `false` | Con `true` la documentazione interattiva delle API è su `/api/docs` (per chi sviluppa; sui server pubblici va lasciata spenta) | `true` |
 | `LOG_LEVEL` | `info` | Dettaglio del log: `debug`, `info`, `warning` | `debug` |
 | `PORT` | `8080` | Porta interna del container | `8080` |
 | `HOST` | `0.0.0.0` | Indirizzo su cui il server ascolta dentro il container. Serve solo in casi particolari (sviluppo, test) | `127.0.0.1` |
@@ -50,7 +51,7 @@ Si scrivono nel `docker-compose.yml`, sotto `environment:`, poi `docker compose 
 |---|---|---|---|
 | `TZ` | `Europe/Rome` | Fuso orario del log e dell'istanza: orari delle Edizioni per chi non ne ha scelto uno | qualsiasi fuso, es. `Europe/Rome`, `UTC` |
 | `RETENTION_DAYS` | `90` | Dopo quanti giorni si cancellano gli articoli non salvati | 14, 30, 60, 90, 180, 365, 730 |
-| `BLOCK_PRIVATE_NETWORKS` | `false` | Con `true` non si possono aggiungere fonti della rete di casa (indirizzi privati), redirect compresi | sì / no |
+| `BLOCK_PRIVATE_NETWORKS` | `true` | Con `true` non si possono aggiungere fonti della rete di casa o su indirizzi privati (compresi quelli dei servizi cloud), redirect compresi; il server si collega all'indirizzo già controllato, così un nome non può cambiare risposta nel frattempo | sì / no |
 | `REMEMBER_DAYS` | `90` | Durata di un accesso con «Ricordami», in giorni dall'ultimo utilizzo | 7, 30, 90, 180, 365 |
 | `SESSION_HOURS` | `12` | Senza «Ricordami»: dopo quante ore senza usare l'app bisogna rientrare | 1, 4, 12, 24, 72 |
 | `INVITE_HOURS` | `48` | Per quante ore valgono i link d'invito e quelli per una nuova password | 24, 48, 72, 168 |

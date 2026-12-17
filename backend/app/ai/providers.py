@@ -19,6 +19,7 @@ import anthropic
 import httpx
 
 from .config import AIConfig
+from ..i18n import tk
 
 TIMEOUT_LOCAL = 180.0  # un modello locale su hardware piccolo può essere lento
 TIMEOUT_CLOUD = 90.0
@@ -57,7 +58,7 @@ openai_transport = None
 
 async def complete_json(cfg: AIConfig, system: str, prompt: str, schema: dict, max_tokens: int = 8000) -> Result:
     if not cfg.enabled:
-        raise AIError("L'AI non è configurata.")
+        raise AIError(tk("L'AI non è configurata."))
     if cfg.provider == "anthropic":
         return await _anthropic(cfg, system, prompt, schema, max_tokens)
     return await _openai(cfg, system, prompt, schema, max_tokens)
@@ -92,29 +93,29 @@ async def _anthropic(cfg: AIConfig, system: str, prompt: str, schema: dict, max_
         else:
             response = await client.messages.create(**params)
     except anthropic.AuthenticationError:
-        raise AIError("Chiave API di Anthropic non valida.")
+        raise AIError(tk("Chiave API di Anthropic non valida."))
     except anthropic.PermissionDeniedError:
-        raise AIError("La chiave API non ha il permesso di usare questo modello.")
+        raise AIError(tk("La chiave API non ha il permesso di usare questo modello."))
     except anthropic.NotFoundError:
-        raise AIError(f"Modello «{cfg.model}» non trovato: controlla il nome.")
+        raise AIError(tk("Modello «{model}» non trovato: controlla il nome.", model=cfg.model))
     except anthropic.RateLimitError:
-        raise AIError("Troppe richieste ad Anthropic: riprovo più tardi.")
+        raise AIError(tk("Troppe richieste ad Anthropic: riprovo più tardi."))
     except anthropic.BadRequestError as exc:
-        raise AIError(f"Anthropic ha rifiutato la richiesta: {exc.message}")
+        raise AIError(tk("Anthropic ha rifiutato la richiesta: {message}", message=exc.message))
     except anthropic.APIStatusError as exc:
         if exc.status_code >= 500:
-            raise AIError("Il servizio di Anthropic non risponde: riprovo più tardi.")
-        raise AIError(f"Errore di Anthropic ({exc.status_code}): {exc.message}")
+            raise AIError(tk("Il servizio di Anthropic non risponde: riprovo più tardi."))
+        raise AIError(tk("Errore di Anthropic ({status_code}): {message}", status_code=exc.status_code, message=exc.message))
     except anthropic.APIConnectionError:
-        raise AIError("Non riesco a collegarmi ad Anthropic. Controlla la rete del server.")
+        raise AIError(tk("Non riesco a collegarmi ad Anthropic. Controlla la rete del server."))
     finally:
         if anthropic_http_client is None:
             await client.close()
 
     if response.stop_reason == "refusal":
-        raise AIError("Il modello ha rifiutato di rispondere a questa richiesta.")
+        raise AIError(tk("Il modello ha rifiutato di rispondere a questa richiesta."))
     if response.stop_reason == "max_tokens":
-        raise AIError("La risposta del modello è stata troppo lunga.")
+        raise AIError(tk("La risposta del modello è stata troppo lunga."))
     text = next((b.text for b in response.content if b.type == "text"), "")
     usage = Usage(response.usage.input_tokens or 0, response.usage.output_tokens or 0)
     return Result(_parse(text), usage, response.model)
@@ -140,15 +141,15 @@ async def _openai(cfg: AIConfig, system: str, prompt: str, schema: dict, max_tok
         async with httpx.AsyncClient(timeout=timeout, transport=openai_transport) as client:
             res = await client.post(url, json=body, headers=headers)
     except httpx.TimeoutException:
-        raise AIError("Il modello non ha risposto in tempo.")
+        raise AIError(tk("Il modello non ha risposto in tempo."))
     except httpx.HTTPError:
-        raise AIError(f"Non riesco a collegarmi a {cfg.base_url}. Controlla l'indirizzo.")
+        raise AIError(tk("Non riesco a collegarmi a {base_url}. Controlla l'indirizzo.", base_url=cfg.base_url))
     if res.status_code == 401:
-        raise AIError("Chiave API non valida.")
+        raise AIError(tk("Chiave API non valida."))
     if res.status_code == 404:
-        raise AIError(f"Modello «{cfg.model}» o indirizzo non trovato.")
+        raise AIError(tk("Modello «{model}» o indirizzo non trovato.", model=cfg.model))
     if res.status_code == 429:
-        raise AIError("Troppe richieste al servizio AI: riprovo più tardi.")
+        raise AIError(tk("Troppe richieste al servizio AI: riprovo più tardi."))
     if res.status_code >= 400:
         detail = ""
         try:
@@ -156,15 +157,17 @@ async def _openai(cfg: AIConfig, system: str, prompt: str, schema: dict, max_tok
             detail = err.get("message", "") if isinstance(err, dict) else str(err or "")
         except ValueError:
             pass
-        raise AIError(f"Il servizio AI ha risposto con un errore ({res.status_code}). {detail}".strip())
+        if detail:
+            raise AIError(tk("Il servizio AI ha risposto con un errore ({status_code}). {detail}", status_code=res.status_code, detail=detail))
+        raise AIError(tk("Il servizio AI ha risposto con un errore ({status_code}).", status_code=res.status_code))
     try:
         payload = res.json()
         choice = payload["choices"][0]
         text = choice["message"]["content"] or ""
     except (ValueError, KeyError, IndexError, TypeError):
-        raise AIError("Risposta del servizio AI non valida.")
+        raise AIError(tk("Risposta del servizio AI non valida."))
     if choice.get("finish_reason") == "length":
-        raise AIError("La risposta del modello è stata troppo lunga.")
+        raise AIError(tk("La risposta del modello è stata troppo lunga."))
     u = payload.get("usage") or {}
     usage = Usage(int(u.get("prompt_tokens") or 0), int(u.get("completion_tokens") or 0))
     return Result(_parse(text), usage, payload.get("model") or cfg.model)
@@ -185,5 +188,5 @@ def _parse(text: str) -> dict:
         except ValueError:
             data = None
     if not isinstance(data, dict):
-        raise AIError("Il modello non ha risposto nel formato richiesto.")
+        raise AIError(tk("Il modello non ha risposto nel formato richiesto."))
     return data

@@ -12,7 +12,11 @@ export const i18n = $state({ lang: "it" });
 /** Cambia la lingua dell'interfaccia (e l'attributo lang della pagina). */
 export function setLang(lang) {
   i18n.lang = LANGS.includes(lang) ? lang : "it";
-  if (typeof document !== "undefined") document.documentElement.lang = i18n.lang;
+  if (typeof document !== "undefined") {
+    document.documentElement.lang = i18n.lang;
+    // Anche per le pagine che il server apre senza l'app (il ritorno dal provider OIDC).
+    document.cookie = `gf_lang=${i18n.lang}; path=/; max-age=31536000; SameSite=Lax`;
+  }
 }
 
 /** La lingua del browser, se è una di quelle dell'app: serve come valore iniziale. */
@@ -22,6 +26,17 @@ export function browserLang(languages = typeof navigator !== "undefined" ? navig
     if (LANGS.includes(short)) return short;
   }
   return "it";
+}
+
+/** La lingua usata l'ultima volta su questo dispositivo (cookie gf_lang, scritto da setLang). */
+export function savedLang(cookie = typeof document !== "undefined" ? document.cookie : "") {
+  const m = /(?:^|;\s*)gf_lang=(\w+)/.exec(cookie || "");
+  return m && LANGS.includes(m[1]) ? m[1] : null;
+}
+
+/** All'avvio: quella dell'ultima volta, altrimenti quella del browser. Dopo l'accesso vale la preferenza dell'utente. */
+export function startLang() {
+  setLang(savedLang() || browserLang());
 }
 
 function fill(text, params) {

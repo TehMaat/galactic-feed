@@ -15,11 +15,13 @@ import calendar
 import re
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
+from ..i18n import t, tk
 
 TIME_RE = re.compile(r"^([01][0-9]|2[0-3]):[0-5][0-9]$")
 KINDS = ("daily", "weekly", "monthly")
 MAX_TIMES = 6
-WEEKDAYS = ["lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica"]
+WEEKDAYS = [tk("lunedì"), tk("martedì"), tk("mercoledì"), tk("giovedì"), tk("venerdì"), tk("sabato"), tk("domenica")]
+NTH = {1: tk("il primo"), 2: tk("il secondo"), 3: tk("il terzo"), 4: tk("il quarto"), -1: tk("l'ultimo")}
 
 
 def zone(tz: str) -> ZoneInfo:
@@ -32,33 +34,33 @@ def zone(tz: str) -> ZoneInfo:
 def check(schedule: dict) -> dict:
     """La pianificazione ripulita, oppure ValueError con un messaggio in italiano."""
     if not isinstance(schedule, dict):
-        raise ValueError("Pianificazione non valida.")
+        raise ValueError(tk("Pianificazione non valida."))
     kind = schedule.get("kind", "daily")
     if kind not in KINDS:
-        raise ValueError("Pianificazione non valida: ogni giorno, ogni settimana oppure ogni mese.")
+        raise ValueError(tk("Pianificazione non valida: ogni giorno, ogni settimana oppure ogni mese."))
     times = sorted({str(t).strip() for t in schedule.get("times") or []})
     if not times:
-        raise ValueError("Serve almeno un orario.")
+        raise ValueError(tk("Serve almeno un orario."))
     if len(times) > MAX_TIMES:
-        raise ValueError(f"Al massimo {MAX_TIMES} orari.")
+        raise ValueError(tk("Al massimo {n} orari.", n=MAX_TIMES))
     if any(not TIME_RE.match(t) for t in times):
-        raise ValueError("Orario non valido: scrivilo come 07:30.")
+        raise ValueError(tk("Orario non valido: scrivilo come 07:30."))
     out: dict = {"kind": kind, "times": times}
     if kind == "weekly":
         days = sorted({int(d) for d in schedule.get("days") or [] if str(d).lstrip("-").isdigit()})
         if not days or any(d < 0 or d > 6 for d in days):
-            raise ValueError("Scegli almeno un giorno della settimana.")
+            raise ValueError(tk("Scegli almeno un giorno della settimana."))
         out["days"] = days
     elif kind == "monthly":
         if schedule.get("nth") is not None:
             nth, weekday = int(schedule["nth"]), int(schedule.get("weekday", 0))
             if nth not in (1, 2, 3, 4, -1) or not 0 <= weekday <= 6:
-                raise ValueError("Scegli quale giorno del mese: per esempio il primo lunedì.")
+                raise ValueError(tk("Scegli quale giorno del mese: per esempio il primo lunedì."))
             out.update(nth=nth, weekday=weekday)
         else:
             day = int(schedule.get("day", 1))
             if day != -1 and not 1 <= day <= 31:
-                raise ValueError("Il giorno del mese va da 1 a 31, oppure «ultimo».")
+                raise ValueError(tk("Il giorno del mese va da 1 a 31, oppure «ultimo»."))
             out["day"] = day
     return out
 
@@ -141,21 +143,34 @@ def window_seconds(schedule: dict, period: str = "auto") -> tuple[int, int]:
     return day, 2 * day
 
 
+def _and(items: list[str]) -> str:
+    """«a», «a e b», «a, b e c»."""
+    if len(items) < 2:
+        return "".join(items)
+    return t("{list} e {last}", list=", ".join(items[:-1]), last=items[-1])
+
+
 def describe(schedule: dict) -> str:
-    """«ogni giorno alle 07:30», «lunedì e venerdì alle 08:00», «il primo lunedì del mese alle 09:00»."""
-    times = " e ".join(schedule.get("times", []))
+    """«ogni giorno alle 07:30», «lunedì e venerdì alle 08:00», «il primo lunedì del mese alle 09:00».
+
+    Nella lingua della richiesta (#116).
+    """
+    times = _and(list(schedule.get("times", [])))
     kind = schedule.get("kind", "daily")
     if kind == "weekly":
-        days = [WEEKDAYS[d] for d in schedule.get("days", [])]
-        when = "dal lunedì al venerdì" if schedule.get("days") == [0, 1, 2, 3, 4] else ", ".join(days[:-1]) + (" e " if len(days) > 1 else "") + days[-1] if days else ""
-        return f"{when} alle {times}"
+        if schedule.get("days") == [0, 1, 2, 3, 4]:
+            when = t("dal lunedì al venerdì")
+        else:
+            when = _and([t(WEEKDAYS[d]) for d in schedule.get("days", [])])
+        return t("{when} alle {times}", when=when, times=times)
     if kind == "monthly":
         if "nth" in schedule:
-            nth = {1: "il primo", 2: "il secondo", 3: "il terzo", 4: "il quarto", -1: "l'ultimo"}[schedule["nth"]]
-            return f"{nth} {WEEKDAYS[schedule['weekday']]} del mese alle {times}"
+            nth = t(NTH[schedule["nth"]])
+            return t("{nth} {weekday} del mese alle {times}", nth=nth, weekday=t(WEEKDAYS[schedule["weekday"]]), times=times)
         day = schedule.get("day", 1)
         if day == -1:
-            return f"l'ultimo giorno di ogni mese alle {times}"
-        tail = " (o l'ultimo, nei mesi più corti)" if day > 28 else ""
-        return f"il giorno {day} di ogni mese{tail} alle {times}"
-    return f"ogni giorno alle {times}"
+            return t("l'ultimo giorno di ogni mese alle {times}", times=times)
+        if day > 28:
+            return t("il giorno {day} di ogni mese (o l'ultimo, nei mesi più corti) alle {times}", day=day, times=times)
+        return t("il giorno {day} di ogni mese alle {times}", day=day, times=times)
+    return t("ogni giorno alle {times}", times=times)

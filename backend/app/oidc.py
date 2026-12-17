@@ -25,6 +25,7 @@ import jwt
 
 from . import secretbox
 from .db import get_setting, set_setting
+from .i18n import tk
 
 PREFIX = "oidc."
 CALLBACK_PATH = "/api/auth/oidc/callback"
@@ -43,6 +44,10 @@ class OIDCError(Exception):
         self.message = message
 
 
+# Il testo del pulsante quando l'amministratore non ne sceglie uno.
+DEFAULT_LABEL = tk("Entra con il tuo account")
+
+
 @dataclass
 class OIDCConfig:
     enabled: bool = False
@@ -50,7 +55,7 @@ class OIDCConfig:
     client_id: str = ""
     client_secret: str = ""
     scopes: str = "openid profile email"
-    label: str = "Entra con il tuo account"
+    label: str = DEFAULT_LABEL
     auto_create: bool = False  # crea l'utente al primo accesso (altrimenti serve un invito)
     link_email: bool = True  # collega un utente esistente con la stessa email verificata
     link_username: bool = False  # collega un utente esistente con lo stesso nome utente
@@ -121,15 +126,15 @@ async def _get_json(url: str, what: str) -> dict:
         async with _client() as client:
             resp = await client.get(url)
     except httpx.HTTPError:
-        raise OIDCError(f"Il provider non risponde ({what}). Controlla l'indirizzo e che il server lo possa raggiungere.")
+        raise OIDCError(tk("Il provider non risponde ({what}). Controlla l'indirizzo e che il server lo possa raggiungere.", what=what))
     if resp.status_code != 200:
-        raise OIDCError(f"Il provider ha risposto con un errore ({resp.status_code}) chiedendo {what}.")
+        raise OIDCError(tk("Il provider ha risposto con un errore ({status_code}) chiedendo {what}.", status_code=resp.status_code, what=what))
     try:
         data = resp.json()
     except ValueError:
-        raise OIDCError(f"La risposta del provider ({what}) non è JSON.")
+        raise OIDCError(tk("La risposta del provider ({what}) non è JSON.", what=what))
     if not isinstance(data, dict):
-        raise OIDCError(f"La risposta del provider ({what}) non è valida.")
+        raise OIDCError(tk("La risposta del provider ({what}) non è valida.", what=what))
     return data
 
 
@@ -139,12 +144,12 @@ async def discover(issuer: str, fresh: bool = False) -> dict:
     cached = _cache.get("d:" + issuer)
     if cached and not fresh and time.time() - cached[0] < DISCOVERY_SECONDS:
         return cached[1]
-    doc = await _get_json(issuer + "/.well-known/openid-configuration", "la configurazione")
+    doc = await _get_json(issuer + "/.well-known/openid-configuration", tk("la configurazione"))
     if (doc.get("issuer") or "").rstrip("/") != issuer:
-        raise OIDCError(f"L'issuer dichiarato dal provider ({doc.get('issuer')}) non coincide con quello configurato ({issuer}).")
+        raise OIDCError(tk("L'issuer dichiarato dal provider ({declared}) non coincide con quello configurato ({issuer}).", declared=doc.get("issuer"), issuer=issuer))
     for key in ("authorization_endpoint", "token_endpoint", "jwks_uri"):
         if not doc.get(key):
-            raise OIDCError(f"Nella configurazione del provider manca «{key}».")
+            raise OIDCError(tk("Nella configurazione del provider manca «{key}».", key=key))
     _cache["d:" + issuer] = (time.time(), doc)
     return doc
 
@@ -154,10 +159,10 @@ async def jwks(doc: dict, fresh: bool = False) -> list[dict]:
     cached = _cache.get("k:" + url)
     if cached and not fresh and time.time() - cached[0] < DISCOVERY_SECONDS:
         return cached[1]["keys"]
-    data = await _get_json(url, "le chiavi (JWKS)")
+    data = await _get_json(url, tk("le chiavi (JWKS)"))
     keys = data.get("keys")
     if not isinstance(keys, list):
-        raise OIDCError("Le chiavi del provider (JWKS) non sono valide.")
+        raise OIDCError(tk("Le chiavi del provider (JWKS) non sono valide."))
     _cache["k:" + url] = (time.time(), {"keys": keys})
     return keys
 
@@ -195,14 +200,14 @@ async def exchange_code(doc: dict, cfg: OIDCConfig, code: str, verifier: str, re
         async with _client() as client:
             resp = await client.post(doc["token_endpoint"], data=data, auth=auth)
     except httpx.HTTPError:
-        raise OIDCError("Il provider non risponde: riprova tra poco.")
+        raise OIDCError(tk("Il provider non risponde: riprova tra poco."))
     try:
         body = resp.json()
     except ValueError:
         body = {}
     if resp.status_code != 200 or "id_token" not in body:
         detail = body.get("error_description") or body.get("error") or f"errore {resp.status_code}"
-        raise OIDCError(f"Il provider non ha accettato l'accesso ({detail}). Controlla client ID, client secret e indirizzo di ritorno.")
+        raise OIDCError(tk("Il provider non ha accettato l'accesso ({detail}). Controlla client ID, client secret e indirizzo di ritorno.", detail=detail))
     return body
 
 
@@ -211,14 +216,14 @@ async def verify_id_token(token: str, doc: dict, cfg: OIDCConfig, nonce: str) ->
     try:
         header = jwt.get_unverified_header(token)
     except jwt.PyJWTError:
-        raise OIDCError("Il provider ha mandato un token non valido.")
+        raise OIDCError(tk("Il provider ha mandato un token non valido."))
     alg = header.get("alg", "")
     allowed = [a for a in (doc.get("id_token_signing_alg_values_supported") or ["RS256"]) if a in ALGORITHMS]
     if alg not in allowed:
-        raise OIDCError(f"Algoritmo di firma del token non accettato ({alg or 'nessuno'}).")
+        raise OIDCError(tk("Algoritmo di firma del token non accettato ({alg}).", alg=alg or tk("nessuno")))
     if alg.startswith("HS"):
         if not cfg.client_secret:
-            raise OIDCError("Il provider firma i token con il client secret, ma il client secret non è configurato.")
+            raise OIDCError(tk("Il provider firma i token con il client secret, ma il client secret non è configurato."))
         key = cfg.client_secret
     else:
         key = None
@@ -233,21 +238,21 @@ async def verify_id_token(token: str, doc: dict, cfg: OIDCConfig, nonce: str) ->
             if key is not None:
                 break
         if key is None:
-            raise OIDCError("Non trovo la chiave del provider con cui è firmato il token.")
+            raise OIDCError(tk("Non trovo la chiave del provider con cui è firmato il token."))
     try:
         claims = jwt.decode(
             token, key, algorithms=[alg], audience=cfg.client_id, issuer=doc["issuer"], leeway=60,
             options={"require": ["exp", "iat", "iss", "aud", "sub"]},
         )
     except jwt.ExpiredSignatureError:
-        raise OIDCError("Il token del provider è scaduto: riprova.")
+        raise OIDCError(tk("Il token del provider è scaduto: riprova."))
     except jwt.PyJWTError as exc:
-        raise OIDCError(f"Il token del provider non è valido ({exc}).")
+        raise OIDCError(tk("Il token del provider non è valido ({exc}).", exc=exc))
     if not secrets.compare_digest(str(claims.get("nonce", "")), nonce):
-        raise OIDCError("Il token del provider non corrisponde a questo accesso (nonce): riprova.")
+        raise OIDCError(tk("Il token del provider non corrisponde a questo accesso (nonce): riprova."))
     aud = claims.get("aud")
     if isinstance(aud, list) and len(aud) > 1 and claims.get("azp") != cfg.client_id:
-        raise OIDCError("Il token del provider è destinato a un'altra applicazione.")
+        raise OIDCError(tk("Il token del provider è destinato a un'altra applicazione."))
     return claims
 
 

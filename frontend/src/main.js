@@ -23,6 +23,9 @@ import "./styles/motion.css";
 import { mount } from "svelte";
 import App from "./App.svelte";
 import { registerServiceWorker } from "./lib/pwa.svelte.js";
+import { startLang } from "./lib/i18n.svelte.js";
 
+// La lingua prima di disegnare l'interfaccia (#116): i testi si leggono una volta sola.
+startLang();
 mount(App, { target: document.getElementById("root") });
 registerServiceWorker();

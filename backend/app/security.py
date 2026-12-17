@@ -60,8 +60,13 @@ def token_hash(token: str) -> str:
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 
+# Senza le lettere che si confondono (0/O, 1/I/L): 10 caratteri, circa 50 bit.
+SETUP_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
+SETUP_LENGTH = 10
+
+
 def new_setup_code() -> str:
-    return f"{secrets.randbelow(1_000_000):06d}"
+    return "".join(secrets.choice(SETUP_ALPHABET) for _ in range(SETUP_LENGTH))
 
 
 def create_session(

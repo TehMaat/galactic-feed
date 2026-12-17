@@ -13,7 +13,7 @@ Galactic Feed non gestisce HTTPS: lo fa il reverse proxy che hai già (Caddy, Tr
 
 1. **Inoltro**: il proxy manda le richieste a `http://<host>:8080`, o `http://galactic-feed:8080` se è nella stessa rete Docker. Non servono WebSocket.
 2. **Header**: il proxy deve passare `Host`, `X-Forwarded-Proto` e `X-Forwarded-For`. Lo fanno quasi tutti in automatico. Con `X-Forwarded-Proto: https` il cookie di accesso diventa `Secure`. `X-Forwarded-For` dà l'indirizzo vero di chi si collega, che serve al limite dei tentativi di accesso.
-3. **`FORWARDED_ALLOW_IPS`**: dice da quali indirizzi fidarsi di quegli header. Il predefinito `*` va bene se il container si raggiunge **solo** dal proxy. In quel caso, nel `docker-compose.yml`, pubblica la porta come `"127.0.0.1:8080:8080"` oppure non pubblicarla e metti proxy e app nella stessa rete Docker. Se la porta 8080 è aperta anche ad altri, scrivi l'indirizzo del proxy, per esempio `FORWARDED_ALLOW_IPS=172.18.0.5`.
+3. **`FORWARDED_ALLOW_IPS`**: dice da quale indirizzo fidarsi di quegli header. Il predefinito è `127.0.0.1`, per un proxy sullo stesso computer. Se il proxy gira in un altro container (per esempio nella stessa rete Docker), scrivi il suo indirizzo, per esempio `FORWARDED_ALLOW_IPS=172.18.0.5`: altrimenti ogni visitatore sembra il proxy e i limiti dell'accesso diventano comuni a tutti.
 4. **`PUBLIC_URL`**: deve essere l'indirizzo HTTPS completo che usi nel browser, per esempio `https://notizie.example.org`.
 
 ## Esempi

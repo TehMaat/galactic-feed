@@ -6,13 +6,49 @@ To upgrade, pull the new image: database changes apply by themselves at start. B
 
 ## [Unreleased]
 
+## [0.29.0] - 2026-12-13
+
+### New
+- **Security hardening** (review of the server, #security): sources on the home network or on private addresses are refused by default (`BLOCK_PRIVATE_NETWORKS` is now `true`). The server connects to the address it has checked, so a name can't point elsewhere between the check and the connection.
+- **Content Security Policy** on the app's pages: the app only loads scripts, images and styles from its own server.
+- **Interactive API documentation is off by default**: turn it on with `API_DOCS=true`.
+
+### Fixed
+- Article and site links in feeds must be `http` or `https`: a `javascript:` or `data:` link can no longer be opened from the reader.
+- Sign-in limits are per address-and-user pair, so wrong passwords from one address no longer lock the real owner out from another; there is also a higher limit per address and per user against distributed guessing.
+- The first-start code is 10 characters long (letters and digits without the confusable ones) instead of 6 digits; it is accepted with spaces, dashes or lower case.
+- The OPML import uses a parser that refuses external entities and oversized XML.
+- Image addresses are signed with their own key, separate from the one that protects stored secrets.
+- The Android app no longer lets the system back up its data, which includes the sign-in session.
+
+### Upgrade notes
+- Sources on the home network are now refused unless the administrator sets `BLOCK_PRIVATE_NETWORKS=false` (or allows them in **Administration**).
+- `FORWARDED_ALLOW_IPS` defaults to `127.0.0.1`. If the reverse proxy runs in another container, set it to the proxy's address (see [Behind a reverse proxy](docs/en/reverse-proxy.md)); otherwise every visitor looks like the proxy and the sign-in limits are shared.
+- Give the first-start code a new look: the new one is printed in the log at the next start if no account exists yet.
+- The example `docker-compose.yml` now uses `:0.29`: if you have `:0.28`, change the number to get the new features (with `:0.28` you only get the fixes of 0.28).
+
+## [0.28.0] - 2026-12-02
+
+### New
+- **AI in your language** (#146): automatic summaries and the topic the AI gives to relevant articles are written in the language you read in. Summaries already written stay in Italian for whoever reads in Italian; reading in English asks the AI for a new summary, one more request per article.
+
+### Upgrade notes
+- The database gets a new migration (summaries by language), applied by itself at start.
+- The example `docker-compose.yml` uses the 0.28 series: change the image number to `0.28` to get it ([Upgrading and backup](docs/en/upgrade-and-backup.md)).
+
 ## [0.27.0] - 2026-12-01
 
 ### New
-- **Android app: «Signal lost» page** (#141): when the server doesn't answer, the app shows a page in its own style, with the starry sky, the server's address, **Retry** and **Change server**, instead of Android's box with a technical error. It also retries by itself (after 5, 10, 20, then every 30 seconds) and right away when the network comes back. In Italian or English, following the phone's language.
+- **Interface in English** (#116): choose Italian or English in **Settings → Look → Language**; the page reloads in the new language. The first time you sign in the app uses your browser's language, and the choice applies on all your devices. Messages from the server, notifications, default names and Edition times follow it too. Before signing in, the app uses the language of the last time on that device, or the browser's.
+- Documentation screenshots in English too, with made-up English data; the English docs no longer show Italian names in brackets.
 
 ### Upgrade notes
 - The example `docker-compose.yml` now uses `:0.27`: if you have `:0.26`, change the number to get the new features (with `:0.26` you only get the fixes of 0.26).
+
+## [0.26.2] - 2026-12-01
+
+### New
+- The server is ready for English too (#116): error messages, source errors, notifications, the default names of Editions and ready-made word groups, and the Edition schedules («every day at 07:30») follow the language of whoever reads them. Nothing changes yet: everything stays in Italian until the language can be chosen in the Settings.
 
 ## [0.26.1] - 2026-12-01
 

@@ -21,11 +21,12 @@ from ..deps import AppContext, User, current_user, get_ctx, get_db
 from ..reading import edition, query, schedule
 from .articles import item_payload
 from .common import prefs_with_defaults
+from ..i18n import t, tk
 
 router = APIRouter(prefix="/api", tags=["edizione"])
 
-NONE_TITLE = "Senza cartella"
-FONTI_TITLE = "Dalle tue fonti"
+NONE_TITLE = tk("Senza cartella")
+FONTI_TITLE = tk("Dalle tue fonti")
 MAX_CONFIGS = 20
 COUNTRY_RE = re.compile(r"^[A-Z]{2}$")
 
@@ -46,7 +47,7 @@ class Rules(BaseModel):
         for v in values:
             v = (v or "").strip().upper()
             if not COUNTRY_RE.match(v):
-                raise ValueError("Nazione non valida: usa il codice di due lettere, per esempio IT.")
+                raise ValueError(tk("Nazione non valida: usa il codice di due lettere, per esempio IT."))
             if v not in out:
                 out.append(v)
         return out
@@ -58,7 +59,7 @@ class Rules(BaseModel):
         for v in values:
             v = str(v).strip()
             if v != "none" and not v.isdigit():
-                raise ValueError("Cartella non valida.")
+                raise ValueError(tk("Cartella non valida."))
             if v not in out:
                 out.append(v)
         return out
@@ -80,9 +81,9 @@ class ConfigBody(BaseModel):
             return None
         v = " ".join(v.split())
         if not v:
-            raise ValueError("Dai un nome all'Edizione.")
+            raise ValueError(tk("Dai un nome all'Edizione."))
         if len(v) > 40:
-            raise ValueError("Il nome può avere al massimo 40 caratteri.")
+            raise ValueError(tk("Il nome può avere al massimo 40 caratteri."))
         return v
 
     @field_validator("schedule")
@@ -99,7 +100,7 @@ def _check_rules(conn: sqlite3.Connection, user_id: int, rules: Rules) -> dict:
         marks = ",".join("?" * len(ids))
         found = conn.execute(f"SELECT COUNT(*) FROM {table} WHERE user_id = ? AND id IN ({marks})", [user_id, *ids]).fetchone()[0]
         if found != len(set(ids)):
-            raise HTTPException(status_code=422, detail="Una delle regole non è più valida: ricarica e riprova.")
+            raise HTTPException(status_code=422, detail=tk("Una delle regole non è più valida: ricarica e riprova."))
 
     own("tags", rules.tags)
     own("word_groups", rules.groups)
@@ -118,6 +119,7 @@ def config_payload(conn: sqlite3.Connection, config: dict, tz: str) -> dict:
     ).fetchone()
     return {
         **{k: config[k] for k in ("id", "name", "active", "rules", "schedule", "max_items", "period", "notify", "position")},
+        "name": edition.display_name(config["name"]),
         "description": schedule.describe(config["schedule"]),
         "next": [{"at": iso(t), "time": slot} for t, slot in upcoming],
         "last_edition_id": last["id"] if last else None,
@@ -134,7 +136,7 @@ def _get_config(conn: sqlite3.Connection, user_id: int, config_id: int) -> dict:
     edition.ensure_configs(conn, user_id)
     row = conn.execute("SELECT * FROM edition_configs WHERE id = ? AND user_id = ?", (config_id, user_id)).fetchone()
     if row is None:
-        raise HTTPException(status_code=404, detail="Edizione non trovata.")
+        raise HTTPException(status_code=404, detail=tk("Edizione non trovata."))
     return edition.load_config(row)
 
 
@@ -149,7 +151,7 @@ def create_config(
 ):
     configs = edition.user_configs(conn, user.id)
     if len(configs) >= MAX_CONFIGS:
-        raise HTTPException(status_code=422, detail=f"Puoi avere al massimo {MAX_CONFIGS} Edizioni.")
+        raise HTTPException(status_code=422, detail=tk("Puoi avere al massimo {n} Edizioni.", n=MAX_CONFIGS))
     rules = _check_rules(conn, user.id, body.rules or Rules())
     sched = body.schedule or {"kind": "daily", "times": ["07:30"]}
     name = body.name or (edition.DEFAULT_NAME if not configs else f"Edizione {len(configs) + 1}")
@@ -286,7 +288,7 @@ def _configs_brief(conn: sqlite3.Connection, user: User) -> list[dict]:
         " ORDER BY last IS NULL, last DESC, last_id DESC, c.position",
         (user.id,),
     ).fetchall()
-    return [{"id": r["id"], "name": r["name"], "active": bool(r["active"]), "last_at": iso(r["last"])} for r in rows]
+    return [{"id": r["id"], "name": edition.display_name(r["name"]), "active": bool(r["active"]), "last_at": iso(r["last"])} for r in rows]
 
 
 def edition_payload(conn: sqlite3.Connection, user: User, ctx: AppContext, row: sqlite3.Row) -> dict:
@@ -320,14 +322,14 @@ def edition_payload(conn: sqlite3.Connection, user: User, ctx: AppContext, row: 
         if key in folders:
             title, color = folders[key]["name"], folders[key]["color"]
         else:
-            title, color = (NONE_TITLE if key == "none" else FONTI_TITLE), "grigio"
+            title, color = t(NONE_TITLE if key == "none" else FONTI_TITLE), "grigio"
         sections.append({"key": key, "title": title, "color": color, "items": groups[key]})
     config = conn.execute("SELECT name FROM edition_configs WHERE id = ?", (row["config_id"],)).fetchone() if row["config_id"] else None
     return {
         "id": row["id"],
         "number": row["config_number"] or row["number"],
         "config_id": row["config_id"],
-        "name": config["name"] if config else edition.DEFAULT_NAME,
+        "name": edition.display_name(config["name"] if config else edition.DEFAULT_NAME),
         "slot": row["slot"],
         "created_at": iso(row["created_at"]),
         "since": iso(row["since"]),
@@ -371,7 +373,7 @@ def _rules_label(conn: sqlite3.Connection, user_id: int, rules: dict) -> str:
     folders = rules.get("folders") or []
     add("folders", [int(f) for f in folders if f != "none"])
     if "none" in folders:
-        names.append(NONE_TITLE)
+        names.append(t(NONE_TITLE))
     return " · ".join(names[:3])
 
 
@@ -412,7 +414,7 @@ def editions_today(user: User = Depends(current_user), conn: sqlite3.Connection 
         out.append({
             "id": row["id"],
             "config_id": row["config_id"],
-            "name": row["config_name"],
+            "name": edition.display_name(row["config_name"]) if row["config_name"] else row["config_name"],
             "number": row["config_number"] or row["number"],
             "created_at": iso(row["created_at"]),
             "label": _rules_label(conn, user.id, rules) or schedule.describe(json.loads(row["config_schedule"] or "{}")),
@@ -429,7 +431,7 @@ def get_edition(
 ):
     row = conn.execute("SELECT * FROM editions WHERE id = ? AND user_id = ?", (edition_id, user.id)).fetchone()
     if row is None:
-        raise HTTPException(status_code=404, detail="Edizione non trovata.")
+        raise HTTPException(status_code=404, detail=tk("Edizione non trovata."))
     if row["opened_at"] is None:
         # Prima apertura dell'uscita: conta nelle statistiche (#78).
         with conn:
@@ -451,7 +453,7 @@ def delete_edition(
     """
     row = conn.execute("SELECT config_id FROM editions WHERE id = ? AND user_id = ?", (edition_id, user.id)).fetchone()
     if row is None:
-        raise HTTPException(status_code=404, detail="Edizione non trovata.")
+        raise HTTPException(status_code=404, detail=tk("Edizione non trovata."))
     with conn:
         conn.execute("DELETE FROM editions WHERE id = ?", (edition_id,))
     return latest(config=row["config_id"], user=user, conn=conn, ctx=ctx)
@@ -476,10 +478,10 @@ def compose_now(
     config_id = body.config_id if body else None
     config = next((c for c in configs if c["id"] == config_id), None) if config_id else (next((c for c in configs if c["active"]), configs[0]))
     if config is None:
-        raise HTTPException(status_code=404, detail="Edizione non trovata.")
+        raise HTTPException(status_code=404, detail=tk("Edizione non trovata."))
     last = conn.execute("SELECT MAX(created_at) FROM editions WHERE config_id = ?", (config["id"],)).fetchone()[0]
     if last and now() - last < 60:
-        raise HTTPException(status_code=429, detail="Hai appena composto questa Edizione: riprova tra un minuto.")
+        raise HTTPException(status_code=429, detail=tk("Hai appena composto questa Edizione: riprova tra un minuto."))
     slot = datetime.fromtimestamp(now(), schedule.zone(_tz(ctx, user, conn))).strftime("%H:%M")
     edition_id = edition.compose(conn, user.id, config, slot, dedupe=prefs["dedupe"], hide_partial=prefs["hide_partial"])
     row = conn.execute("SELECT * FROM editions WHERE id = ?", (edition_id,)).fetchone()

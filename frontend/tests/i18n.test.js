@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import en from "../src/lib/i18n/en.js";
-import { browserLang, i18n, setLang, t, tn } from "../src/lib/i18n.svelte.js";
+import { browserLang, i18n, savedLang, setLang, t, tn } from "../src/lib/i18n.svelte.js";
 
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "src");
 const STRING = String.raw`"((?:[^"\\]|\\.)*)"`;
@@ -58,5 +58,11 @@ describe("traduzioni", () => {
     expect(browserLang(["en-US", "it"])).toBe("en");
     expect(browserLang(["de-DE", "it-IT"])).toBe("it");
     expect(browserLang(["fr"])).toBe("it");
+  });
+
+  it("la lingua dell'ultima volta, dal cookie", () => {
+    expect(savedLang("a=1; gf_lang=en; b=2")).toBe("en");
+    expect(savedLang("gf_lang=fr")).toBe(null);
+    expect(savedLang("")).toBe(null);
   });
 });

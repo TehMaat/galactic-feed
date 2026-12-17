@@ -18,6 +18,8 @@ from ..db import now
 from ..deps import User, current_user, get_db, require_admin
 from ..reading.matching import recompute_user
 from ..reading.text import normalize
+from ..i18n import tk
+from ..reading import presets as presets_mod
 
 router = APIRouter(prefix="/api", tags=["gruppi di parole"])
 
@@ -29,9 +31,9 @@ Mode = Literal["off", "interest", "mute"]
 def clean_name(value: str) -> str:
     value = " ".join((value or "").split())
     if not normalize(value):
-        raise ValueError("Dai un nome al gruppo.")
+        raise ValueError(tk("Dai un nome al gruppo."))
     if len(value) > 40:
-        raise ValueError("Il nome del gruppo può avere al massimo 40 caratteri.")
+        raise ValueError(tk("Il nome del gruppo può avere al massimo 40 caratteri."))
     return value
 
 
@@ -44,11 +46,11 @@ def clean_words(values: list[str]) -> list[str]:
         if not key or key in seen:
             continue
         if len(v) > 60:
-            raise ValueError("Ogni parola può avere al massimo 60 caratteri.")
+            raise ValueError(tk("Ogni parola può avere al massimo 60 caratteri."))
         seen.add(key)
         out.append(v)
     if len(out) > MAX_WORDS:
-        raise ValueError(f"Al massimo {MAX_WORDS} parole per gruppo.")
+        raise ValueError(tk("Al massimo {n} parole per gruppo.", n=MAX_WORDS))
     return out
 
 
@@ -80,7 +82,7 @@ def groups_payload(conn: sqlite3.Connection, user_id: int) -> dict:
             for r in rows
         ],
         "presets": [
-            {"id": p["id"], "name": p["name"], "words": json.loads(p["words"])} for p in presets if p["id"] not in taken
+            {"id": p["id"], "name": presets_mod.display_name(p), "words": json.loads(p["words"])} for p in presets if p["id"] not in taken
         ],
     }
 
@@ -88,7 +90,7 @@ def groups_payload(conn: sqlite3.Connection, user_id: int) -> dict:
 def _own_group(conn: sqlite3.Connection, user_id: int, group_id: int) -> sqlite3.Row:
     row = conn.execute("SELECT * FROM word_groups WHERE id = ? AND user_id = ?", (group_id, user_id)).fetchone()
     if row is None:
-        raise HTTPException(status_code=404, detail="Gruppo non trovato.")
+        raise HTTPException(status_code=404, detail=tk("Gruppo non trovato."))
     return row
 
 
@@ -119,21 +121,21 @@ class NewGroup(BaseModel):
 def create_group(body: NewGroup, user: User = Depends(current_user), conn: sqlite3.Connection = Depends(get_db)):
     """Un gruppo nuovo: da un gruppo pronto (preset_id, con le sue parole) oppure personale."""
     if conn.execute("SELECT COUNT(*) FROM word_groups WHERE user_id = ?", (user.id,)).fetchone()[0] >= MAX_GROUPS:
-        raise HTTPException(status_code=422, detail=f"Puoi avere al massimo {MAX_GROUPS} gruppi.")
+        raise HTTPException(status_code=422, detail=tk("Puoi avere al massimo {n} gruppi.", n=MAX_GROUPS))
     name, words = body.name, body.words
     if body.preset_id is not None:
         preset = conn.execute("SELECT * FROM preset_groups WHERE id = ? AND hidden = 0", (body.preset_id,)).fetchone()
         if preset is None:
-            raise HTTPException(status_code=404, detail="Gruppo pronto non trovato.")
+            raise HTTPException(status_code=404, detail=tk("Gruppo pronto non trovato."))
         taken = conn.execute(
             "SELECT id FROM word_groups WHERE user_id = ? AND preset_id = ?", (user.id, body.preset_id)
         ).fetchone()
         if taken:
-            raise HTTPException(status_code=409, detail="Hai già questo gruppo.")
-        name = name or preset["name"]
+            raise HTTPException(status_code=409, detail=tk("Hai già questo gruppo."))
+        name = name or presets_mod.display_name(preset)
         words = words if words is not None else json.loads(preset["words"])
     if not name:
-        raise HTTPException(status_code=422, detail="Dai un nome al gruppo.")
+        raise HTTPException(status_code=422, detail=tk("Dai un nome al gruppo."))
     try:
         with conn:
             cur = conn.execute(
@@ -142,7 +144,7 @@ def create_group(body: NewGroup, user: User = Depends(current_user), conn: sqlit
             )
             _set_words(conn, cur.lastrowid, words or [])
     except sqlite3.IntegrityError:
-        raise HTTPException(status_code=409, detail="Hai già un gruppo con questo nome.")
+        raise HTTPException(status_code=409, detail=tk("Hai già un gruppo con questo nome."))
     if body.mode != "off":
         recompute_user(conn, user.id)
     return groups_payload(conn, user.id)
@@ -177,7 +179,7 @@ def update_group(group_id: int, body: GroupPatch, user: User = Depends(current_u
             if body.words is not None:
                 _set_words(conn, group_id, body.words)
     except sqlite3.IntegrityError:
-        raise HTTPException(status_code=409, detail="Hai già un gruppo con questo nome.")
+        raise HTTPException(status_code=409, detail=tk("Hai già un gruppo con questo nome."))
     # Le regole cambiano solo se il gruppo è (o era) acceso.
     if row["mode"] != "off" or (body.mode or "off") != "off":
         recompute_user(conn, user.id)
@@ -201,7 +203,7 @@ def delete_group(group_id: int, user: User = Depends(current_user), conn: sqlite
 def _preset_row(r: sqlite3.Row) -> dict:
     return {
         "id": r["id"],
-        "name": r["name"],
+        "name": presets_mod.display_name(r),
         "words": json.loads(r["words"]),
         "hidden": bool(r["hidden"]),
         "builtin": bool(r["builtin"]),
@@ -236,7 +238,7 @@ def create_preset(body: NewPreset, _: User = Depends(require_admin), conn: sqlit
                 (body.name, json.dumps(body.words, ensure_ascii=False), position, now()),
             )
     except sqlite3.IntegrityError:
-        raise HTTPException(status_code=409, detail="Esiste già un gruppo pronto con questo nome.")
+        raise HTTPException(status_code=409, detail=tk("Esiste già un gruppo pronto con questo nome."))
     return presets_payload(conn)
 
 
@@ -259,7 +261,7 @@ class PresetPatch(BaseModel):
 def _preset(conn: sqlite3.Connection, preset_id: int) -> sqlite3.Row:
     row = conn.execute("SELECT * FROM preset_groups WHERE id = ?", (preset_id,)).fetchone()
     if row is None:
-        raise HTTPException(status_code=404, detail="Gruppo pronto non trovato.")
+        raise HTTPException(status_code=404, detail=tk("Gruppo pronto non trovato."))
     return row
 
 
@@ -276,7 +278,7 @@ def update_preset(preset_id: int, body: PresetPatch, _: User = Depends(require_a
                 (body.name or row["name"], words, hidden, now(), preset_id),
             )
     except sqlite3.IntegrityError:
-        raise HTTPException(status_code=409, detail="Esiste già un gruppo pronto con questo nome.")
+        raise HTTPException(status_code=409, detail=tk("Esiste già un gruppo pronto con questo nome."))
     return presets_payload(conn)
 
 

@@ -44,7 +44,7 @@ Everything you need to install, configure and use Galactic Feed, and to work on 
 
 ## Images
 
-- **Screenshots** in [`docs/img/screenshot/it/`](../img/screenshot/it/): Playwright takes them on an instance with made-up data (see [Development](development.md#screenshots)). The interface is in Italian for now, so the screenshots are too.
+- **Screenshots** in [`docs/img/screenshot/en/`](../img/screenshot/en/) and [`docs/img/screenshot/it/`](../img/screenshot/it/): Playwright takes them on an instance with made-up data (see [Development](development.md#screenshots)). In English here and in Italian in the Italian docs.
 - **Diagrams** in [`docs/img/diagrams/`](../img/diagrams/), light and dark, in English and Italian: they are written in Mermaid in [`docs/diagrams/`](../diagrams/) and become SVG (see [Development](development.md#diagrams)).
 
 Names, addresses and data in the examples and images are made up: `example.org` domains, IP addresses reserved for documentation (`192.0.2.x`), people and newspapers that don't exist.

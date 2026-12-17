@@ -1,7 +1,7 @@
 // Stato dell'app e azioni. I componenti leggono da qui e chiamano queste funzioni.
 
 import { api, qs, setUnauthorizedHandler } from "./api.js";
-import { t, tk, tn } from "./i18n.svelte.js";
+import { i18n, setLang, t, tk, tn } from "./i18n.svelte.js";
 import { disablePush, setBadge } from "./push.js";
 import { clearAll, enqueue, flushQueue, hasPending, overlay, prepareForUser, refreshCopy, syncSaved } from "./offline.js";
 import { accentVars, applyCustomAccent } from "./color.js";
@@ -305,6 +305,14 @@ export async function checkSession() {
 }
 
 export function enter(user, { goHome = false } = {}) {
+  // Lingua dell'utente (#116): la prima volta si prende quella in uso (dal browser) e si salva;
+  // se è diversa da quella in uso si ricarica la pagina, perché i testi si leggono all'avvio.
+  const lang = user.prefs?.lang;
+  if (lang && lang !== i18n.lang && typeof location !== "undefined") {
+    setLang(lang);
+    location.reload();
+    return;
+  }
   session.user = user;
   session.phase = "ready";
   applyPrefs(user.prefs);
@@ -315,6 +323,7 @@ export function enter(user, { goHome = false } = {}) {
     ui.edition = null;
     history.replaceState({ gf: true }, "", "/");
   }
+  if (!lang) savePrefs({ lang: i18n.lang });
   startData(user);
 }
 

@@ -116,7 +116,7 @@
         {#if mode === "setup"}
           <div class="field">
             <label for="code">{t("Codice di primo avvio")}</label>
-            <input class="input mono" id="code" bind:value={f.code} inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" required />
+            <input class="input mono" id="code" bind:value={f.code} inputmode="numeric" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="ABCDE23456" required />
             <p class="hint">{t("Lo trovi nel log del server:")} <code>docker compose logs galactic-feed</code></p>
           </div>
         {/if}

@@ -2,9 +2,9 @@
 
 [Italiano](../it/oidc-login.md)
 
-If you already have a self-hosted login system, users can sign in with it, without another password. It works with Authentik, Authelia, Keycloak, Pocket ID and the other OpenID Connect providers. Everything is configured from the app, in **Amministrazione → Accesso con OIDC** (Administration → OIDC sign-in), without restarting.
+If you already have a self-hosted login system, users can sign in with it, without another password. It works with Authentik, Authelia, Keycloak, Pocket ID and the other OpenID Connect providers. Everything is configured from the app, in **Administration → OIDC sign-in**, without restarting.
 
-**It doesn't replace local accounts.** The administrator created at the first start and the invited users keep signing in with username and password; the provider only adds the «Entra con …» (Sign in with …) button. A typical setup: a local administrator, for emergencies, and your everyday user from the provider, which you make an administrator from **Amministrazione → Utenti e inviti → Rendi amministratore** (Administration → Users and invitations → Make administrator).
+**It doesn't replace local accounts.** The administrator created at the first start and the invited users keep signing in with username and password; the provider only adds the «Sign in with …» button. A typical setup: a local administrator, for emergencies, and your everyday user from the provider, which you make an administrator from **Administration → Users and invitations → Make administrator**.
 
 ## How it works
 
@@ -18,11 +18,11 @@ Sign-in uses the *authorization code* flow with PKCE, `state` and `nonce`; the I
 ## Setup
 
 1. In the provider create a **confidential** application (client) with the *authorization code* flow. As the return address (redirect URI) register the one shown in the panel: `https://<your address>/api/auth/oidc/callback`.
-2. In the panel write the **issuer** (the app reads `/.well-known/openid-configuration` by itself), the **client ID**, the **client secret** and the button text, for example «Entra con Authentik». Then press **Prova la configurazione** (Test the configuration).
-3. Choose how to handle users: create them at the first sign-in, or link the existing ones by verified email or username. Without automatic creation an invitation is still needed; then everyone links their account from **Impostazioni → Account collegati** (Settings → Linked accounts).
+2. In the panel write the **issuer** (the app reads `/.well-known/openid-configuration` by itself), the **client ID**, the **client secret** and the button text, for example «Sign in with Authentik». Then press **Test the configuration**.
+3. Choose how to handle users: create them at the first sign-in, or link the existing ones by verified email or username. Without automatic creation an invitation is still needed; then everyone links their account from **Settings → Linked accounts**.
 4. Optional: a provider group for administrators (`groups` claim, value for example `galactic-admin`). The group grants the permissions and only removes the ones it granted: whoever you make an administrator by hand stays one.
 
-Automatic linking (same verified email or same username) never touches an administrator: if your provider user has the same name as the local administrator, a separate account is created. To use the provider with the local account too, link it by hand from **Impostazioni → Account collegati**.
+Automatic linking (same verified email or same username) never touches an administrator: if your provider user has the same name as the local administrator, a separate account is created. To use the provider with the local account too, link it by hand from **Settings → Linked accounts**.
 
 ## Where to find the issuer
 

@@ -24,9 +24,11 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import sqlite3
 
 from ..db import now
+from ..i18n import t, tk
 from . import query, schedule
 from .matching import haystack, word_pattern
 from .query import ArticleFilter
@@ -38,8 +40,21 @@ MAX_ITEMS = 30
 MIN_MATCHES = 3
 FILLER_ITEMS = 8
 KEEP_EDITIONS = 60
-DEFAULT_NAME = "La mia Edizione"
+DEFAULT_NAME = tk("La mia Edizione")
 RULE_TYPES = ("tags", "folders", "countries", "groups")
+
+
+
+def display_name(name: str, lang: str | None = None) -> str:
+    """Il nome dell'Edizione da mostrare: i nomi predefiniti (salvati in italiano) nella lingua di chi legge."""
+    if name.endswith(" (copia)"):
+        return t("{name} (copia)", lang, name=display_name(name[: -len(" (copia)")], lang))
+    if name == DEFAULT_NAME:
+        return t(DEFAULT_NAME, lang)
+    m = re.fullmatch(r"Edizione (\d+)", name or "")
+    if m:
+        return t("Edizione {n}", lang, n=m.group(1))
+    return name
 
 
 # ---------- Compatibilità con gli orari della versione precedente ----------

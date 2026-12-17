@@ -94,7 +94,7 @@ jobs:
           docker logs prova
           test "$(docker inspect -f '{{.State.Health.Status}}' prova)" = healthy
           test "$(docker exec prova id -u)" != 0
-          docker logs prova 2>&1 | grep -q "Codice di primo avvio: [0-9]\{6\}"
+          docker logs prova 2>&1 | grep -q "Codice di primo avvio: [A-Z2-9]\{10\}"
           curl -fsS http://localhost:8080/api/health | grep -q "\"version\":\"$(cat VERSION)\""
           curl -fsS http://localhost:8080/ | grep -q "<title>"
           curl -fsS http://localhost:8080/manifest.webmanifest | grep -q '"Galactic Feed"'

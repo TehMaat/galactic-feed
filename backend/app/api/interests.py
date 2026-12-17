@@ -18,6 +18,7 @@ from ..ai import config as ai_config
 from .ai import status_payload
 from .common import prefs_with_defaults
 from .groups import groups_payload
+from ..i18n import tk
 
 router = APIRouter(prefix="/api/interests", tags=["interessi"])
 
@@ -28,9 +29,9 @@ MAX_ITEMS = 200
 def clean_word(value: str) -> str:
     value = " ".join((value or "").split())
     if not normalize(value):
-        raise ValueError("Scrivi una parola o un argomento.")
+        raise ValueError(tk("Scrivi una parola o un argomento."))
     if len(value) > 60:
-        raise ValueError("Al massimo 60 caratteri.")
+        raise ValueError(tk("Al massimo 60 caratteri."))
     return value
 
 
@@ -64,7 +65,7 @@ class NewKeyword(BaseModel):
 @router.post("/keywords", status_code=201)
 def add_keyword(body: NewKeyword, user: User = Depends(current_user), conn: sqlite3.Connection = Depends(get_db), ctx: AppContext = Depends(get_ctx)):
     if conn.execute("SELECT COUNT(*) FROM interests WHERE user_id = ?", (user.id,)).fetchone()[0] >= MAX_ITEMS:
-        raise HTTPException(status_code=422, detail=f"Puoi avere al massimo {MAX_ITEMS} interessi.")
+        raise HTTPException(status_code=422, detail=tk("Puoi avere al massimo {n} interessi.", n=MAX_ITEMS))
     try:
         with conn:
             conn.execute(
@@ -72,7 +73,7 @@ def add_keyword(body: NewKeyword, user: User = Depends(current_user), conn: sqli
                 (user.id, body.keyword, body.level, now()),
             )
     except sqlite3.IntegrityError:
-        raise HTTPException(status_code=409, detail="Questo interesse c'è già.")
+        raise HTTPException(status_code=409, detail=tk("Questo interesse c'è già."))
     recompute_user(conn, user.id)
     return _payload(conn, user, ctx.secret)
 
@@ -88,7 +89,7 @@ def update_keyword(
     with conn:
         cur = conn.execute("UPDATE interests SET level = ? WHERE id = ? AND user_id = ?", (body.level, keyword_id, user.id))
     if cur.rowcount == 0:
-        raise HTTPException(status_code=404, detail="Interesse non trovato.")
+        raise HTTPException(status_code=404, detail=tk("Interesse non trovato."))
     recompute_user(conn, user.id)
     return _payload(conn, user, ctx.secret)
 
@@ -98,7 +99,7 @@ def delete_keyword(keyword_id: int, user: User = Depends(current_user), conn: sq
     with conn:
         cur = conn.execute("DELETE FROM interests WHERE id = ? AND user_id = ?", (keyword_id, user.id))
     if cur.rowcount == 0:
-        raise HTTPException(status_code=404, detail="Interesse non trovato.")
+        raise HTTPException(status_code=404, detail=tk("Interesse non trovato."))
     recompute_user(conn, user.id)
     return _payload(conn, user, ctx.secret)
 
@@ -112,14 +113,14 @@ class NewMuted(BaseModel):
 @router.post("/muted", status_code=201)
 def add_muted(body: NewMuted, user: User = Depends(current_user), conn: sqlite3.Connection = Depends(get_db), ctx: AppContext = Depends(get_ctx)):
     if conn.execute("SELECT COUNT(*) FROM muted_words WHERE user_id = ?", (user.id,)).fetchone()[0] >= MAX_ITEMS:
-        raise HTTPException(status_code=422, detail=f"Puoi avere al massimo {MAX_ITEMS} parole silenziate.")
+        raise HTTPException(status_code=422, detail=tk("Puoi avere al massimo {n} parole silenziate.", n=MAX_ITEMS))
     try:
         with conn:
             conn.execute(
                 "INSERT INTO muted_words (user_id, word, created_at) VALUES (?, ?, ?)", (user.id, body.word.lower(), now())
             )
     except sqlite3.IntegrityError:
-        raise HTTPException(status_code=409, detail="Questa parola è già silenziata.")
+        raise HTTPException(status_code=409, detail=tk("Questa parola è già silenziata."))
     recompute_user(conn, user.id)
     return _payload(conn, user, ctx.secret)
 
@@ -129,7 +130,7 @@ def delete_muted(word_id: int, user: User = Depends(current_user), conn: sqlite3
     with conn:
         cur = conn.execute("DELETE FROM muted_words WHERE id = ? AND user_id = ?", (word_id, user.id))
     if cur.rowcount == 0:
-        raise HTTPException(status_code=404, detail="Parola non trovata.")
+        raise HTTPException(status_code=404, detail=tk("Parola non trovata."))
     recompute_user(conn, user.id)
     return _payload(conn, user, ctx.secret)
 

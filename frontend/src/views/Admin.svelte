@@ -429,7 +429,7 @@
   <div class="theme-styles" role="group" aria-label={label}>
     {#each list as [k, name, bg, card, ink] (k)}
       <button type="button" class="theme-style" aria-pressed={value === k} onclick={() => onpick(k)} style="--ts-bg:{bg};--ts-card:{card};--ts-ink:{ink}">
-        <span class="theme-preview" aria-hidden="true"><i></i><i></i></span>{name}
+        <span class="theme-preview" aria-hidden="true"><i></i><i></i></span>{t(name)}
       </button>
     {/each}
   </div>
@@ -439,7 +439,7 @@
   {#if key === "oidc" && oidcCfg}{oidcCfg.enabled ? `${t("Attivo")} · ${tn(oidcCfg.linked_users, "1 utente collegato", "{n} utenti collegati")}` : t("Spento · la password resta sempre")}{:else}{sub}{/if}
 {/snippet}
 
-<Page label="Amministrazione" title={TITLES[page]} {active} back={page === "main" ? null : back}
+<Page label={t("Amministrazione")} title={TITLES[page]} {active} back={page === "main" ? null : back}
   nav={SECTIONS.map(([k, icon, label]) => [k, icon, label])} current={page === "user" ? "users" : page === "feeds" ? "sources" : page} onnav={go} scrollKey={page}>
   {#if me?.is_admin}
     {#if page === "main"}
@@ -678,7 +678,7 @@
             <span class="label" id="def-accent">{t("Colore")}</span>
             <div class="swatches" role="group" aria-labelledby="def-accent">
               {#each ACCENTS as c (c.key)}
-                <button type="button" class="swatch" style="--sw-l:{c.light};--sw-d:{c.dark}" aria-pressed={p.accent === c.key} aria-label={c.name} title={c.name} onclick={() => saveDefault({ accent: c.key })}><Icon name="check" /></button>
+                <button type="button" class="swatch" style="--sw-l:{c.light};--sw-d:{c.dark}" aria-pressed={p.accent === c.key} aria-label={t(c.name)} title={t(c.name)} onclick={() => saveDefault({ accent: c.key })}><Icon name="check" /></button>
               {/each}
               <button type="button" class="swatch is-system" aria-pressed={p.accent === "system"} aria-label={t("Colore del sistema")} title={t("Colore del sistema")} onclick={() => saveDefault({ accent: "system" })}><Icon name="check" /></button>
             </div>
@@ -687,14 +687,14 @@
             <span class="label" id="def-font">{t("Font dell'interfaccia e degli articoli")}</span>
             <div class="tags" role="group" aria-labelledby="def-font">
               {#each FONTS as [k, label, family] (k)}
-                <button type="button" class="tag" style="font-family:{family}" aria-pressed={p.font === k} onclick={() => saveDefault({ font: k })}>{label}</button>
+                <button type="button" class="tag" style="font-family:{family}" aria-pressed={p.font === k} onclick={() => saveDefault({ font: k })}>{t(label)}</button>
               {/each}
             </div>
           </div>
           <div class="set-row"><span>{t("Dimensione del testo")}</span>
             <div use:glide class="segmented" style="--cols:3" role="group" aria-label={t("Dimensione del testo predefinita")}>
               {#each SIZES as [v, l]}
-                <button type="button" aria-pressed={p.text_size === v} onclick={() => saveDefault({ text_size: v })}>{l}</button>
+                <button type="button" aria-pressed={p.text_size === v} onclick={() => saveDefault({ text_size: v })}>{t(l)}</button>
               {/each}
             </div>
           </div>

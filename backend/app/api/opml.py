@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import sqlite3
 import xml.etree.ElementTree as ET
+
+from defusedxml import ElementTree as SafeET  # lettura: niente entità esterne né «bomb» XML
 from datetime import datetime
 from email.utils import formatdate
 
@@ -15,18 +17,20 @@ from ..feeds.net import FetchError, normalize_input_url
 from ..feeds.sanitize import normalize_feed_url
 from .folders import get_or_create_folder
 from .sources import default_interval, ensure_feed, subscribe
+from ..i18n import t, tk
+from ..i18n import tk
 
 router = APIRouter(prefix="/api/opml", tags=["opml"])
 
 MAX_OPML_BYTES = 2 * 1024 * 1024
-INVALID = "Il file non è un OPML valido. Esportalo di nuovo dal tuo lettore RSS e riprova."
+INVALID = tk("Il file non è un OPML valido. Esportalo di nuovo dal tuo lettore RSS e riprova.")
 
 
 def parse_opml(data: bytes) -> list[tuple[str, str, str | None]]:
     """(indirizzo del feed, titolo, cartella) per ogni fonte del file."""
     if b"<!ENTITY" in data[:4096].upper():
         raise ValueError("entità non permesse")
-    root = ET.fromstring(data)
+    root = SafeET.fromstring(data)
     if root.tag.lower() != "opml":
         raise ValueError("non è OPML")
     body = root.find("body")
@@ -56,10 +60,10 @@ async def import_opml(
 ):
     data = await file.read(MAX_OPML_BYTES + 1)
     if len(data) > MAX_OPML_BYTES:
-        raise HTTPException(status_code=413, detail="Il file è troppo grande (massimo 2 MB).")
+        raise HTTPException(status_code=413, detail=tk("Il file è troppo grande (massimo 2 MB)."))
     try:
         entries = parse_opml(data)
-    except (ET.ParseError, ValueError):
+    except (SafeET.ParseError, ValueError):
         raise HTTPException(status_code=422, detail=INVALID)
 
     added = existing = invalid = folders_created = 0
@@ -106,7 +110,7 @@ def export_opml(user: User = Depends(current_user), conn: sqlite3.Connection = D
 
     opml = ET.Element("opml", version="2.0")
     head = ET.SubElement(opml, "head")
-    ET.SubElement(head, "title").text = f"Fonti di {user.display_name} · Galactic Feed"
+    ET.SubElement(head, "title").text = t("Fonti di {name} · Galactic Feed", name=user.display_name)
     ET.SubElement(head, "dateCreated").text = formatdate(usegmt=True)
     body = ET.SubElement(opml, "body")
     groups: dict[str, ET.Element] = {}

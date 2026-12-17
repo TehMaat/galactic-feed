@@ -11,7 +11,7 @@ from urllib.parse import urljoin
 
 import feedparser
 
-from .sanitize import clean_html, excerpt, first_image, html_to_text, word_count
+from .sanitize import clean_html, excerpt, first_image, html_to_text, web_url, word_count
 
 # Sotto questa lunghezza il contenuto del feed è considerato solo un estratto.
 FULL_TEXT_MIN_CHARS = 1200
@@ -92,15 +92,15 @@ def parse_feed(content: bytes, url: str, content_type: str = "") -> ParsedFeed:
         raise NotAFeed()
 
     meta = data.feed
-    site_url = meta.get("link") or ""
+    site_url = web_url(meta.get("link") or "")
     kind = "youtube" if "youtube.com/feeds/videos.xml" in url else "rss"
     feed_title = html_to_text(meta.get("title", "")) or ""
 
     entries = []
     for e in data.entries:
-        link = e.get("link") or ""
-        if link:
-            link = urljoin(url, link)
+        # Solo indirizzi web: un link javascript: o data: nel feed non entra mai nell'app.
+        raw_link = e.get("link") or ""
+        link = web_url(urljoin(url, raw_link)) if raw_link else ""
         title = html_to_text(e.get("title", "")) or ""
         raw_content = ""
         for c in e.get("content") or []:

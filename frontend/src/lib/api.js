@@ -1,6 +1,6 @@
 // Client dell'API: ogni chiamata al server passa da qui.
 
-import { t, tk } from "./i18n.svelte.js";
+import { i18n, t, tk } from "./i18n.svelte.js";
 
 export class ApiError extends Error {
   constructor(status, message) {
@@ -26,7 +26,8 @@ export function setUnauthorizedHandler(fn) {
 }
 
 export async function api(path, { method = "GET", body, form, signal, headers: extra, quiet401 = false } = {}) {
-  const headers = { Accept: "application/json", ...extra };
+  // La lingua dei messaggi del server (#116).
+  const headers = { Accept: "application/json", "X-Lang": i18n.lang, ...extra };
   let payload;
   if (form) {
     payload = form;
