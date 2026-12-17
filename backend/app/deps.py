@@ -31,8 +31,11 @@ class AppContext:
         self.passwords = Passwords(settings)
         # Impostazioni dell'istanza scelte dall'amministratore (instance.py).
         self.instance = instance.Instance(settings, self.db)
-        # 10 tentativi sbagliati in 15 minuti per indirizzo o per nome utente.
-        self.login_limiter = RateLimiter(max_failures=10, window_seconds=15 * 60)
+        # Tentativi sbagliati in 15 minuti. La coppia indirizzo-utente ha il limite più stretto: così
+        # chi sbaglia da un indirizzo non blocca il vero proprietario dell'account da un altro.
+        self.login_limiter = RateLimiter(max_failures=10, window_seconds=15 * 60)  # coppia e primo avvio
+        self.login_ip_limiter = RateLimiter(max_failures=30, window_seconds=15 * 60)  # tutti i nomi da un indirizzo
+        self.login_user_limiter = RateLimiter(max_failures=50, window_seconds=15 * 60)  # un nome da molti indirizzi
         self.hooks = Hooks()
         # Creati all'avvio del server (vedi main.lifespan).
         self.http = None
@@ -81,8 +84,10 @@ class AppContext:
         return self._setup_code
 
     def check_setup_code(self, code: str) -> bool:
+        # Il codice si scrive senza spazi né trattini, maiuscolo (come è nel log).
+        typed = "".join(code.split()).replace("-", "").upper()
         with self._lock:
-            ok = self._setup_code is not None and code.strip() == self._setup_code
+            ok = self._setup_code is not None and typed == self._setup_code
             if not ok:
                 self._setup_failures += 1
                 regenerate = self._setup_failures >= SETUP_MAX_FAILURES

@@ -48,9 +48,19 @@ def _validation_message(errors: list[dict]) -> str:
     return tk("I dati inviati non sono validi.")
 
 
+# Politica dei contenuti: la PWA carica solo risorse del proprio server. Lo stile inline serve a
+# Svelte (le sue regole di stile sono attributi style); gli script sono solo file dello stesso server.
+CONTENT_SECURITY_POLICY = (
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:;"
+    " font-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none';"
+    " base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+)
+
+
 def _request_origin(request: Request) -> str:
-    host = request.headers.get("x-forwarded-host") or request.headers.get("host", "")
-    host = host.split(",")[0].strip()
+    # Solo l'header Host, che il browser non può falsificare da un'altra pagina. Il controllo
+    # confronta anche con PUBLIC_URL, quindi non serve leggere X-Forwarded-Host.
+    host = request.headers.get("host", "")
     return f"{request.url.scheme}://{host}"
 
 
@@ -118,9 +128,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         title="Galactic Feed",
         version=VERSION,
         lifespan=lifespan,
-        docs_url="/api/docs",
+        docs_url="/api/docs" if settings.api_docs else None,
         redoc_url=None,
-        openapi_url="/api/openapi.json",
+        openapi_url="/api/openapi.json" if settings.api_docs else None,
     )
     app.state.ctx = ctx
 
@@ -152,6 +162,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("Referrer-Policy", "no-referrer")
         response.headers.setdefault("X-Frame-Options", "DENY")
+        # La documentazione delle API carica i propri script da un altro sito: esclusa dalla politica.
+        if not request.url.path.startswith("/api/docs"):
+            response.headers.setdefault("Content-Security-Policy", CONTENT_SECURITY_POLICY)
         if request.url.path.startswith("/api/"):
             response.headers.setdefault("Cache-Control", "no-store")
         return response

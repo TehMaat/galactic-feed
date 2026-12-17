@@ -18,6 +18,9 @@ def settings(tmp_path):
         data_dir=tmp_path / "data",
         frontend_dir=tmp_path / "dist",
         scheduler_enabled=False,
+        # I feed di prova sono su example.org, che qui non si risolve: il blocco della rete locale
+        # si prova a parte (test_security_hardening.py), con gli indirizzi risolti a mano.
+        block_private_networks=False,
         # Argon2 leggero: nei test conta la velocità, non la resistenza agli attacchi.
         argon2_time_cost=1,
         argon2_memory_cost=1024,

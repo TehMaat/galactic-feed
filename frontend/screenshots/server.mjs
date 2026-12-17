@@ -186,6 +186,8 @@ const backend = spawn(python, ["-m", "app"], {
     HOST: "127.0.0.1",
     TZ: LANG === "en" ? "Europe/London" : "Europe/Rome",
     FRONTEND_DIR: path.join(root, "frontend", "dist"),
+    // Il sito finto dei test è sulla stessa macchina: la rete locale va permessa qui (il default la vieta).
+    BLOCK_PRIVATE_NETWORKS: "false",
   },
   stdio: ["ignore", log, log],
 });

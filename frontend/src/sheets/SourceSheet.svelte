@@ -5,6 +5,7 @@
   import Sheet from "../components/Sheet.svelte";
   import SourceIcon from "../components/SourceIcon.svelte";
   import { api } from "../lib/api.js";
+  import { webUrl } from "../lib/url.js";
   import { COUNTRIES, KIND_LABEL, countryName, flag, folderColor, intervalLabel, shortUrl, since, sourceColor, timeAgoLong } from "../lib/format.js";
   import { ask, closeSheet, data, foldersById, loadAll, loadCounts, loadSources, patchSourceInLists, session, showSource, toast, ui } from "../lib/store.svelte.js";
 
@@ -284,7 +285,7 @@
         <div class="set-row"><span>{t("Tipo")}</span><span class="val">{KIND_LABEL[source.kind]}</span></div>
         <div class="set-row"><span>{t("Feed")}</span><span class="val ellipsis" title={source.url}>{shortUrl(source.url)}</span></div>
         {#if source.site_url}
-          <a class="set-row link" href={source.site_url} target="_blank" rel="noopener noreferrer"><span>{t("Sito")}</span><span class="val ellipsis">{shortUrl(source.site_url)} ↗</span></a>
+          <a class="set-row link" href={webUrl(source.site_url)} target="_blank" rel="noopener noreferrer"><span>{t("Sito")}</span><span class="val ellipsis">{shortUrl(source.site_url)} ↗</span></a>
         {/if}
         <div class="set-row"><span>{t("Articoli")}</span><span class="val">{source.articles} · {source.unread} {t("non letti")}</span></div>
         {#if source.mostly_partial}

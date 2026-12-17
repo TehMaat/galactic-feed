@@ -163,6 +163,8 @@ const backend = spawn(python, ["-m", "app"], {
     PORT: "8097",
     HOST: "127.0.0.1",
     FRONTEND_DIR: path.join(root, "frontend", "dist"),
+    // Il sito finto dei test è sulla stessa macchina: la rete locale va permessa qui (il default la vieta).
+    BLOCK_PRIVATE_NETWORKS: "false",
   },
   stdio: ["ignore", log, log],
 });

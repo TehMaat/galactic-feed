@@ -90,8 +90,9 @@ test("primo avvio, fonti, interessi, lettura e salvati sul telefono", async ({ p
   await page.goto("/");
   await expect(page.getByRole("heading", { name: /Primo avvio/ })).toBeVisible();
 
-  const code = fs.readFileSync(LOG, "utf8").match(/Codice di primo avvio: (\d{6})/)[1];
-  await page.getByLabel("Codice di primo avvio").fill("000000" === code ? "111111" : "000000");
+  const code = fs.readFileSync(LOG, "utf8").match(/Codice di primo avvio: ([A-Z2-9]{10})/)[1];
+  // Prima un codice sbagliato, poi quello giusto come lo scriverebbe una persona.
+  await page.getByLabel("Codice di primo avvio").fill(code === "AAAAAAAAAA" ? "BBBBBBBBBB" : "AAAAAAAAAA");
   await page.getByLabel("Nome utente").fill("anna");
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await page.getByLabel("Ripeti la password").fill(PASSWORD);

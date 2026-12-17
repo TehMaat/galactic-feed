@@ -22,9 +22,10 @@ def main() -> None:
         host=os.environ.get("HOST", "0.0.0.0"),
         port=int(os.environ.get("PORT", "8080")),
         # Il reverse proxy comunica con X-Forwarded-Proto e X-Forwarded-For
-        # se il visitatore usa HTTPS e qual è il suo indirizzo.
+        # se il visitatore usa HTTPS e qual è il suo indirizzo. Si fida solo del proxy indicato
+        # (di default quello sullo stesso computer): così nessuno può scegliere il proprio indirizzo.
         proxy_headers=True,
-        forwarded_allow_ips=os.environ.get("FORWARDED_ALLOW_IPS", "*"),
+        forwarded_allow_ips=os.environ.get("FORWARDED_ALLOW_IPS", "127.0.0.1"),
         log_level=settings.log_level,
         access_log=settings.log_level == "debug",
     )

@@ -81,7 +81,7 @@ OPTIONS: dict[str, Option] = {
     # Intervallo proposto per le fonti nuove (anche quelle importate da OPML).
     "default_interval": Option("int", 30, "sources", None, "minuti", (15, 30, 60, 180, 360, 720, 1440)),
     # Vieta le fonti sulla rete locale (indirizzi privati).
-    "block_private_networks": Option("bool", False, "sources", "BLOCK_PRIVATE_NETWORKS"),
+    "block_private_networks": Option("bool", True, "sources", "BLOCK_PRIVATE_NETWORKS"),
     # Fuso orario dell'istanza: orari dell'Edizione.
     "timezone": Option("timezone", "Europe/Rome", "system", "TZ"),
 }
