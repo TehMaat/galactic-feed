@@ -6,6 +6,11 @@ To upgrade, pull the new image: database changes apply by themselves at start. B
 
 ## [Unreleased]
 
+## [0.29.2] - 2026-12-22
+
+### Fixed
+- On a computer, with **Article on the computer** set to **Full page**, the open article has a solid background again: the list underneath no longer shows through the text (#156).
+
 ## [0.29.1] - 2026-12-17
 
 ### New

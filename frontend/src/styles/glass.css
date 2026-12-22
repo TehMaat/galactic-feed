@@ -361,6 +361,8 @@ html, body { background: var(--app-bg); }
   .oggi-stack { gap: 36px; }
   .sec-title { font-size: 25px; }
   .reader { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  /* A pagina intera l'articolo sta sopra l'elenco: lo sfondo è pieno (#156). */
+  .app[data-reader="pagina"] .reader { background: var(--app-bg); }
   .reader.has-back .reader-bar .back-btn { visibility: visible; }
   .reader-scroll { padding-left: 56px; padding-right: 56px; }
   .reader-cover .thumb { aspect-ratio: 16 / 8; }
