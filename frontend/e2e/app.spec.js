@@ -388,6 +388,10 @@ test("accesso e tre colonne sul computer", async ({ page }) => {
   await page.locator("section[aria-label='Oggi'] .card").first().click();
   await expect(page.locator(".reader.is-open .reader-title")).toBeVisible();
   await expect.poll(async () => (await page.locator(".reader").boundingBox()).x).toBe(0);
+  // Lo sfondo è pieno: l'elenco che sta sotto non si vede attraverso l'articolo (#156).
+  const appBg = await page.locator(".app").evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(appBg).toMatch(/^rgb\(/);
+  await expect(page.locator(".reader")).toHaveCSS("background-color", appBg);
   await page.locator(".reader.is-open").getByRole("button", { name: "Indietro" }).click();
   await expect(page.locator(".reader.is-open")).toHaveCount(0);
   await page.locator("section[aria-label='Oggi'] .card").first().click();
