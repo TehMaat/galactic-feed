@@ -38,7 +38,7 @@ async function tab(page, name) {
 }
 
 async function openTab(page, name) {
-  if ((page.viewportSize()?.width || 0) >= 1100) {
+  if ((page.viewportSize()?.width || 0) >= 1024) {
     const nav = page.locator(".tabbar");
     if (name === "Impostazioni") return nav.locator(".nav-settings").click();
     if (name === "Amministrazione") return nav.locator(".nav-admin").click();
@@ -56,7 +56,7 @@ async function openTab(page, name) {
 // Una sezione delle Impostazioni (#102): sul computer sono tutte nella pagina, su telefono e tablet
 // si apre dal sottomenù. Account si apre dalla scheda in cima al Profilo (#103).
 async function section(page, name) {
-  if ((page.viewportSize()?.width || 0) >= 1100) return;
+  if ((page.viewportSize()?.width || 0) >= 1024) return;
   // Un'altra sezione aperta: «Indietro» riporta al sottomenù.
   // Si aspetta che la pagina sia arrivata: con le animazioni (#104) cambia a transizione partita.
   const head = page.locator("section[aria-label='Impostazioni'] .page-head h2");
@@ -397,6 +397,31 @@ test("accesso e tre colonne sul computer", async ({ page }) => {
   await page.locator("section[aria-label='Oggi'] .card").first().click();
   await page.keyboard.press("Escape");
   await expect(page.locator(".reader.is-open")).toHaveCount(0);
+
+  // Il layout da computer parte da 1024px (#58): in una finestra da portatile con lo schermo
+  // ingrandito (1093px) l'articolo sta accanto all'elenco e la barra in alto ci sta tutta.
+  await tab(page, "Impostazioni");
+  await section(page, "Lettura");
+  const layout = page.locator(SETTINGS).getByRole("group", { name: "Articolo sul computer" });
+  await layout.getByRole("button", { name: "Accanto" }).click();
+  await tab(page, "Oggi");
+  for (const width of [1440, 1280, 1093, 1024]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(page.locator(".dock")).toBeHidden();
+    const me = await page.locator(".tabbar .nav-me").boundingBox();
+    expect(me.x + me.width).toBeLessThanOrEqual(width);
+    expect(await page.locator(".tabbar").evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+    expect((await page.locator(".reader").boundingBox()).x).toBeGreaterThanOrEqual(460);
+  }
+  // Più stretta è il layout da tablet: l'articolo si apre sempre a pagina intera e la scelta non c'è.
+  await page.setViewportSize({ width: 1023, height: 900 });
+  await expect(page.locator(".dock")).toBeVisible();
+  await tab(page, "Impostazioni");
+  await section(page, "Lettura");
+  await expect(page.locator(SETTINGS)).toContainText("Nascondi le notizie lette");
+  await expect(layout).toHaveCount(0);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(layout).toBeVisible();
   // Di nuovo accanto all'elenco, per gli altri test.
   await tab(page, "Impostazioni");
   await section(page, "Lettura");
@@ -1008,7 +1033,7 @@ test("telefono: le barre escono scorrendo giù e rientrano tornando su (#36)", a
   await expect(app).not.toHaveAttribute("data-bars", "hidden");
 
   // Sul tablet le barre sono le stesse del telefono: barra in alto e Dock, che escono scorrendo.
-  await page.setViewportSize({ width: 1024, height: 520 });
+  await page.setViewportSize({ width: 1000, height: 520 });
   await tab(page, "Oggi");
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect(page.locator(".appbar")).toBeVisible();
@@ -1074,7 +1099,7 @@ test("telefono: scorre la pagina, e ogni sezione ricorda dove eri arrivato (#38)
   await expect.poll(scrollY).toBe(0);
 
   // Sul tablet scorre ancora il documento.
-  await page.setViewportSize({ width: 1024, height: 520 });
+  await page.setViewportSize({ width: 1000, height: 520 });
   await page.mouse.move(500, 260);
   await page.mouse.wheel(0, 250);
   await expect.poll(scrollY).toBeGreaterThan(100);

@@ -8,6 +8,7 @@ import { accentVars, applyCustomAccent } from "./color.js";
 import { neighbour } from "./keys.js";
 import { hasNativeAccent, syncSystemBars } from "./native.js";
 import { editionCard, navigate, readerPanel, tabMotion } from "./motion.js";
+import { isWide } from "./scroll.js";
 
 // Le Impostazioni e l'Amministrazione sono pagine come le altre sezioni (non finestre sopra l'app).
 const TABS = {
@@ -198,10 +199,6 @@ export function goHome() {
   ui.tab = "oggi";
   writeLocation(tabChanged);
   ui.homeTick += 1;
-}
-
-export function isWide() {
-  return typeof window !== "undefined" && window.innerWidth >= 1100;
 }
 
 /** Sul computer l'articolo sta nella colonna accanto all'elenco (e resta aperto cambiando sezione)? (#9) */

@@ -89,14 +89,14 @@ html, body { background: var(--app-bg); }
 .dock button .ico { width: 23px; height: 23px; }
 .dock button[aria-current="page"] { background: color-mix(in srgb, var(--surface) 90%, transparent); color: var(--accent); box-shadow: inset 0 1px 0 var(--glass-hl), 0 1px 4px rgba(0, 0, 0, 0.12); }
 
-@media (max-width: 1099.98px) {
+@media (max-width: 1023.98px) {
   .tabbar { display: none; }
   .dock { position: fixed; }
   .app[data-bars="hidden"] .dock { transform: translate(-50%, calc(100% + var(--dock-gap) + 16px)); opacity: 0; }
   .dock { transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease; }
   .view { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); padding-top: calc(var(--appbar-h) + 12px); padding-bottom: calc(var(--dock-h) + var(--dock-gap) + 40px); }
 }
-@media (min-width: 1100px) { .dock { display: none; } }
+@media (min-width: 1024px) { .dock { display: none; } }
 
 /* ---------- Oggi: Edizioni e Notiziario ---------- */
 .oggi-stack { display: grid; gap: 40px; }
@@ -316,8 +316,8 @@ html, body { background: var(--app-bg); }
 .set-row[data-via], .set-block[data-via], .link-row[data-via] { position: relative; padding-bottom: 24px; }
 [data-via]::after { content: attr(data-via); position: absolute; left: 14px; bottom: 6px; font-size: 11.5px; font-weight: 500; color: var(--ink-3); }
 ::highlight(gf-settings) { background-color: color-mix(in srgb, var(--accent) 32%, transparent); color: inherit; }
-@media (max-width: 1099.98px) { .settings-search.nav { display: none; } }
-@media (min-width: 1100px) { .settings-search.main { display: none; } }
+@media (max-width: 1023.98px) { .settings-search.nav { display: none; } }
+@media (min-width: 1024px) { .settings-search.main { display: none; } }
 
 .swatches.one-row { flex-wrap: nowrap; gap: 8px; justify-content: space-between; max-width: 380px; padding: 3px; }
 .swatches.one-row .swatch { width: 28px; height: 28px; flex: none; }
@@ -338,14 +338,14 @@ html, body { background: var(--app-bg); }
 }
 .sheet .set-group { background: var(--glass-bg); }
 
-/* ---------- Tablet (da 700 a 1099px) ---------- */
-@media (min-width: 700px) and (max-width: 1099.98px) {
+/* ---------- Tablet (da 700 a 1023px) ---------- */
+@media (min-width: 700px) and (max-width: 1023.98px) {
   .ed-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .profilo-grid { grid-template-columns: 300px minmax(0, 1fr); align-items: start; }
 }
 
-/* ---------- Computer (da 1100px, #65): barra in vetro, lista a sinistra, lettura a destra ---------- */
-@media (min-width: 1100px) {
+/* ---------- Computer (da 1024px, #65): barra in vetro, lista a sinistra, lettura a destra ---------- */
+@media (min-width: 1024px) {
   .tabbar { background: var(--glass-bg); border-bottom: 1px solid var(--glass-bd); }
   .tabbar .nav-brand { gap: 10px; }
   .tabbar button[aria-current="page"] { background: color-mix(in srgb, var(--surface) 90%, transparent); color: var(--ink); box-shadow: inset 0 0 0 1px var(--glass-bd); }
@@ -437,9 +437,19 @@ html, body { background: var(--app-bg); }
 button.date-pill { cursor: pointer; transition: transform 0.15s, background-color 0.15s; }
 button.date-pill:active { transform: scale(0.96); }
 .tabbar .nav-date { display: none; }
-@media (min-width: 1100px) {
+@media (min-width: 1024px) {
   .tabbar .nav-date { display: flex; margin-left: auto; color: var(--ink-2); font-weight: 500; }
   .tabbar .nav-date + .nav-settings { margin-left: 0; }
+  .tabbar .nav-search { flex: 0 1 260px; min-width: 0; }
+  .tabbar .nav-search span { overflow: hidden; text-overflow: ellipsis; }
+}
+/* La barra in alto deve starci tutta anche nelle finestre strette (#58): prima restano solo le icone
+   di Impostazioni e Amministrazione, poi anche quelle del calendario e dell'app. */
+@media (min-width: 1024px) and (max-width: 1439.98px) {
+  .tabbar .nav-settings span, .tabbar .nav-admin span { display: none; }
+}
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .tabbar .nav-date span, .tabbar .nav-brand > span:last-child { display: none; }
 }
 .cal { display: grid; gap: 10px; padding-bottom: 6px; }
 .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }

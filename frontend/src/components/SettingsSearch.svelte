@@ -5,6 +5,7 @@
   // nella sezione e in alcuni sinonimi. Sul telefono il campo sparisce scorrendo verso il basso e
   // torna appena si risale; sul computer sta fermo nella colonna a sinistra.
   import { tick } from "svelte";
+  import { isWide } from "../lib/scroll.js";
   import { ui } from "../lib/store.svelte.js";
   import { i18n, t, tn } from "../lib/i18n.svelte.js";
   import Icon from "./Icon.svelte";
@@ -197,7 +198,7 @@
   // rimonta questo campo) aprirebbe di nuovo la tastiera.
   $effect(() => {
     if (!ui.settingsFocus || !input) return;
-    const wide = window.matchMedia("(min-width: 1100px)").matches;
+    const wide = isWide();
     if ((place === "nav") !== wide) return;
     ui.settingsFocus = false;
     input.focus();

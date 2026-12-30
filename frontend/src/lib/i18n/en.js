@@ -926,7 +926,7 @@ export default {
   "Articolo sul computer": "Article on the computer",
   "Accanto": "Side by side",
   "Pagina intera": "Full page",
-  "Sul computer l'articolo può stare accanto all'elenco, sempre visibile, oppure aprirsi a pagina intera sopra l'elenco, con più spazio per leggere; «Indietro» o Esc riportano all'elenco. Su telefono e tablet si apre sempre a pagina intera.": "On the computer the article can sit beside the list, always visible, or open full page over the list, with more room to read; «Back» or Esc return to the list. On phone and tablet it always opens full page.",
+  "Sul computer l'articolo può stare accanto all'elenco, sempre visibile, oppure aprirsi a pagina intera sopra l'elenco, con più spazio per leggere; «Indietro» o Esc riportano all'elenco. Nelle finestre strette si apre sempre a pagina intera.": "On the computer the article can sit beside the list, always visible, or open full page over the list, with more room to read; «Back» or Esc return to the list. In narrow windows it always opens full page.",
   "Server": "Server",
   "Controllo delle fonti": "Source check",
   "da 15 min a 24 h": "from 15 min to 24 h",
