@@ -53,6 +53,8 @@ const SOURCES_IT = {
     items: [
       ["Pioggia di meteore stanotte: gli orari migliori per guardarla", "Cielo sereno quasi ovunque, picco dopo mezzanotte.", 1.2, "Astronomia"],
       ["Nuova cometa scoperta da un gruppo di astrofili", "Sarà visibile a occhio nudo a febbraio, se resiste al Sole.", 9, "Astronomia"],
+      // La stessa notizia di «Cronache di Orione»: nell'Edizione si vede «su 2 fonti» (#91).
+      ["Un telescopio sul lato nascosto della Luna: il progetto è pronto", "Antenne in un cratere, lontano dal rumore radio della Terra.", 4, "Luna"],
       ["Il planetario cittadino riapre con una cupola nuova", "Proiezioni in 8K e serate dedicate alle scuole.", 30, "Eventi"],
     ],
   },
@@ -112,6 +114,7 @@ const SOURCES_EN = {
     items: [
       ["Meteor shower tonight: the best times to watch it", "Clear skies almost everywhere, peak after midnight.", 1.2, "Astronomy"],
       ["New comet discovered by a group of amateur astronomers", "It will be visible to the naked eye in February, if it survives the Sun.", 9, "Astronomy"],
+      ["A telescope on the far side of the Moon: the project is ready", "Antennas in a crater, far from the Earth's radio noise.", 4, "Moon"],
       ["The city planetarium reopens with a new dome", "8K projections and evenings for schools.", 30, "Events"],
     ],
   },

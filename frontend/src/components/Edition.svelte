@@ -36,6 +36,8 @@
     }
   }
 
+  // Perché la notizia c'è (#91): su quante fonti era quando l'uscita è stata composta, e se è per te.
+  const why = (a) => [a.sources_count > 1 ? t("su {n} fonti", { n: a.sources_count }) : "", a.match ? t("per te") : ""].filter(Boolean).join(" · ");
   const color = (a) => foldersById()[a.source.folder_id]?.color || "indaco";
   const total = $derived(ed ? (ed.hero ? 1 : 0) + ed.sections.reduce((n, s) => n + s.items.length, 0) : 0);
   const mode = $derived(t(MODES[session.user?.prefs?.ai_mode || "parole"]));
@@ -51,7 +53,7 @@
     <div class="mast-stats">
       <div><b>{ed.stats.sources}</b><span>{t("fonti")}</span></div>
       <div><b>{ed.stats.new}</b><span>{t("nuovi")}</span></div>
-      <div class="is-star"><b>{ed.stats.selected}</b><span>{t("per te")}</span></div>
+      <div class="is-star"><b>{ed.stats.selected}</b><span>{t("scelti")}</span></div>
       <div><b>{ed.stats.hidden}</b><span>{t("nascosti")}</span></div>
     </div>
     <p class="mast-foot">{schedule?.next_at ? t("Prossima {when}", { when: nextRun(schedule.next_at, schedule.timezone) }) : t("Nessuna uscita in programma")} · {t("filtri: {mode}", { mode })}</p>
@@ -63,7 +65,7 @@
       aria-label={a.title} onclick={() => openArticle(a.id)} onkeydown={(e) => key(e, a.id)}>
       <Thumb article={a} color={color(a)} wide />
       <div class="hero-body">
-        <div class="hero-label"><span class="count">{t("In primo piano")}</span></div>
+        <div class="hero-label"><span class="count">{t("In primo piano")}</span>{#if why(a)}<span class="ed-why">{why(a)}</span>{/if}</div>
         <h3 class="hero-title">{a.title}</h3>
         {#if a.excerpt}<p class="excerpt clamp-2">{a.excerpt}</p>{/if}
         <SourceMeta article={a} />
@@ -82,7 +84,7 @@
           aria-label={a.title} onclick={() => openArticle(a.id)} onkeydown={(e) => key(e, a.id)}>
           <div class="row-text">
             <h4 class="row-title clamp-3">{a.title}</h4>
-            <div class="row-foot"><SourceMeta article={a} /></div>
+            <div class="row-foot"><SourceMeta article={a} />{#if why(a)}<span class="ed-why">{why(a)}</span>{/if}</div>
           </div>
           <Thumb article={a} color={color(a)} />
         </article>

@@ -534,6 +534,16 @@ test("Edizione: si accende dalle Impostazioni e si compone", async ({ page }) =>
   await edSheet.getByRole("button", { name: "Orario", exact: true }).click();
   await expect(edSheet.locator(".tag.mono")).toHaveText(["07:30", "21:15"]);
   await expect(edSheet.locator(".preview")).toContainText("con queste regole");
+  // Quali notizie scegliere (#91): si parte dalle più importanti; la scelta resta.
+  const sort = edSheet.getByLabel("Scegli prima");
+  await expect(sort).toHaveValue("important");
+  await expect(edSheet).toContainText("quante delle tue fonti ne parlano");
+  await sort.selectOption("Le più recenti");
+  await expect(edSheet).toContainText("poi le ultime arrivate");
+  await expect(edSheet).toContainText("Regole · nessuna: le notizie per te");
+  await sort.selectOption("Le più importanti");
+  await expect(edSheet).toContainText("quante delle tue fonti ne parlano");
+  await expect(sort).toHaveValue("important");
 
   // La prima la compone il server al giro successivo; qui la chiediamo subito. Si apre come un
   // articolo, sopra Oggi (#64).
@@ -541,6 +551,7 @@ test("Edizione: si accende dalle Impostazioni e si compone", async ({ page }) =>
   const reader = page.locator(".reader.is-open");
   await expect(reader.locator(".masthead .mast-kicker")).toContainText("La mia Edizione");
   await expect(reader.locator(".hero .hero-title")).toHaveText("Perché le prossime missioni lunari puntano tutte al polo sud");
+  await expect(reader.locator(".hero .ed-why")).toHaveText("per te");
   await reader.locator(".hero").click();
   await expect(reader.locator(".reader-title")).toHaveText("Perché le prossime missioni lunari puntano tutte al polo sud");
   // Indietro: dall'articolo all'Edizione, poi a Oggi.

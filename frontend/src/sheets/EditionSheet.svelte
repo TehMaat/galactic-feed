@@ -18,6 +18,7 @@
   const WEEKDAYS = ["lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica"].map((d) => [t(d).charAt(0).toUpperCase(), t(d)]);
   const NTH = [[1, t("Il primo")], [2, t("Il secondo")], [3, t("Il terzo")], [4, t("Il quarto")], [-1, t("L'ultimo")]];
   const PERIODS = [["auto", t("Dall'uscita precedente")], ["day", t("Ultimo giorno")], ["week", t("Ultima settimana")], ["month", t("Ultimo mese")]];
+  const SORTS = [["important", t("Le più importanti")], ["recent", t("Le più recenti")]];
   const SIZES = [5, 10, 20, 30, 50, 80, 100];
 
   $effect(() => {
@@ -57,7 +58,7 @@
       try {
         preview = await api("/edition-configs/preview", {
           method: "POST",
-          body: { rules: c.rules, schedule: c.schedule, max_items: c.max_items, period: c.period },
+          body: { rules: c.rules, schedule: c.schedule, max_items: c.max_items, period: c.period, sort: c.sort },
         });
       } catch {
         preview = null;
@@ -218,7 +219,7 @@
       </div>
 
       <div class="field">
-        <span class="label">{ruleCount ? t("Regole") : t("Regole · nessuna: tutte le notizie, prima quelle per te")}</span>
+        <span class="label">{ruleCount ? t("Regole") : config.sort === "recent" ? t("Regole · nessuna: le notizie per te") : t("Regole · nessuna: le notizie per te e quelle su più fonti")}</span>
         {#if data.tags.length}
           <span class="sublabel">{t("Tag delle fonti")}</span>
           <div class="tags">
@@ -261,6 +262,11 @@
       </div>
 
       <div class="set-group">
+        <div class="set-row"><label for="ed-sort">{t("Scegli prima")}</label>
+          <select class="input" id="ed-sort" value={config.sort} onchange={(e) => save({ sort: e.target.value })}>
+            {#each SORTS as [k, l]}<option value={k}>{l}</option>{/each}
+          </select>
+        </div>
         <div class="set-row"><label for="ed-max">{t("Al massimo")}</label>
           <select class="input" id="ed-max" value={config.max_items} onchange={(e) => save({ max_items: Number(e.target.value) })}>
             {#each SIZES as n}<option value={n}>{n} {t("notizie")}</option>{/each}
@@ -272,6 +278,10 @@
           </select>
         </div>
       </div>
+
+      <p class="hint">{config.sort === "recent"
+        ? t("Prima le notizie per te, poi le ultime arrivate.")
+        : t("Conta soprattutto quante delle tue fonti ne parlano, poi se è per te e se se ne parla a lungo. Dalla stessa fonte ne entra al massimo una su cinque, finché ce ne sono di altre.")}</p>
 
       {#if preview}
         <div class="preview" role="status">
