@@ -132,8 +132,9 @@ class Prefs(BaseModel):
     # Colore scelto con il selettore, quando accent è «custom» (#74).
     accent_custom: str = "#4F8CFF"
     # Un solo font per interfaccia e articoli (#75): galactic (titoli Plus Jakarta Sans, articoli
-    # Newsreader), classico (serif), sistema, inter, leggibile. font_read resta per compatibilità.
-    font: Literal["galactic", "classico", "sistema", "inter", "leggibile"] = "galactic"
+    # Newsreader), classico (serif), lora (titoli e articoli in Lora), sistema, e gli altri uguali
+    # ovunque (#97). font_read resta per compatibilità.
+    font: Literal["galactic", "classico", "lora", "inter", "google", "roboto", "noto", "sistema", "leggibile"] = "galactic"
     font_read: Literal["serif", "sans", "sistema"] = "serif"
     text_size: float = Field(default=1.0, ge=0.85, le=1.3)
     # Sul computer: articolo nella colonna accanto all'elenco o a tutta pagina sopra di esso (#9).

@@ -6,6 +6,21 @@ To upgrade, pull the new image: database changes apply by themselves at start. B
 
 ## [Unreleased]
 
+## [0.30.0] - 2026-12-30
+
+### New
+- **Editions pick the most important news** (#91): every item gets a score based on how many of your sources report it, whether it's for you and how long it stays in the news, instead of just the latest ones. At most one item in five comes from the same source, as long as there are others. Next to each item you see why it's there («in 5 sources», «for you»). In each Edition, **Pick first** switches between **The most important** (default) and **The most recent**, the previous behaviour.
+- **Four more fonts** (#97) in **Settings → Look**: Lora (a serif for headings and articles), Google Sans, Roboto and Noto Sans. They are included in the app and work offline.
+- **The computer layout starts at 1024 px** (#58) instead of 1100: laptops with an enlarged display and windows that aren't full screen now get the top bar and the article next to the list.
+
+### Fixed
+- **Article on the computer** no longer shows up in the settings where it has no effect, on phones, tablets and narrow windows (#58).
+- The top bar fits in windows narrower than 1400 px: before, Administration and the avatar could end up off screen (#58).
+
+### Upgrade notes
+- Your Editions switch to **The most important** by themselves, starting from the next issue. To go back, open the Edition in **Settings → Editions** and choose **Pick first → The most recent**. Editions without rules now also include news reported by several sources, not only the news for you.
+- The example `docker-compose.yml` now uses `:0.30`: if you have `:0.29`, change the number to get the new features (with `:0.29` you only get the fixes of 0.29).
+
 ## [0.29.2] - 2026-12-22
 
 ### Fixed

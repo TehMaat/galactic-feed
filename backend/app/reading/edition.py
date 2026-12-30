@@ -11,9 +11,14 @@ Come si compone un'uscita:
 - si prendono le notizie pubblicate dopo l'uscita precedente della stessa Edizione (con un
   limite che dipende dalla pianificazione: 2 giorni, 8 giorni, 32 giorni), senza quelle
   silenziate e con i doppioni uniti come nel Flusso;
-- senza regole: entrano quelle «per te» (interessi o AI), prima le priorità alte, poi le più
-  recenti; se sono meno di MIN_MATCHES si aggiungono le ultime notizie, una per fonte;
-- con le regole: entrano le notizie che le rispettano, prima quelle «per te», poi le più recenti;
+- senza regole: entrano quelle «per te» (interessi o AI) e, se si scelgono le più importanti,
+  quelle di cui parlano più fonti; se sono meno di MIN_MATCHES si aggiungono le ultime notizie,
+  una per fonte;
+- con le regole: entrano le notizie che le rispettano;
+- «Le più importanti» (sort «important», #91): decide il punteggio di score(), con un limite di
+  notizie per fonte finché ce ne sono di altre; ogni notizia entra una volta sola, anche se i
+  doppioni non sono uniti nel Notiziario. «Le più recenti» («recent»): prima quelle «per te», con
+  le priorità alte in testa, poi le ultime;
 - la prima diventa la notizia in primo piano, le altre si raggruppano per cartella.
 
 Gli orari sono nel fuso dell'utente (Impostazioni), o in quello dell'istanza. Se il server era
@@ -24,6 +29,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import re
 import sqlite3
 
@@ -42,6 +48,8 @@ FILLER_ITEMS = 8
 KEEP_EDITIONS = 60
 DEFAULT_NAME = tk("La mia Edizione")
 RULE_TYPES = ("tags", "folders", "countries", "groups")
+SORTS = ("important", "recent")
+LONG_STORY = 12 * 3600  # una notizia ripresa per più di 12 ore pesa di più
 
 
 
@@ -93,6 +101,7 @@ def load_config(row: sqlite3.Row) -> dict:
         "schedule": sched,
         "max_items": row["max_items"],
         "period": row["period"],
+        "sort": row["sort"],
         "notify": bool(row["notify"]),
         "position": row["position"],
     }
@@ -182,14 +191,21 @@ def user_timezone(ctx, prefs: dict, conn: sqlite3.Connection | None = None) -> s
 def _candidates(conn: sqlite3.Connection, user_id: int, since: int, dedupe: bool, hide_partial: bool = False) -> list[sqlite3.Row]:
     f = ArticleFilter(since=since, dedupe=dedupe, hide_partial=hide_partial)
     cte, params = query.visible_cte(user_id, f)
+    # «cov»: quante fonti dell'utente parlano della notizia nel periodo, e da quando a quando.
+    # Contano anche quelle che danno solo l'estratto, pure se i loro articoli sono nascosti.
     return conn.execute(
-        f"WITH {cte}, {query.ranked_sql(f)}"
+        f"WITH {cte}, {query.ranked_sql(f)},"
+        " cov AS (SELECT a.cluster_id, COUNT(DISTINCT s.id) AS sources, MIN(a.published_at) AS first_at, MAX(a.published_at) AS last_at"
+        " FROM articles a JOIN subscriptions s ON s.feed_id = a.feed_id AND s.user_id = ?"
+        " WHERE a.published_at >= ? AND a.cluster_id IN (SELECT cluster_id FROM vis) GROUP BY a.cluster_id)"
         " SELECT r.id, r.level, r.folder_id, r.published_at, s.id AS sub_id, a.title, a.excerpt, a.categories,"
-        " COALESCE(s.country, fd.country_admin, fd.country) AS country"
+        " COALESCE(s.country, fd.country_admin, fd.country) AS country,"
+        " COALESCE(c.sources, 1) AS sources, COALESCE(c.first_at, r.published_at) AS first_at, COALESCE(c.last_at, r.published_at) AS last_at"
         " FROM ranked r JOIN articles a ON a.id = r.id JOIN feeds fd ON fd.id = a.feed_id"
         " LEFT JOIN subscriptions s ON s.feed_id = a.feed_id AND s.user_id = ?"
+        " LEFT JOIN cov c ON c.cluster_id = r.cluster_id"
         " WHERE r.rn = 1 ORDER BY r.published_at DESC, r.id DESC",
-        [*params, user_id],
+        [*params, user_id, since, user_id],
     ).fetchall()
 
 
@@ -234,18 +250,62 @@ def apply_rules(conn: sqlite3.Connection, user_id: int, rows: list[sqlite3.Row],
     return out
 
 
-def select(rows: list[sqlite3.Row], max_items: int = MAX_ITEMS, restricted: bool = False) -> list[tuple[int, str, object]]:
+def score(row, since: int, ts: int) -> float:
+    """Quanto è importante una notizia (#91).
+
+    Conta soprattutto quante fonti ne parlano; poi se è «per te» e se se ne parla a lungo. Una
+    priorità alta isolata (5) supera una notizia su 2 fonti (4,75) ma non una su 3 (6). L'età toglie
+    al massimo un punto su tutto il periodo, così anche in un'Edizione mensile vince la notizia
+    più ripresa e non l'ultima arrivata.
+    """
+    value = 3 * math.log2(1 + max(1, row["sources"])) + {"alta": 2, "media": 1}.get(row["level"], 0)
+    if row["last_at"] - row["first_at"] > LONG_STORY:
+        value += 1
+    age = (ts - row["last_at"]) / max(1, ts - since)
+    return value - min(1.0, max(0.0, age))
+
+
+def per_source_limit(max_items: int) -> int:
+    """Quante notizie al massimo dalla stessa fonte: una su cinque, almeno 2."""
+    return max(2, math.ceil(max_items / 5))
+
+
+def most_important(rows: list, max_items: int, since: int, ts: int) -> list:
+    """Le notizie con il punteggio più alto, con un limite per fonte finché ce ne sono di altre."""
+    ordered = sorted(rows, key=lambda r: (-score(r, since, ts), -r["published_at"], -r["id"]))
+    limit = per_source_limit(max_items)
+    counts: dict = {}
+    chosen, extra = [], []
+    for r in ordered:
+        n = counts.get(r["sub_id"], 0)
+        if n < limit:
+            counts[r["sub_id"]] = n + 1
+            chosen.append(r)
+        else:
+            extra.append(r)
+    picked = {r["id"] for r in [*chosen[:max_items], *extra[: max(0, max_items - len(chosen))]]}
+    return [r for r in ordered if r["id"] in picked]
+
+
+def select(
+    rows: list, max_items: int = MAX_ITEMS, restricted: bool = False, sort: str = "recent", since: int = 0, ts: int | None = None
+) -> list[tuple[int, str, object]]:
     """Sceglie le notizie: [(id, tipo, cartella)], la prima va in primo piano.
 
-    tipo: «match» (per te), «rule» (rispetta le regole dell'Edizione), «fonti» (aggiunta
-    quando quelle per te sono poche).
+    tipo: «match» (per te), «rule» (rispetta le regole dell'Edizione), «top» (senza regole, su più
+    fonti), «fonti» (aggiunta quando quelle scelte sono poche).
     """
     level_rank = {"alta": 0, "media": 1}
+    important = sort == "important"
+    pool = rows if restricted else [r for r in rows if r["level"] or (important and r["sources"] > 1)]
+    if important:
+        ordered = most_important(pool, max_items, since, ts or now())
+    else:
+        ordered = sorted(pool, key=lambda r: (level_rank.get(r["level"], 2), -r["published_at"]))
+    other = "rule" if restricted else "top"
+    chosen = [(r["id"], "match" if r["level"] else other, r["folder_id"]) for r in ordered[:max_items]]
     if restricted:
-        ordered = sorted(rows, key=lambda r: (level_rank.get(r["level"], 2), -r["published_at"]))
-        return [(r["id"], "match" if r["level"] else "rule", r["folder_id"]) for r in ordered[:max_items]]
-    matches = sorted((r for r in rows if r["level"]), key=lambda r: (level_rank[r["level"]], -r["published_at"]))
-    chosen = [(r["id"], "match", r["folder_id"]) for r in matches[:max_items]]
+        return chosen
     if len(chosen) < MIN_MATCHES:
         taken = {c[0] for c in chosen}
         seen_sources: set = set()
@@ -276,8 +336,10 @@ def preview(
     """Quante notizie avrebbe l'Edizione con queste regole, adesso (per l'anteprima nelle Impostazioni)."""
     ts = ts or now()
     first, _ = schedule.window_seconds(config["schedule"], config["period"])
-    rows = apply_rules(conn, user_id, _candidates(conn, user_id, ts - first, dedupe, hide_partial), config["rules"])
-    chosen = select(rows, config["max_items"], has_rules(config["rules"]))
+    sort = config["sort"]
+    rows = _candidates(conn, user_id, ts - first, dedupe or sort == "important", hide_partial)
+    rows = apply_rules(conn, user_id, rows, config["rules"])
+    chosen = select(rows, config["max_items"], has_rules(config["rules"]), sort, ts - first, ts)
     return {"available": len(rows), "selected": len(chosen), "hours": first // 3600}
 
 
@@ -289,15 +351,18 @@ def compose(
     ts = ts or now()
     since = window(conn, config, ts)
     restricted = has_rules(config["rules"])
+    sort = config["sort"]
+    dedupe = dedupe or sort == "important"
     all_rows = _candidates(conn, user_id, since, dedupe, hide_partial)
     rows = apply_rules(conn, user_id, all_rows, config["rules"])
-    chosen = select(rows, config["max_items"], restricted)
+    chosen = select(rows, config["max_items"], restricted, sort, since, ts)
+    coverage = {r["id"]: r["sources"] for r in rows}
     hidden = query.count(conn, user_id, ArticleFilter(since=since, dedupe=dedupe, hide_partial=hide_partial), muted=True)
     sources = conn.execute("SELECT COUNT(*) FROM subscriptions WHERE user_id = ?", (user_id,)).fetchone()[0]
     stats = {
         "sources": sources,
         "new": len(rows),
-        "selected": sum(1 for c in chosen if c[1] in ("match", "rule")),
+        "selected": sum(1 for c in chosen if c[1] != "fonti"),
         "hidden": hidden,
     }
     with conn:
@@ -313,14 +378,16 @@ def compose(
         edition_id = cur.lastrowid
         items = []
         for pos, (article_id, kind, folder_id) in enumerate(chosen):
-            if pos == 0 and kind in ("match", "rule"):
+            if pos == 0 and kind != "fonti":
                 section = "hero"
             elif kind == "fonti":
                 section = "fonti"
             else:
                 section = str(folder_id) if folder_id is not None else "none"
-            items.append((edition_id, article_id, pos, section))
-        conn.executemany("INSERT INTO edition_items (edition_id, article_id, position, section) VALUES (?, ?, ?, ?)", items)
+            items.append((edition_id, article_id, pos, section, coverage[article_id]))
+        conn.executemany(
+            "INSERT INTO edition_items (edition_id, article_id, position, section, sources) VALUES (?, ?, ?, ?, ?)", items
+        )
         # Si tengono le ultime KEEP_EDITIONS uscite di ogni Edizione.
         conn.execute(
             "DELETE FROM editions WHERE config_id = ? AND id NOT IN"

@@ -5,6 +5,7 @@
   import Icon from "../components/Icon.svelte";
   import SourceIcon from "../components/SourceIcon.svelte";
   import { tallyText } from "../lib/filters.js";
+  import { isWide } from "../lib/scroll.js";
   import { sourceColor } from "../lib/format.js";
   import { addOutlet, changeFilter, data, foldersById, loadSearch, search, switchTab, toast } from "../lib/store.svelte.js";
 
@@ -15,7 +16,7 @@
 
   // Aprendo Cerca il cursore va nel campo (non sul telefono, dove aprirebbe subito la tastiera).
   $effect(() => {
-    if (active && input && window.matchMedia("(min-width: 1100px)").matches) input.focus({ preventScroll: true });
+    if (active && input && isWide()) input.focus({ preventScroll: true });
   });
 
   function onInput(e) {

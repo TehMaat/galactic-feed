@@ -11,6 +11,12 @@ import "@fontsource-variable/inter/wght.css";
 import "@fontsource-variable/plus-jakarta-sans/wght.css";
 import "@fontsource/atkinson-hyperlegible/400.css";
 import "@fontsource/atkinson-hyperlegible/700.css";
+// Altri preset (#97): Lora per titoli e articoli; Google Sans, Roboto e Noto Sans ovunque.
+import "@fontsource-variable/lora/wght.css";
+import "@fontsource-variable/lora/wght-italic.css";
+import "@fontsource-variable/google-sans-flex/wght.css";
+import "@fontsource-variable/roboto-flex/wght.css";
+import "@fontsource-variable/noto-sans/wght.css";
 import "@fontsource/jetbrains-mono/500.css";
 import "./styles/base.css";
 import "./styles/app.css";

@@ -146,7 +146,11 @@ export const LIGHT_STYLES = [
 export const FONTS = [
   ["galactic", "Galactic", '"Plus Jakarta Sans Variable", var(--font-system)'],
   ["classico", tk("Classico"), "var(--font-serif)"],
+  ["lora", "Lora", '"Lora Variable", var(--font-serif)'],
   ["inter", "Inter", '"Inter Variable", var(--font-system)'],
+  ["google", "Google Sans", '"Google Sans Flex Variable", var(--font-system)'],
+  ["roboto", "Roboto", '"Roboto Flex Variable", var(--font-system)'],
+  ["noto", "Noto Sans", '"Noto Sans Variable", var(--font-system)'],
   ["sistema", tk("Sistema"), "var(--font-system)"],
   ["leggibile", tk("Alta leggibilità"), '"Atkinson Hyperlegible", var(--font-system)'],
 ];

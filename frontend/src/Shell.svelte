@@ -261,11 +261,11 @@
     <button type="button" class="nav-date" aria-label={t("{date}: apri il calendario", { date: todayLabel })} onclick={() => openSheet("calendar")}>
       <Icon name="calendar" /><span>{todayLabel}</span>
     </button>
-    <button type="button" class="nav-settings" aria-current={ui.tab === "impostazioni" ? "page" : undefined} onclick={() => goPage("impostazioni")}>
+    <button type="button" class="nav-settings" aria-label={t("Impostazioni")} title={t("Impostazioni")} aria-current={ui.tab === "impostazioni" ? "page" : undefined} onclick={() => goPage("impostazioni")}>
       <Icon name="sliders" /><span>{t("Impostazioni")}</span>
     </button>
     {#if session.user?.is_admin}
-      <button type="button" class="nav-admin" aria-current={ui.tab === "amministrazione" ? "page" : undefined} onclick={() => goPage("amministrazione")}>
+      <button type="button" class="nav-admin" aria-label={t("Amministrazione")} title={t("Amministrazione")} aria-current={ui.tab === "amministrazione" ? "page" : undefined} onclick={() => goPage("amministrazione")}>
         <Icon name="shield" /><span>{t("Amministrazione")}</span>
       </button>
     {/if}

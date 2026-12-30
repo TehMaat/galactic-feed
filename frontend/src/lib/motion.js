@@ -8,12 +8,12 @@
 // sezioni allo stesso livello, come le schede della Dock), "zoom-in"/"zoom-out" (un'Edizione che si
 // apre dalla sua scheda e ci torna). Con «Riduci movimento» resta solo la dissolvenza.
 import { flushSync } from "svelte";
+import { isWide } from "./scroll.js";
 
 const ZOOM = "gf-zoom";
 let running = null;
 
 const matches = (query) => typeof window !== "undefined" && window.matchMedia(query).matches;
-export const isWideScreen = () => matches("(min-width: 1100px)");
 
 // Su telefono e tablet queste sezioni si aprono dal Profilo, con «Indietro» per tornarci.
 const PROFILE_CHILDREN = new Set(["impostazioni", "amministrazione", "fonti", "interessi", "salvati"]);
@@ -24,7 +24,7 @@ export function tabMotion(from, to) {
   // La giornata del calendario (#129) è una pagina più dentro, da qualunque sezione.
   if (to === "giorno") return "push";
   if (from === "giorno") return "pop";
-  if (isWideScreen()) return "fade";
+  if (isWide()) return "fade";
   if (from === "profilo" && PROFILE_CHILDREN.has(to)) return "push";
   if (PROFILE_CHILDREN.has(from) && to === "profilo") return "pop";
   return "fade";

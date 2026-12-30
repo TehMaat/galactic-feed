@@ -5,6 +5,7 @@
   // (utenti, accesso, AI, archivio…) sono nel pannello Amministrazione (Admin.svelte).
   import { tick } from "svelte";
   import { navigate } from "../lib/motion.js";
+  import { WIDE_QUERY } from "../lib/scroll.js";
   import Avatar from "../components/Avatar.svelte";
   import Icon from "../components/Icon.svelte";
   import Page from "../components/Page.svelte";
@@ -70,9 +71,9 @@
   const SECTION_TITLES = { account: t("Account"), ...Object.fromEntries(NAV.map(([k, , label]) => [k, label])) };
   let section = $state("edizioni");
 
-  // Su telefono e tablet (sotto i 1100px) si vede una sezione per volta: «focus» è quella aperta,
+  // Su telefono e tablet (sotto i 1024px) si vede una sezione per volta: «focus» è quella aperta,
   // null il sottomenù. Cercando si vedono tutte le voci che corrispondono, come sul computer.
-  const wideQuery = typeof window !== "undefined" ? window.matchMedia("(min-width: 1100px)") : null;
+  const wideQuery = typeof window !== "undefined" ? window.matchMedia(WIDE_QUERY) : null;
   let wide = $state(wideQuery?.matches ?? true);
   wideQuery?.addEventListener("change", (e) => (wide = e.matches));
   let focus = $state(null);
@@ -515,7 +516,7 @@
       <p hidden={!shows("aspetto")} class="set-note">
         {accent === "system"
           ? SYSTEM_NOTES[systemAccent]
-          : t("Lingua, tema, colore, font e dimensione del testo valgono su tutti i tuoi dispositivi. La variante «Scuro» vale con il tema Scuro e con Auto quando il dispositivo è in modo scuro; «Nero» spegne i pixel degli schermi OLED. L'ultimo pallino dei colori apre il selettore: l'app adatta il colore scelto perché si legga in chiaro e in scuro. «Galactic» usa Plus Jakarta Sans per i titoli, Inter per il resto e Newsreader per gli articoli; «Classico» un serif per titoli e articoli; «Sistema» il font del dispositivo ovunque. Sui telefoni Android il browser usa Roboto: i font scelti nelle impostazioni del telefono non arrivano alle app web.")}
+          : t("Lingua, tema, colore, font e dimensione del testo valgono su tutti i tuoi dispositivi. La variante «Scuro» vale con il tema Scuro e con Auto quando il dispositivo è in modo scuro; «Nero» spegne i pixel degli schermi OLED. L'ultimo pallino dei colori apre il selettore: l'app adatta il colore scelto perché si legga in chiaro e in scuro. «Galactic» usa Plus Jakarta Sans per i titoli, Inter per il resto e Newsreader per gli articoli; «Classico» e «Lora» un serif per titoli e articoli; «Sistema» il font del dispositivo, gli altri lo stesso font ovunque. Sui telefoni Android «Sistema» è sempre Roboto, perché i font scelti nelle impostazioni del telefono non arrivano alle app web: prova «Google Sans» o «Noto Sans».")}
       </p>
 
       <div hidden={!shows("lettura")} class="set-label" id="set-lettura">{t("Lettura")}</div>
@@ -542,16 +543,19 @@
         </div>
       </div>
       <p hidden={!shows("lettura")} class="set-note">{t("Alcuni siti mettono nel feed solo un estratto e non lasciano leggere qui il resto. Con questa opzione i loro articoli non compaiono nel Notiziario, nelle Edizioni e nelle notifiche. Gli articoli salvati restano visibili e quelli appena arrivati si vedono subito, mentre il server prova a scaricare il testo completo.")}</p>
-      <div hidden={!shows("lettura")} class="set-group">
-        <div class="set-row"><span>{t("Articolo sul computer")}</span>
-          <div use:glide class="segmented" style="--cols:2" role="group" aria-label={t("Articolo sul computer")}>
-            {#each [["colonne", t("Accanto")], ["pagina", t("Pagina intera")]] as [k, l]}
-              <button type="button" aria-pressed={(me.prefs.reader_layout || "colonne") === k} onclick={() => savePrefs({ reader_layout: k })}>{l}</button>
-            {/each}
+      <!-- Vale solo con il layout da computer: altrove l'articolo si apre sempre a pagina intera (#58). -->
+      {#if wide}
+        <div hidden={!shows("lettura")} class="set-group">
+          <div class="set-row"><span>{t("Articolo sul computer")}</span>
+            <div use:glide class="segmented" style="--cols:2" role="group" aria-label={t("Articolo sul computer")}>
+              {#each [["colonne", t("Accanto")], ["pagina", t("Pagina intera")]] as [k, l]}
+                <button type="button" aria-pressed={(me.prefs.reader_layout || "colonne") === k} onclick={() => savePrefs({ reader_layout: k })}>{l}</button>
+              {/each}
+            </div>
           </div>
         </div>
-      </div>
-      <p hidden={!shows("lettura")} class="set-note">{t("Sul computer l'articolo può stare accanto all'elenco, sempre visibile, oppure aprirsi a pagina intera sopra l'elenco, con più spazio per leggere; «Indietro» o Esc riportano all'elenco. Su telefono e tablet si apre sempre a pagina intera.")}</p>
+        <p hidden={!shows("lettura")} class="set-note">{t("Sul computer l'articolo può stare accanto all'elenco, sempre visibile, oppure aprirsi a pagina intera sopra l'elenco, con più spazio per leggere; «Indietro» o Esc riportano all'elenco. Nelle finestre strette si apre sempre a pagina intera.")}</p>
+      {/if}
 
       <div hidden={!shows("server")} class="set-label" id="set-server">{t("Server")}</div>
       <div hidden={!shows("server")} class="set-group">

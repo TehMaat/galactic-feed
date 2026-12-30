@@ -13,13 +13,15 @@ Sono tutte facoltative e si accendono dalle Impostazioni. Senza nessuna delle tr
 Un'Edizione è una selezione di notizie in stile giornale, composta dal server agli orari che scegli. In **Oggi**, in alto, c'è l'ultima uscita di ogni Edizione accesa, con quante notizie ha; si apre con un tocco, come un articolo. Sotto c'è il Notiziario.
 
 <p align="center">
-  <img src="../img/screenshot/it/edizione-telefono-light.webp" width="300" alt="L'Edizione «Il Mattino» aperta sul telefono: fonti, notizie nuove, per te, e la notizia in primo piano">
+  <img src="../img/screenshot/it/edizione-telefono-light.webp" width="300" alt="L'Edizione «Il Mattino» aperta sul telefono: fonti, notizie nuove, scelte, e la notizia in primo piano">
 </p>
 
 In **Impostazioni → Edizioni** crei una o più Edizioni, ognuna con nome, regole e uscite proprie:
 
 - **Quando**: ogni giorno, in alcuni giorni della settimana (per esempio il lunedì) o una volta al mese (il giorno 1, l'ultimo giorno, il primo lunedì…), a uno o più orari, nel tuo fuso orario.
-- **Cosa**: senza regole, le notizie per te. Con le regole (tag delle fonti, cartelle, nazioni, gruppi di parole) solo quelle che le rispettano: per esempio «Politica · Italia» con #Politica e Italia, o «Videogiochi» del venerdì con il gruppo Videogiochi.
+- **Cosa**: senza regole, le notizie per te e quelle di cui parlano più fonti. Con le regole (tag delle fonti, cartelle, nazioni, gruppi di parole) solo quelle che le rispettano: per esempio «Politica · Italia» con #Politica e Italia, o «Videogiochi» del venerdì con il gruppo Videogiochi.
+- **Scegli prima**: **Le più importanti** (predefinito) o **Le più recenti**. Con la prima ogni notizia ha un punteggio: conta soprattutto quante delle tue fonti ne parlano, poi se è per te (di più con priorità alta) e se se ne parla da più di 12 ore; a parità, la più recente. Dalla stessa fonte ne entra al massimo una su cinque, finché ce ne sono di altre, e una notizia ripresa da più fonti entra una volta sola. Con la seconda entrano prima le notizie per te (solo quelle, senza regole), poi le ultime arrivate.
+- Accanto a ogni notizia dell'uscita c'è il motivo: «su 5 fonti», «per te».
 - L'anteprima dice quante notizie avrebbe adesso; il numero massimo e il periodo coperto si scelgono per ogni Edizione.
 - **Componi adesso** prepara subito un'uscita con le notizie arrivate dall'ultima.
 

@@ -389,13 +389,31 @@
    sistema: il font del dispositivo anche per i titoli (San Francisco su iPhone e Mac, Segoe UI su
    Windows, il font scelto in Linux e ChromeOS). Su Android i browser usano Roboto: i font del
    produttore o scelti nelle impostazioni del telefono non arrivano alle pagine web.
-   inter e leggibile (Atkinson Hyperlegible): inclusi nell'app, funzionano anche offline. */
+   lora: come classico, con Lora al posto di Newsreader. inter, google (Google Sans Flex), roboto
+   (Roboto Flex), noto (Noto Sans) e leggibile (Atkinson Hyperlegible): lo stesso font ovunque.
+   Tutti tranne sistema sono inclusi nell'app e funzionano anche offline (#97). */
 :root[data-font="classico"] { --font-display: var(--font-serif); }
 :root[data-font="sistema"] { --font-ui: var(--font-system); --font-display: var(--font-system); --font-read: var(--font-system); }
 :root[data-font="inter"] {
   --font-ui: "Inter Variable", "Inter", var(--font-system);
   --font-display: "Inter Variable", "Inter", var(--font-system);
   --font-read: "Inter Variable", "Inter", var(--font-system);
+}
+:root[data-font="lora"] { --font-display: "Lora Variable", var(--font-serif); --font-read: "Lora Variable", var(--font-serif); }
+:root[data-font="google"] {
+  --font-ui: "Google Sans Flex Variable", var(--font-system);
+  --font-display: "Google Sans Flex Variable", var(--font-system);
+  --font-read: "Google Sans Flex Variable", var(--font-system);
+}
+:root[data-font="roboto"] {
+  --font-ui: "Roboto Flex Variable", var(--font-system);
+  --font-display: "Roboto Flex Variable", var(--font-system);
+  --font-read: "Roboto Flex Variable", var(--font-system);
+}
+:root[data-font="noto"] {
+  --font-ui: "Noto Sans Variable", var(--font-system);
+  --font-display: "Noto Sans Variable", var(--font-system);
+  --font-read: "Noto Sans Variable", var(--font-system);
 }
 :root[data-font="leggibile"] {
   --font-ui: "Atkinson Hyperlegible", var(--font-system);

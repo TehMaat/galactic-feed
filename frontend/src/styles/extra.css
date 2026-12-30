@@ -339,12 +339,12 @@ a.oidc-btn { text-decoration: none; }
 .advanced summary { cursor: pointer; padding: 10px 0; font-size: 14px; font-weight: 650; color: var(--ink-2); }
 .advanced .set-group { margin-bottom: 8px; }
 .set-label[id] { scroll-margin-top: 16px; }
-@media (max-width: 1099.98px) {
+@media (max-width: 1023.98px) {
   /* Su telefono e tablet scorre il documento (#38): la barra in alto, fissa, coprirebbe il titolo. */
   .set-label[id] { scroll-margin-top: calc(var(--appbar-h) + 12px); }
 }
 
-@media (min-width: 1100px) {
+@media (min-width: 1024px) {
   .app[data-tab="impostazioni"] .views, .app[data-tab="amministrazione"] .views { right: 0; width: auto; border-right: 0; }
   .app[data-tab="impostazioni"] .reader, .app[data-tab="amministrazione"] .reader { display: none; }
   .page-view { padding-left: 40px; padding-right: 40px; }
@@ -382,7 +382,7 @@ a.oidc-btn { text-decoration: none; }
   transform: translateY(-50%);
   animation: fade-in 0.15s ease both;
 }
-@media (max-width: 1099.98px) {
+@media (max-width: 1023.98px) {
   /* Su telefono e tablet scorre il documento (#38): la conferma resta al centro dello schermo. */
   .confirm-scrim, .confirm { position: fixed; }
 }
@@ -405,6 +405,7 @@ a.oidc-btn { text-decoration: none; }
 .theme-preview { position: relative; width: 100%; height: 44px; border-radius: 10px; background: var(--ts-bg); box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.25); overflow: hidden; }
 .theme-preview i:first-child { position: absolute; left: 8px; right: 8px; top: 8px; height: 22px; border-radius: 6px; background: var(--ts-card); }
 .theme-preview i:last-child { position: absolute; left: 14px; width: 40%; top: 15px; height: 4px; border-radius: 2px; background: var(--ts-ink); opacity: 0.8; }
+.ed-why { flex: none; font-size: 12.5px; font-weight: 600; color: var(--accent); }
 .edition-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 4px 0 12px; }
 
 /* ---------- Swipe in Oggi tra Edizione e Flusso (#29) ----------
@@ -420,8 +421,8 @@ a.oidc-btn { text-decoration: none; }
 .mode-pane[data-enter="left"] { animation: mode-from-left 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @keyframes mode-from-right { from { opacity: 0.2; transform: translate3d(45%, 0, 0); } }
 @keyframes mode-from-left { from { opacity: 0.2; transform: translate3d(-45%, 0, 0); } }
-@media (min-width: 1100px) {
-  /* Il contenuto che segue il dito non deve allargare la sezione (sotto i 1100px scorre il
+@media (min-width: 1024px) {
+  /* Il contenuto che segue il dito non deve allargare la sezione (sotto i 1024px scorre il
      documento e ci pensa .app con overflow-x: clip). */
   .oggi-view { overflow-x: hidden; }
 }
@@ -455,12 +456,12 @@ a.oidc-btn { text-decoration: none; }
 .update-bar .icon-btn { flex: none; width: 34px; height: 34px; color: inherit; }
 .update-bar .icon-btn:hover { background: color-mix(in srgb, var(--app-bg) 16%, transparent); }
 .toast.above-update { bottom: calc(var(--tabbar-h) + 72px); }
-@media (max-width: 1099.98px) {
+@media (max-width: 1023.98px) {
   .update-bar { position: fixed; transition: bottom 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
   .app[data-bars="hidden"] .update-bar { bottom: calc(var(--dock-gap) + 8px); }
   .app[data-bars="hidden"] .toast.above-update { bottom: calc(var(--dock-gap) + 64px); }
 }
-@media (min-width: 1100px) {
+@media (min-width: 1024px) {
   .update-bar { bottom: 24px; }
   .toast.above-update { bottom: 80px; }
 }
@@ -469,17 +470,17 @@ a.oidc-btn { text-decoration: none; }
    Su telefono e tablet la Dock ha Oggi, Interessi e Salvati; Fonti si apre dalle Impostazioni,
    con «Impostazioni» per tornare indietro. Sul computer Fonti resta nella barra in alto. */
 .fonti-back { margin: 8px 0 -4px; }
-@media (max-width: 1099.98px) {
+@media (max-width: 1023.98px) {
   .tabbar .nav-wide-only { display: none; }
 }
-@media (min-width: 1100px) {
+@media (min-width: 1024px) {
   .compact-only { display: none !important; }
 }
 
 /* ---------- Computer: articolo a pagina intera (#9) ----------
    Con «Pagina intera» in Impostazioni → Lettura l'elenco usa tutta la larghezza e l'articolo
    scorre sopra di esso, come su telefono e tablet; «Indietro» o Esc riportano all'elenco. */
-@media (min-width: 1100px) {
+@media (min-width: 1024px) {
   .app[data-reader="pagina"] .views { right: 0; width: auto; border-right: 0; }
   .app[data-reader="pagina"] .view { padding-left: 40px; padding-right: 40px; }
   .app[data-reader="pagina"] .view > * { max-width: 960px; }
@@ -500,7 +501,7 @@ a.oidc-btn { text-decoration: none; }
    un piccolo rimbalzo, quando cambi sezione. Solo su telefono e tablet; sul computer la barra in
    alto ha già lo sfondo sulla sezione attiva. */
 .tab-pill { display: none; }
-@media (max-width: 1099.98px) {
+@media (max-width: 1023.98px) {
   .tabbar button { z-index: 1; }
   .tab-pill {
     position: absolute;

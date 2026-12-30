@@ -13,13 +13,15 @@ They are all optional and are turned on from the Settings. Without any of the th
 An Edition is a newspaper-style selection of news, put together by the server at the times you choose. In **Today**, at the top, there is the latest issue of each Edition that's on, with how many news items it has; it opens with a tap, like an article. Below it is the News feed.
 
 <p align="center">
-  <img src="../img/screenshot/en/edizione-telefono-light.webp" width="300" alt="The «The Morning» Edition open on the phone: sources, new items, for you, and the top story">
+  <img src="../img/screenshot/en/edizione-telefono-light.webp" width="300" alt="The «The Morning» Edition open on the phone: sources, new items, picked, and the top story">
 </p>
 
 In **Settings → Editions** you create one or more Editions, each with its own name, rules and issues:
 
 - **When**: every day, on some days of the week (for example on Monday) or once a month (on the 1st, on the last day, on the first Monday…), at one or more times, in your time zone.
-- **What**: without rules, the news for you. With rules (source tags, folders, countries, word groups) only the items that match them: for example «Politica · Italia» with #Politica and Italy, or a Friday «Videogiochi» with the Videogames group.
+- **What**: without rules, the news for you and what several sources report. With rules (source tags, folders, countries, word groups) only the items that match them: for example «Politica · Italia» with #Politica and Italy, or a Friday «Videogiochi» with the Videogames group.
+- **Pick first**: **The most important** (default) or **The most recent**. With the first, every item gets a score: what counts most is how many of your sources report it, then whether it's for you (more with high priority) and whether it has been in the news for over 12 hours; on a tie, the most recent. At most one in five comes from the same source, as long as there are others, and a story reported by several sources enters only once. With the second, the news for you comes first (only that, without rules), then the latest.
+- Next to each item of the issue is the reason: «in 5 sources», «for you».
 - The preview says how many items it would have now; the maximum number and the period covered are chosen for each Edition.
 - **Put together now** prepares an issue right away with the items that arrived since the last one.
 

@@ -1,8 +1,8 @@
 /* Galactic Feed · componenti, presi dal mockup (mockup/css/app.css).
    Le differenze sono solo nell'involucro .app, che qui occupa tutto lo schermo: dove il mockup
    usa container query «app», qui bastano le media query.
-   Tre layout: telefono (sotto i 700px) e tablet (da 700 a 1099px) hanno la barra in alto, la
-   Dock in basso e le barre a scomparsa, e scorre il documento; il computer (da 1100px) ha la
+   Tre layout: telefono (sotto i 700px) e tablet (da 700 a 1023px) hanno la barra in alto, la
+   Dock in basso e le barre a scomparsa, e scorre il documento; il computer (da 1024px) ha la
    barra di navigazione in alto, la lista e il lettore affiancati. */
 /* ---------- App shell ---------- */
 .app {
@@ -772,11 +772,11 @@ a.wordmark:active { opacity: 0.7; }
 
 /* ---------- Telefono e tablet: scorre il documento (#38) ----------
    Nel browser la barra degli indirizzi si riduce solo se scorre la pagina, non un elemento
-   interno. Sotto i 1100px quindi la sezione visibile sta nel flusso e scorre il documento; barre,
+   interno. Sotto i 1024px quindi la sezione visibile sta nel flusso e scorre il documento; barre,
    lettore, schede e avvisi sono fissi rispetto allo schermo. Niente overflow: clip, che
    bloccherebbe lo scorrimento. La posizione di ogni sezione e il blocco con il lettore aperto
    (html.gf-lock) li gestisce Shell.svelte. Il limite è lo stesso di COMPACT_QUERY (lib/scroll.js). */
-@media (max-width: 1099.98px) {
+@media (max-width: 1023.98px) {
   /* contain: niente «tira giù per aggiornare» del browser (c'è il pulsante Aggiorna), ma il
      rimbalzo resta. */
   html { height: auto; overscroll-behavior-y: contain; scrollbar-width: none; }
@@ -796,7 +796,7 @@ a.wordmark:active { opacity: 0.7; }
 }
 
 /* ---------- Telefono e tablet: barre a scomparsa (#36) ---------- */
-@media (max-width: 1099.98px) {
+@media (max-width: 1023.98px) {
   /* Entrata: parte veloce e rallenta, la dissolvenza è all'inizio. L'uscita (sotto) è lo stesso
      movimento all'indietro: parte piano, accelera e svanisce alla fine. Le curve dell'uscita sono
      quelle dell'entrata invertite: (x1, y1, x2, y2) → (1-x2, 1-y2, 1-x1, 1-y1). */
@@ -869,14 +869,14 @@ a.wordmark:active { opacity: 0.7; }
   .grabber { display: none; }
 }
 
-/* ---------- Tablet (da 700 a 1099px): come sul telefono, con barra in alto e Dock ---------- */
-@media (min-width: 700px) and (max-width: 1099.98px) {
+/* ---------- Tablet (da 700 a 1023px): come sul telefono, con barra in alto e Dock ---------- */
+@media (min-width: 700px) and (max-width: 1023.98px) {
   .appbar { padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
   .tabbar { left: 24px; right: 24px; max-width: 380px; }
 }
 
-/* ---------- Computer (da 1100px): barra in alto, lista e lettura affiancate ---------- */
-@media (min-width: 1100px) {
+/* ---------- Computer (da 1024px): barra in alto, lista e lettura affiancate ---------- */
+@media (min-width: 1024px) {
   .views, .reader, .sheet, .toast {
     --top-inset: max(14px, env(safe-area-inset-top, 0px));
     --bottom-inset: max(14px, env(safe-area-inset-bottom, 0px));

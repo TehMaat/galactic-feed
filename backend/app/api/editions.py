@@ -72,6 +72,8 @@ class ConfigBody(BaseModel):
     schedule: dict | None = None
     max_items: int | None = Field(default=None, ge=5, le=100)
     period: Literal["auto", "day", "week", "month"] | None = None
+    # Quali notizie scegliere (#91): le più importanti o le più recenti.
+    sort: Literal["important", "recent"] | None = None
     notify: bool | None = None
 
     @field_validator("name")
@@ -118,7 +120,7 @@ def config_payload(conn: sqlite3.Connection, config: dict, tz: str) -> dict:
         "SELECT id, created_at FROM editions WHERE config_id = ? ORDER BY created_at DESC LIMIT 1", (config["id"],)
     ).fetchone()
     return {
-        **{k: config[k] for k in ("id", "name", "active", "rules", "schedule", "max_items", "period", "notify", "position")},
+        **{k: config[k] for k in ("id", "name", "active", "rules", "schedule", "max_items", "period", "sort", "notify", "position")},
         "name": edition.display_name(config["name"]),
         "description": schedule.describe(config["schedule"]),
         "next": [{"at": iso(t), "time": slot} for t, slot in upcoming],
@@ -158,11 +160,12 @@ def create_config(
     position = max((c["position"] for c in configs), default=-1) + 1
     with conn:
         conn.execute(
-            "INSERT INTO edition_configs (user_id, name, active, rules, schedule, max_items, period, notify, position, created_at)"
-            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO edition_configs (user_id, name, active, rules, schedule, max_items, period, sort, notify, position, created_at)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (
                 user.id, name, int(body.active if body.active is not None else True), json.dumps(rules), json.dumps(sched),
-                body.max_items or edition.MAX_ITEMS, body.period or "auto", int(body.notify if body.notify is not None else True),
+                body.max_items or edition.MAX_ITEMS, body.period or "auto", body.sort or "important",
+                int(body.notify if body.notify is not None else True),
                 position, now(),
             ),
         )
@@ -179,7 +182,7 @@ def update_config(
     rules = _check_rules(conn, user.id, body.rules) if body.rules is not None else config["rules"]
     with conn:
         conn.execute(
-            "UPDATE edition_configs SET name = ?, active = ?, rules = ?, schedule = ?, max_items = ?, period = ?, notify = ?"
+            "UPDATE edition_configs SET name = ?, active = ?, rules = ?, schedule = ?, max_items = ?, period = ?, sort = ?, notify = ?"
             " WHERE id = ?",
             (
                 body.name or config["name"],
@@ -188,6 +191,7 @@ def update_config(
                 json.dumps(body.schedule or config["schedule"]),
                 body.max_items or config["max_items"],
                 body.period or config["period"],
+                body.sort or config["sort"],
                 int(config["notify"] if body.notify is None else body.notify),
                 config_id,
             ),
@@ -203,7 +207,7 @@ def duplicate_config(
     config = _get_config(conn, user.id, config_id)
     body = ConfigBody(
         name=f"{config['name']} (copia)"[:40], active=False, rules=Rules(**config["rules"]), schedule=config["schedule"],
-        max_items=config["max_items"], period=config["period"], notify=config["notify"],
+        max_items=config["max_items"], period=config["period"], sort=config["sort"], notify=config["notify"],
     )
     return create_config(body, user, conn, ctx)
 
@@ -240,6 +244,7 @@ class PreviewBody(BaseModel):
     schedule: dict = Field(default_factory=lambda: {"kind": "daily", "times": ["07:30"]})
     max_items: int = Field(default=edition.MAX_ITEMS, ge=5, le=100)
     period: Literal["auto", "day", "week", "month"] = "auto"
+    sort: Literal["important", "recent"] = "important"
 
     _s = field_validator("schedule")(lambda v: schedule.check(v))
 
@@ -250,7 +255,7 @@ def preview_config(
 ):
     """«Con queste regole oggi avresti 12 notizie», e le prossime uscite."""
     rules = _check_rules(conn, user.id, body.rules)
-    config = {"rules": rules, "schedule": body.schedule, "max_items": body.max_items, "period": body.period}
+    config = {"rules": rules, "schedule": body.schedule, "max_items": body.max_items, "period": body.period, "sort": body.sort}
     prefs = prefs_with_defaults(user.prefs)
     result = edition.preview(conn, user.id, config, prefs["dedupe"], hide_partial=prefs["hide_partial"])
     tz = _tz(ctx, user, conn)
@@ -293,7 +298,7 @@ def _configs_brief(conn: sqlite3.Connection, user: User) -> list[dict]:
 
 def edition_payload(conn: sqlite3.Connection, user: User, ctx: AppContext, row: sqlite3.Row) -> dict:
     items = conn.execute(
-        "SELECT article_id, section FROM edition_items WHERE edition_id = ? ORDER BY position", (row["id"],)
+        "SELECT article_id, section, sources FROM edition_items WHERE edition_id = ? ORDER BY position", (row["id"],)
     ).fetchall()
     details = query.article_rows(conn, user.id, [i["article_id"] for i in items])
     folders = {
@@ -307,7 +312,8 @@ def edition_payload(conn: sqlite3.Connection, user: User, ctx: AppContext, row: 
         r = details.get(it["article_id"])
         if r is None or (r["sub_id"] is None and r["saved_at"] is None):
             continue  # fonte non più seguita
-        payload = item_payload(r, ctx.secret)
+        # Perché c'è: su quante fonti era quando l'uscita è stata composta (#91).
+        payload = {**item_payload(r, ctx.secret), "sources_count": it["sources"]}
         if it["section"] == "hero":
             hero = payload
             continue
