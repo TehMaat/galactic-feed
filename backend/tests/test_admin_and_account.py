@@ -90,6 +90,9 @@ def test_font_prefs(admin):
     r = admin.patch("/api/me", json={"prefs": {"font": "sistema", "font_read": "sans"}})
     prefs = r.json()["user"]["prefs"]
     assert (prefs["font"], prefs["font_read"]) == ("sistema", "sans")
+    # I preset aggiunti dopo (#97).
+    for font in ("lora", "google", "roboto", "noto"):
+        assert admin.patch("/api/me", json={"prefs": {"font": font}}).json()["user"]["prefs"]["font"] == font
     assert admin.patch("/api/me", json={"prefs": {"font": "Comic Sans"}}).status_code == 422
     assert admin.patch("/api/me", json={"prefs": {"font_read": "mono"}}).status_code == 422
 

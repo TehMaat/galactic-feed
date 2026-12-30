@@ -516,7 +516,7 @@
       <p hidden={!shows("aspetto")} class="set-note">
         {accent === "system"
           ? SYSTEM_NOTES[systemAccent]
-          : t("Lingua, tema, colore, font e dimensione del testo valgono su tutti i tuoi dispositivi. La variante «Scuro» vale con il tema Scuro e con Auto quando il dispositivo è in modo scuro; «Nero» spegne i pixel degli schermi OLED. L'ultimo pallino dei colori apre il selettore: l'app adatta il colore scelto perché si legga in chiaro e in scuro. «Galactic» usa Plus Jakarta Sans per i titoli, Inter per il resto e Newsreader per gli articoli; «Classico» un serif per titoli e articoli; «Sistema» il font del dispositivo ovunque. Sui telefoni Android il browser usa Roboto: i font scelti nelle impostazioni del telefono non arrivano alle app web.")}
+          : t("Lingua, tema, colore, font e dimensione del testo valgono su tutti i tuoi dispositivi. La variante «Scuro» vale con il tema Scuro e con Auto quando il dispositivo è in modo scuro; «Nero» spegne i pixel degli schermi OLED. L'ultimo pallino dei colori apre il selettore: l'app adatta il colore scelto perché si legga in chiaro e in scuro. «Galactic» usa Plus Jakarta Sans per i titoli, Inter per il resto e Newsreader per gli articoli; «Classico» e «Lora» un serif per titoli e articoli; «Sistema» il font del dispositivo, gli altri lo stesso font ovunque. Sui telefoni Android «Sistema» è sempre Roboto, perché i font scelti nelle impostazioni del telefono non arrivano alle app web: prova «Google Sans» o «Noto Sans».")}
       </p>
 
       <div hidden={!shows("lettura")} class="set-label" id="set-lettura">{t("Lettura")}</div>

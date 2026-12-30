@@ -754,6 +754,19 @@ test("icone delle fonti, logo, «Ricordami» e aspetto", async ({ browser }) => 
   // Ricaricando si riparte dal sottomenù delle Impostazioni (#102).
   await section(page, "Aspetto");
 
+  // I preset aggiunti (#97) usano il loro font, che arriva dall'app e non dalla rete.
+  for (const [name, key, family, ui] of [
+    ["Lora", "lora", '"Lora Variable"', '"Inter Variable"'], ["Google Sans", "google", '"Google Sans Flex Variable"'],
+    ["Roboto", "roboto", '"Roboto Flex Variable"'], ["Noto Sans", "noto", '"Noto Sans Variable"'],
+  ]) {
+    save = saved();
+    await page.getByRole("group", { name: "Font dell'interfaccia e degli articoli", exact: true }).getByRole("button", { name, exact: true }).click();
+    await save;
+    await expect.poll(() => page.evaluate(() => document.documentElement.dataset.font)).toBe(key);
+    expect(await fonts()).toEqual([ui || family, family]);
+    expect(await page.evaluate(async (f) => (await document.fonts.load(`600 16px ${f}`)).length, family)).toBeGreaterThan(0);
+  }
+
   // Colore del sistema (#46): Chromium dà sempre il suo blu (#0075FF) e la nota lo dice. Il colore
   // usato ne tiene la tinta, scurita in chiaro e schiarita in scuro perché si legga.
   save = saved();
