@@ -44,7 +44,7 @@ Interfaccia e documentazione in italiano e in inglese.
 
 Serve Docker con il plugin Compose.
 
-1. Scarica il [`docker-compose.yml`](docker-compose.yml) in una cartella e cambia `PUBLIC_URL` con l'indirizzo da cui aprirai l'app (per esempio `https://notizie.example.org`). L'immagine è `ghcr.io/tehmaat/galactic-feed:0.35`.
+1. Scarica il [`docker-compose.yml`](docker-compose.yml) in una cartella e cambia `PUBLIC_URL` con l'indirizzo da cui aprirai l'app (per esempio `https://notizie.example.org`). L'immagine è `ghcr.io/tehmaat/galactic-feed:0.36`.
 2. Avvia e leggi il codice di primo avvio nel log:
 
    ```bash
@@ -70,7 +70,7 @@ Tutti i modi di installarlo (volume o cartella, `docker run`, Raspberry Pi, diet
 | Entrare con Authentik, Authelia, Keycloak… | [Accesso con OIDC](docs/it/oidc-login.md) |
 | AI, Edizioni e notifiche | [AI, Edizioni e notifiche](docs/it/ai-editions-notifications.md) |
 | Interessi, tag, nazioni, aspetto, lettura | [Usare l'app](docs/it/usage.md) |
-| Installare l'app su iPhone e Android | [L'app sul telefono](docs/it/phone-app.md) |
+| Installare l'app su iPhone e Android | [L'app sul telefono](docs/it/phone-app.md) · [App Android](docs/it/android-app.md) |
 | Qualcosa non va | [Risoluzione dei problemi](docs/it/troubleshooting.md) |
 | Come è fatto il codice | [Architettura](docs/it/architecture.md) · [Sviluppo](docs/it/development.md) |
 | Novità di ogni versione | [CHANGELOG.md](CHANGELOG.md) |

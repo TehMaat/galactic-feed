@@ -6,7 +6,7 @@ import { disablePush, setBadge } from "./push.js";
 import { clearAll, enqueue, flushQueue, hasPending, overlay, prepareForUser, refreshCopy, syncSaved } from "./offline.js";
 import { accentVars, applyCustomAccent } from "./color.js";
 import { neighbour } from "./keys.js";
-import { hasNativeAccent, syncSystemBars } from "./native.js";
+import { hasNativeAccent, isNativeApp, onProviderLogin, openProviderLogin, syncSystemBars, takeProviderLogin } from "./native.js";
 import { editionCard, navigate, readerPanel, tabMotion } from "./motion.js";
 import { storyIn } from "./stories.js";
 import { MAX_FONT_BYTES, applyUserFont, readableFont, userFontChoice } from "./userfont.js";
@@ -269,6 +269,10 @@ export async function boot() {
     session.oidcError = params.get("oidc_error") || "";
     history.replaceState({ gf: true }, "", location.pathname);
   }
+  // Lo stesso ritorno nell'app Android (#99): dal browser del telefono, con l'app chiusa o già aperta.
+  onProviderLogin(async () => providerReturned(await takeProviderLogin(api)));
+  const back = await takeProviderLogin(api);
+  if (back?.error) session.oidcError = back.error;
 
   const loc = readLocation();
   const link = loc.path.match(/^\/(invito|reimposta)\/([\w-]+)$/);
@@ -288,7 +292,27 @@ export async function boot() {
   ui.edition = loc.edition;
   await checkSession();
   if (session.phase === "ready" && session.oidcError) toast(session.oidcError);
-  else if (session.phase === "ready" && oidcLinked) toast(t("Account del provider collegato: ora puoi entrare anche con quello"));
+  else if (session.phase === "ready" && (oidcLinked || back?.linked)) toast(t("Account del provider collegato: ora puoi entrare anche con quello"));
+}
+
+function providerReturned(result) {
+  if (!result) return;
+  if (result.error) {
+    session.oidcError = result.error;
+    if (session.phase === "ready") toast(result.error);
+  } else if (result.linked) {
+    toast(t("Account del provider collegato: ora puoi entrare anche con quello"));
+    window.dispatchEvent(new Event("gf-identities"));
+  } else location.replace("/");
+}
+
+/** Un link verso il provider: nell'app Android, se l'amministratore lo vuole, si apre nel browser del telefono. */
+export async function followProvider(event, options) {
+  if (!isNativeApp || !session.oidc?.app_browser) return;
+  const href = event.currentTarget.href;
+  event.preventDefault();
+  session.oidcError = "";
+  if (!(await openProviderLogin({ ...options, lang: i18n.lang }))) location.assign(href);
 }
 
 export async function checkSession() {

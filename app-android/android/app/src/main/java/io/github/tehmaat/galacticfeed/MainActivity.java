@@ -1,5 +1,6 @@
 package io.github.tehmaat.galacticfeed;
 
+import android.content.Intent;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
@@ -23,8 +24,9 @@ import org.json.JSONObject;
  *
  * Senza un server salvato mostra la schermata locale (www/index.html) per sceglierlo.
  * Con un server salvato carica l'interfaccia direttamente da lì: si aggiorna con l'immagine Docker
- * e i plugin nativi funzionano su quell'origine. I link verso altri siti (per esempio il provider
- * OIDC) restano nell'app, per non perdere il ritorno dal login.
+ * e i plugin nativi funzionano su quell'origine. L'accesso con il provider si fa nel browser del
+ * telefono (LoginPlugin); se l'amministratore lo spegne resta nell'app, quindi i link verso altri
+ * siti restano qui, per non perdere il ritorno dal login.
  */
 public class MainActivity extends BridgeActivity {
 
@@ -43,10 +45,13 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(ServerPlugin.class);
         registerPlugin(ColorsPlugin.class);
+        registerPlugin(PushPlugin.class);
+        registerPlugin(LoginPlugin.class);
         String server = ServerStore.get(this);
         if (server != null) {
             config = new CapConfig.Builder(this)
                 .setServerUrl(server)
+                .setStartPath(startPath(savedInstanceState))
                 .setAllowNavigation(new String[] { "*" })
                 .setResolveServiceWorkerRequests(false)
                 .setAppendedUserAgentString("GalacticFeedAndroid/" + BuildConfig.VERSION_NAME)
@@ -57,6 +62,42 @@ public class MainActivity extends BridgeActivity {
         if (server != null && bridge != null) {
             bridge.setWebViewClient(new ServerWebViewClient());
         }
+    }
+
+    /**
+     * Aperta da una notifica l'app parte da quella notizia; aperta dal ritorno del login ne tiene l'esito.
+     * Android ridà lo stesso intent quando ricrea l'activity o la riapre dalle app recenti: lì non vale più.
+     */
+    private String startPath(Bundle saved) {
+        Intent intent = getIntent();
+        String path = null;
+        if (saved == null && (intent.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) {
+            path = notificationPath(intent);
+            LoginPlugin.accept(intent.getData());
+        }
+        intent.removeExtra(PushCheck.EXTRA_PATH);
+        intent.setData(null);
+        return path;
+    }
+
+    /** Il percorso della notifica toccata, o null. L'activity è pubblica: si accettano solo percorsi del server. */
+    private static String notificationPath(Intent intent) {
+        String path = intent.getStringExtra(PushCheck.EXTRA_PATH);
+        return path != null && path.startsWith("/") && !path.startsWith("//") && !path.contains("\\") ? path : null;
+    }
+
+    /** App già aperta: il ritorno dal login, o il tocco su una notifica. */
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        String server = ServerStore.get(this);
+        if (server == null || bridge == null) return;
+        if (LoginPlugin.accept(intent.getData())) {
+            bridge.triggerWindowJSEvent("galacticlogin");
+            return;
+        }
+        String path = notificationPath(intent);
+        if (path != null) bridge.getWebView().loadUrl(server + path);
     }
 
     private static JSONObject pluginsConfig() {
@@ -144,6 +185,7 @@ public class MainActivity extends BridgeActivity {
                 // I pulsanti della pagina d'errore valgono solo mentre è aperta.
                 if (showingError) {
                     if ("change".equals(url.getHost())) {
+                        PushCheck.stop(MainActivity.this);
                         ServerStore.clear(MainActivity.this);
                         recreate();
                     } else {

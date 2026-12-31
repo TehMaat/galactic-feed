@@ -6,6 +6,19 @@ To upgrade, pull the new image: database changes apply by themselves at start. B
 
 ## [Unreleased]
 
+## [0.36.0] - 2026-12-31
+
+### New
+
+- **Android app: notifications.** Turn them on in **Settings → Notifications** inside the app: the phone checks your server about every 15 minutes, even with the app closed, with separate Android channels for news and Editions. Off by default (#99).
+- **Android app: sign in from the phone's browser** when you use an OIDC provider, with the logins and passkeys you already have there. Administrators can turn it off in **Administration → Sign-in with OIDC** (#99).
+- **The APK is attached to releases** when the project's signing key is set up; see the new «Android app» page in the docs (#99).
+
+### Upgrade notes
+
+- If you installed a test APK of the Android app, remove it once before installing the one from a release: the signature is different.
+- The example `docker-compose.yml` now uses `:0.36`: if you have `:0.35`, change the number to get the new features (with `:0.35` you only get the fixes of 0.35).
+
 ## [0.35.0] - 2026-12-31
 
 ### New

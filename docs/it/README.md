@@ -28,7 +28,8 @@ Tutto quello che serve per installare, configurare e usare Galactic Feed, e per 
 |---|---|
 | [Usare l'app](usage.md) | Oggi con Edizioni e Notiziario, preset e filtri, Cerca, Profilo e statistiche, fonti, interessi, aspetto, lettura e offline |
 | [AI, Edizioni e notifiche](ai-editions-notifications.md) | Le tre funzioni facoltative, come accenderle e quanto costano |
-| [L'app sul telefono](phone-app.md) | Installare la PWA su iPhone, Android e computer; l'app Android di prova; aggiornamenti |
+| [L'app sul telefono](phone-app.md) | Installare la PWA su iPhone, Android e computer; aggiornamenti |
+| [App Android](android-app.md) | L'APK: installazione, notifiche, accesso con il provider |
 | [Glossario](glossary.md) | Edizione, Notiziario, preset, Per te, gruppi di parole… in una riga |
 
 ## Per chi lavora sul codice

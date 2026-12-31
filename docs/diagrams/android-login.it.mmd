@@ -1,0 +1,15 @@
+sequenceDiagram
+  participant A as App Android
+  participant B as Browser
+  participant S as Il tuo server
+  participant P as Provider OIDC
+  Note over A: Crea un segreto<br/>e la sua sfida
+  A->>B: Apre l'accesso con la sfida
+  B->>S: Comincia l'accesso
+  S->>P: Manda al provider
+  P->>S: Accesso riuscito
+  S-->>B: Codice monouso
+  B-->>A: Riapre l'app con il codice
+  A->>S: Codice + segreto
+  Note over S: Il segreto<br/>corrisponde?
+  S-->>A: Sessione aperta

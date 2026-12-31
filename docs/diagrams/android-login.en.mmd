@@ -1,0 +1,15 @@
+sequenceDiagram
+  participant A as Android app
+  participant B as Browser
+  participant S as Your server
+  participant P as OIDC provider
+  Note over A: Creates a secret<br/>and its challenge
+  A->>B: Opens sign-in with the challenge
+  B->>S: Starts the sign-in
+  S->>P: Sends to the provider
+  P->>S: Sign-in succeeded
+  S-->>B: One-time code
+  B-->>A: Reopens the app with the code
+  A->>S: Code + secret
+  Note over S: Does the secret<br/>match?
+  S-->>A: Session opened

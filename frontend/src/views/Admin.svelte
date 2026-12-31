@@ -102,7 +102,7 @@
   async function saveOidc(e) {
     e?.preventDefault?.();
     oidcBusy = true;
-    const keys = ["enabled", "issuer", "client_id", "scopes", "label", "auto_create", "link_email", "link_username", "admin_claim", "admin_value", "password_login", "rp_logout"];
+    const keys = ["enabled", "issuer", "client_id", "scopes", "label", "auto_create", "link_email", "link_username", "admin_claim", "admin_value", "password_login", "rp_logout", "app_browser"];
     const body = Object.fromEntries(keys.map((k) => [k, oidcForm[k]]));
     if (oidcForm.client_secret) body.client_secret = oidcForm.client_secret;
     try {
@@ -563,6 +563,12 @@
           <div class="set-group">
             {@render oidcSwitch("rp_logout", t("Uscendo, esci anche dal provider"))}
           </div>
+
+          <span class="sublabel">{t("App Android")}</span>
+          <div class="set-group">
+            {@render oidcSwitch("app_browser", t("Entra dal browser del telefono"))}
+          </div>
+          <p class="hint">{t("Nell'app Android l'accesso si apre nel browser del telefono, dove ci sono già i tuoi accessi e le passkey, e poi torna nell'app. Spento, resta dentro l'app: alcuni provider, come Google, non lo permettono.")}</p>
 
           <details class="advanced">
             <summary>{t("Avanzate: solo provider")}</summary>

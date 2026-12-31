@@ -72,6 +72,7 @@ I contenuti dei feed sono **condivisi**: un feed seguito da tre utenti si scaric
 - `sessions`: hash del token, utente, creata il, ultimo uso, scadenza, dispositivo
 - `user_identities`: account del provider OIDC collegati a un utente (issuer, subject, email, nome utente)
 - `oidc_states`: accessi in corso verso il provider (hash dello state, verificatore PKCE, nonce; 10 minuti, una volta sola)
+- `oidc_app_codes`: i codici con cui l'app Android apre la sessione dopo l'accesso nel browser del telefono (2 minuti, una volta sola)
 - `invites`: hash del token, tipo (`invite` o `reset`), nota, creato da, utente destinatario (solo reset), scadenza, usato da, usato il
 
 **Fonti**
@@ -104,6 +105,7 @@ I contenuti dei feed sono **condivisi**: un feed seguito da tre utenti si scaric
 - `ai_suggestion_cache` (condivisa): fonti consigliate dall'AI già controllate, per 24 ore; `dismissed_suggestions` (per utente): quelle segnate «Non mi interessa»
 - `edition_stories` (per Edizione): i pezzi del giornale scritti dall'AI; senza uscita quelli scritti in anticipo
 - `push_subscriptions` (per dispositivo) e `push_sent` (notizie già notificate)
+- `app_devices` (i telefoni con l'app Android e le notifiche accese, con l'hash del token) e `app_queue` (le notifiche che non hanno ancora ritirato, al massimo un giorno)
 
 Regole:
 

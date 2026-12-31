@@ -16,7 +16,7 @@
   import { APP_VERSION, applyUpdate, checkForUpdate, pwa } from "../lib/pwa.svelte.js";
   import { changeServer, isNativeApp, nativeServer } from "../lib/native.js";
   import { ACCENTS, DARK_STYLES, LIGHT_STYLES, FONTS, SIZES, countryName, timeAgoLong } from "../lib/format.js";
-  import { allPresets, ask, data, editionConfigs, loadEditionConfigs, logout, openPage, openSheet, savePrefs, session, setEditionConfigs, setFilter, setUserFont, switchTab, systemAccentState, toast, ui } from "../lib/store.svelte.js";
+  import { allPresets, ask, data, editionConfigs, followProvider, loadEditionConfigs, logout, openPage, openSheet, savePrefs, session, setEditionConfigs, setFilter, setUserFont, switchTab, systemAccentState, toast, ui } from "../lib/store.svelte.js";
 
   let { active } = $props();
   let page = $state("main"); // main · password · sessions · identities
@@ -146,7 +146,9 @@
     pushError ||
       (pushOn
         ? notifyFolders.length
-          ? t("Ti avviso quando arriva una notizia per te in queste categorie, al massimo una volta ogni 10 minuti. Sull'icona dell'app compare il numero di non letti.")
+          ? isNativeApp
+            ? t("Il telefono controlla ogni 15 minuti circa, anche con l'app chiusa: Android può rimandare per risparmiare batteria. Suono e stile si scelgono nelle impostazioni di Android, separati per notizie ed Edizioni.")
+            : t("Ti avviso quando arriva una notizia per te in queste categorie, al massimo una volta ogni 10 minuti. Sull'icona dell'app compare il numero di non letti.")
           : t("Scegli almeno una categoria importante: ti avviso quando arriva una notizia per te.")
         : isIos() && !isStandalone()
           ? t("Su iPhone le notifiche arrivano solo se l'app è aggiunta alla schermata Home (iOS 16.4 o successivo).")
@@ -323,6 +325,12 @@
       toast(err.message);
     }
   }
+
+  // Collegato dall'app Android: l'esito arriva dal browser del telefono, senza ricaricare la pagina.
+  $effect(() => {
+    window.addEventListener("gf-identities", loadIdentities);
+    return () => window.removeEventListener("gf-identities", loadIdentities);
+  });
 
   async function unlinkIdentity(i) {
     if (!(await ask(t("Non potrai più entrare con quello finché non lo ricolleghi."), { title: t("Scollegare questo account del provider?"), action: t("Scollega") }))) return;
@@ -653,7 +661,7 @@
           <p class="set-note top">{t("Nessun account del provider collegato.")}</p>
         {/if}
         <div class="set-group mt">
-          <a class="link-row" href="/api/auth/oidc/start?link=1&remember=1"><Icon name="plus" />{t("Collega un account")}</a>
+          <a class="link-row" href="/api/auth/oidc/start?link=1&remember=1" onclick={(e) => followProvider(e, { link: true })}><Icon name="plus" />{t("Collega un account")}</a>
         </div>
         <p class="set-note">{t("Dopo averlo collegato puoi entrare con «{label}» oltre che con la password. Ti porta alla pagina del provider e poi torna qui.", { label: session.oidc.label })}</p>
       {:else}

@@ -72,6 +72,7 @@ Feed contents are **shared**: a feed followed by three users is downloaded once.
 - `sessions`: token hash, user, created at, last use, expiry, device
 - `user_identities`: OIDC provider accounts linked to a user (issuer, subject, email, username)
 - `oidc_states`: sign-ins in progress towards the provider (state hash, PKCE verifier, nonce; 10 minutes, once only)
+- `oidc_app_codes`: the codes with which the Android app opens the session after signing in from the phone's browser (2 minutes, once only)
 - `invites`: token hash, type (`invite` or `reset`), note, created by, target user (reset only), expiry, used by, used at
 
 **Sources**
@@ -104,6 +105,7 @@ Feed contents are **shared**: a feed followed by three users is downloaded once.
 - `ai_suggestion_cache` (shared): sources suggested by the AI and already checked, for 24 hours; `dismissed_suggestions` (per user): the ones marked «Not interested»
 - `edition_stories` (per Edition): the newspaper stories written by the AI; the ones written ahead have no issue yet
 - `push_subscriptions` (per device) and `push_sent` (items already notified)
+- `app_devices` (phones with the Android app and notifications on, with the token's hash) and `app_queue` (the notifications they haven't collected yet, one day at most)
 
 Rules:
 

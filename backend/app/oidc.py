@@ -63,13 +63,14 @@ class OIDCConfig:
     admin_value: str = ""  # per esempio «galactic-admin»
     password_login: bool = True
     rp_logout: bool = False  # all'uscita, esci anche dal provider
+    app_browser: bool = True  # dall'app Android si entra nel browser del telefono (#99)
 
     @property
     def ready(self) -> bool:
         return self.enabled and bool(self.issuer) and bool(self.client_id)
 
 
-_BOOLS = {"enabled", "auto_create", "link_email", "link_username", "password_login", "rp_logout"}
+_BOOLS = {"enabled", "auto_create", "link_email", "link_username", "password_login", "rp_logout", "app_browser"}
 
 
 def load(conn: sqlite3.Connection, secret: bytes) -> OIDCConfig:

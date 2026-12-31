@@ -232,6 +232,8 @@ EN: dict[str, str] = {
     "Nazione non valida.": "Invalid country.",
     "Cursore non valido.": "Invalid cursor.",
     "Data non valida.": "Invalid date.",
+    "Torna all'app per continuare.": "Go back to the app to continue.",
+    "Apri Galactic Feed": "Open Galactic Feed",
     "Questo dispositivo non risulta iscritto: spegni e riaccendi le notifiche.": "This device doesn't appear to be subscribed: turn notifications off and on again.",
     "Nessun dispositivo iscritto alle notifiche.": "No device subscribed to notifications.",
     "Il servizio di notifiche di questo browser non è supportato.": "This browser's notification service isn't supported.",

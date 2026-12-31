@@ -33,6 +33,10 @@ Automatic linking (same verified email or same username) never touches an admini
 | Keycloak | `https://auth.example.org/realms/<realm>` |
 | Pocket ID | `https://id.example.org` |
 
+## From the Android app
+
+The [Android app](android-app.md#signing-in-with-the-provider) opens sign-in in the phone's browser and then returns to the app. Nothing more needs registering in the provider: the redirect address stays the same. Turn it off with **Sign in from the phone's browser**.
+
 ## Provider only
 
 In «Avanzate» (Advanced) password sign-in can be turned off, but only after linking at least one administrator to the provider.

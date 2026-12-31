@@ -2,7 +2,10 @@
 
 import base64
 import hashlib
+import html
 import json
+import re
+import secrets
 import time
 from urllib.parse import parse_qs, urlsplit
 
@@ -58,9 +61,9 @@ class Provider:
         token = jwt.encode(claims, self.sign_key, algorithm=self.alg, headers=headers)
         return httpx.Response(200, json={"id_token": token, "access_token": "at", "token_type": "Bearer"})
 
-    def login(self, client, remember=False, link=False):
+    def login(self, client, remember=False, link=False, **extra):
         """Fa tutto il giro: start → provider → callback. Restituisce la risposta finale."""
-        r = client.get("/api/auth/oidc/start", params={"remember": int(remember), "link": int(link)}, follow_redirects=False)
+        r = client.get("/api/auth/oidc/start", params={"remember": int(remember), "link": int(link), **extra}, follow_redirects=False)
         assert r.status_code == 303, r.text
         params = parse_qs(urlsplit(r.headers["location"]).query)
         if "oidc_error" in params:
@@ -99,7 +102,7 @@ def _configure(admin, **extra):
 
 def test_not_configured(client, admin):
     assert client.get("/api/auth/oidc/start", follow_redirects=False).status_code == 404
-    assert admin.get("/api/auth/state").json()["oidc"] == {"enabled": False, "label": "Entra con il tuo account", "password_login": True}
+    assert admin.get("/api/auth/state").json()["oidc"] == {"enabled": False, "label": "Entra con il tuo account", "password_login": True, "app_browser": True}
 
 
 def test_configuration_from_the_panel(admin, app, provider):
@@ -114,7 +117,7 @@ def test_configuration_from_the_panel(admin, app, provider):
     assert admin.put("/api/admin/oidc", json={"label": "Authentik"}).json()["has_secret"] is True
     r = admin.post("/api/admin/oidc/test")
     assert r.status_code == 200 and r.json()["keys"] == 1 and r.json()["end_session"] is True
-    assert admin.get("/api/auth/state").json()["oidc"] == {"enabled": True, "label": "Authentik", "password_login": True}
+    assert admin.get("/api/auth/state").json()["oidc"] == {"enabled": True, "label": "Authentik", "password_login": True, "app_browser": True}
     assert admin.put("/api/admin/oidc", json={"issuer": "auth.example.org"}).status_code == 422
     bruno = invite_user(admin, app, "bruno")
     assert bruno.get("/api/admin/oidc").status_code == 403
@@ -359,3 +362,72 @@ def test_provider_users_can_set_a_password(admin, app, provider):
     assert c.get("/api/me/identities").json()["has_password"] is False
     assert c.post("/api/me/password", json={"new": "una-nuova-password"}).status_code == 200
     assert new_client(app).post("/api/auth/login", json={"username": "pia", "password": "una-nuova-password"}).status_code == 200
+
+
+# ---------- Dall'app Android (#99): il giro si fa nel browser del telefono ----------
+
+
+def _pair():
+    verifier = secrets.token_urlsafe(48)
+    return verifier, base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip("=")
+
+
+def _app_link(r) -> dict:
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/html") and "set-cookie" in r.headers
+    assert "gf_session" not in r.headers["set-cookie"]  # nel browser del telefono non resta nessuna sessione
+    [link] = set(re.findall(r'galacticfeed://login\?[^"]+', html.unescape(r.text)))
+    return {k: v[0] for k, v in parse_qs(urlsplit(link).query).items()}
+
+
+def test_app_login(admin, app, provider):
+    _configure(admin, auto_create=True)
+    assert admin.get("/api/auth/state").json()["oidc"]["app_browser"] is True
+    provider.claims = {"sub": "s-9", "preferred_username": "livia", "email": "livia@example.org", "email_verified": True}
+    browser, phone = new_client(app), new_client(app)
+    verifier, challenge = _pair()
+    code = _app_link(provider.login(browser, app=challenge, remember=True))["code"]
+    assert browser.get("/api/me").status_code == 401
+
+    # Un'altra app che intercetta il codice non ha il segreto; e il codice, provato una volta, è bruciato.
+    assert phone.post("/api/auth/oidc/app", json={"code": code, "verifier": "altro"}).status_code == 400
+    assert phone.post("/api/auth/oidc/app", json={"code": code, "verifier": verifier}).status_code == 400
+
+    code = _app_link(provider.login(browser, app=challenge, remember=True))["code"]
+    r = phone.post("/api/auth/oidc/app", json={"code": code, "verifier": verifier})
+    assert r.json() == {"linked": False} and "Max-Age" in r.headers["set-cookie"]
+    assert phone.get("/api/auth/state").json()["user"]["username"] == "livia"
+    assert phone.post("/api/auth/oidc/app", json={"code": code, "verifier": verifier}).status_code == 400
+
+    # Scaduto.
+    code = _app_link(provider.login(browser, app=challenge))["code"]
+    with app.state.ctx.db.session() as conn, conn:
+        conn.execute("UPDATE oidc_app_codes SET created_at = created_at - 200")
+    assert phone.post("/api/auth/oidc/app", json={"code": code, "verifier": verifier}).status_code == 400
+    assert browser.get("/api/auth/oidc/start", params={"app": "corta"}, follow_redirects=False).status_code == 422
+
+
+def test_app_login_errors_return_to_the_app(admin, app, provider):
+    _configure(admin)
+    provider.claims = {"sub": "s-10", "preferred_username": "teo"}
+    browser = new_client(app)
+    _, challenge = _pair()
+    r = provider.login(browser, app=challenge, lang="en")
+    assert "Ask the administrator" in _app_link(r)["oidc_error"] and "Go back to the app" in r.text
+    start = browser.get("/api/auth/oidc/start", params={"app": challenge}, follow_redirects=False)
+    state = parse_qs(urlsplit(start.headers["location"]).query)["state"][0]
+    r = browser.get("/api/auth/oidc/callback", params={"state": state, "error": "access_denied", "error_description": '"><script>'})
+    assert "<script>" not in r.text and "script" in _app_link(r)["oidc_error"]
+
+
+def test_app_links_an_account(admin, app, provider):
+    _configure(admin)
+    provider.claims = {"sub": "s-11", "preferred_username": "io", "email": "io@example.org", "email_verified": True}
+    browser = new_client(app)
+    verifier, challenge = _pair()
+    code = _app_link(provider.login(browser, app=challenge, link=True))["code"]
+    # Si collega a chi è entrato nell'app, non a chi passa dal browser.
+    assert new_client(app).post("/api/auth/oidc/app", json={"code": code, "verifier": verifier}).status_code == 401
+    code = _app_link(provider.login(browser, app=challenge, link=True))["code"]
+    assert admin.post("/api/auth/oidc/app", json={"code": code, "verifier": verifier}).json() == {"linked": True}
+    [identity] = admin.get("/api/me/identities").json()["identities"]
+    assert identity["username"] == "io" and identity["email"] == "io@example.org"
