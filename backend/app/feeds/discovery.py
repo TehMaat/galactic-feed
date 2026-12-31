@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import asyncio
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from urllib.parse import urljoin, urlsplit
 
 import httpx
@@ -20,6 +20,7 @@ import lxml.html
 from lxml import etree
 
 from . import youtube
+from .geo import pick_language
 from .net import FEED_ACCEPT, MAX_PAGE_BYTES, PAGE_ACCEPT, FetchError, fetch, normalize_input_url
 from .parser import FULL_TEXT_MIN_CHARS, NotAFeed, ParsedFeed, estimate_per_week, parse_feed
 from .sanitize import normalize_feed_url
@@ -41,6 +42,9 @@ class Candidate:
     per_week: float | None
     full_text: bool
     last_published: int | None
+    # Per i consigli dell'AI (#47): titolo, estratto e categorie degli articoli, e la lingua del feed.
+    texts: list[tuple[str, str, str]] = field(default_factory=list)
+    language: str = ""
 
     def as_dict(self) -> dict:
         return {
@@ -76,6 +80,8 @@ def _candidate(url: str, parsed: ParsedFeed, fallback_title: str = "") -> Candid
         per_week=estimate_per_week(entries),
         full_text=full or parsed.kind == "youtube",
         last_published=max(dates) if dates else None,
+        texts=[(e.title, e.excerpt, e.categories_json) for e in entries],
+        language=pick_language(parsed.language, [e.title for e in entries]),
     )
 
 

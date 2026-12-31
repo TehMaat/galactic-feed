@@ -156,7 +156,15 @@ def make_client(
         request.headers["Host"] = request.url.netloc.decode("ascii")
         if request.url.scheme == "https":
             request.extensions["sni_hostname"] = host
+        request.extensions["gf_url"] = request.url
         request.url = request.url.copy_with(host=address)
+
+    async def restore(response: httpx.Response) -> None:
+        # Fatta la richiesta torna il nome del sito al posto dell'indirizzo IP: da qui si ricavano i link
+        # relativi, i redirect e l'indirizzo che si salva.
+        original = response.request.extensions.pop("gf_url", None)
+        if original is not None:
+            response.request.url = original
 
     return httpx.AsyncClient(
         transport=transport,
@@ -164,7 +172,7 @@ def make_client(
         follow_redirects=True,
         max_redirects=5,
         headers={"User-Agent": settings.user_agent, "Accept-Language": "it, en;q=0.8"},
-        event_hooks={"request": [guard]},
+        event_hooks={"request": [guard], "response": [restore]},
     )
 
 

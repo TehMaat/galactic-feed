@@ -340,6 +340,7 @@ class NewSource(BaseModel):
     title: str = ""
     folder_id: int | None = None
     interval_min: int | None = None
+    tag: str = Field(default="", max_length=60)  # tag da mettere subito: l'argomento, nei consigli dell'AI (#47)
 
 
 ICON_WAIT_SECONDS = 6
@@ -394,6 +395,9 @@ async def add_source(
         source_id = subscribe(conn, user.id, feed_id, body.folder_id, title, interval)
     if source_id is None:
         raise HTTPException(status_code=409, detail=tk("Segui già questa fonte."))
+    if body.tag.strip():
+        with conn:
+            set_source_tags(conn, user.id, source_id, [body.tag[:30]])
     # Tag proposti subito, dagli articoli appena scaricati (se l'utente li vuole).
     if tagging.wants_auto_tags(conn, user.id):
         tagging.apply_suggestions(conn, source_id)

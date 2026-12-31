@@ -139,6 +139,8 @@ class Prefs(BaseModel):
     # Font caricato dall'utente (#98): se usarlo nell'interfaccia e negli articoli. Senza un file non contano.
     custom_font_ui: bool = True
     custom_font_read: bool = True
+    # Consigli di fonti con l'AI (#47): cercare anche fonti in inglese, oltre che nella propria lingua.
+    ai_sources_english: bool = False
     text_size: float = Field(default=1.0, ge=0.85, le=1.3)
     # Sul computer: articolo nella colonna accanto all'elenco o a tutta pagina sopra di esso (#9).
     reader_layout: Literal["colonne", "pagina"] = "colonne"

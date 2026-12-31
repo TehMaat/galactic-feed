@@ -99,13 +99,13 @@ def under_limit(conn: sqlite3.Connection, cfg: AIConfig) -> bool:
     return usage_today(conn)["requests"] < cfg.daily_limit
 
 
-def record_usage(conn: sqlite3.Connection, input_tokens: int, output_tokens: int) -> None:
+def record_usage(conn: sqlite3.Connection, input_tokens: int, output_tokens: int, requests: int = 1) -> None:
     with conn:
         conn.execute(
-            "INSERT INTO ai_usage (day, requests, input_tokens, output_tokens) VALUES (?, 1, ?, ?)"
-            " ON CONFLICT (day) DO UPDATE SET requests = requests + 1,"
+            "INSERT INTO ai_usage (day, requests, input_tokens, output_tokens) VALUES (?, ?, ?, ?)"
+            " ON CONFLICT (day) DO UPDATE SET requests = requests + excluded.requests,"
             " input_tokens = input_tokens + excluded.input_tokens, output_tokens = output_tokens + excluded.output_tokens",
-            (today(), input_tokens, output_tokens),
+            (today(), requests, input_tokens, output_tokens),
         )
         # Si tengono 90 giorni di consumi.
         conn.execute("DELETE FROM ai_usage WHERE day < date('now', '-90 days')")

@@ -250,4 +250,9 @@ EN: dict[str, str] = {
     "Il font è troppo grande: al massimo 2 MB.": "The font is too big: 2 MB at most.",
     "Il file non è un font: usa un .woff2, .ttf o .otf.": "The file isn't a font: use a .woff2, .ttf or .otf.",
     "Nessun font caricato.": "No font uploaded.",
+    "Il modello «{model}» o questo servizio non offre la ricerca web.": "The model «{model}» or this service doesn't offer web search.",
+    "C'è già una ricerca in corso: aspetta che finisca.": "A search is already running: wait for it to finish.",
+    "La ricerca si è interrotta: riprova.": "The search was interrupted: try again.",
+    "Scegli una categoria o scrivi un argomento.": "Pick a category or write a topic.",
+    "L'amministratore non ha acceso i consigli di fonti.": "The administrator hasn't turned on source suggestions.",
 }

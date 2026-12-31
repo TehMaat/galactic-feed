@@ -6,6 +6,21 @@ To upgrade, pull the new image: database changes apply by themselves at start. B
 
 ## [Unreleased]
 
+## [0.34.0] - 2026-12-31
+
+### New
+
+- **Source suggestions with AI**: in **Add a source → Ask AI**, pick a category or write a topic and get sites and YouTube channels to follow. With Anthropic or OpenAI the AI searches the web; a local model (Ollama) suggests the sites it knows. The server opens every suggestion and only shows the ones that have a feed, are active and cover the topic. Off by default: the administrator turns it on in **Administration → AI**, and chooses how many web searches each question may run (#47).
+
+### Fixed
+
+- With private addresses blocked (the default since 0.29.0), a source found through a relative link or a redirect was saved with the site's IP address instead of its name, and often stopped working (#163).
+
+### Upgrade notes
+
+- If a source shows a number like `203.0.113.7` in its address instead of the site's name, remove it and add it again: it was saved by the problem fixed above.
+- The example `docker-compose.yml` now uses `:0.34`: if you have `:0.33`, change the number to get the new features (with `:0.33` you only get the fixes of 0.33).
+
 ## [0.33.0] - 2026-12-31
 
 ### New

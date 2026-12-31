@@ -4,7 +4,7 @@
   import { api } from "../lib/api.js";
   import { explainDedupe } from "../lib/help.js";
   import { t, tk, tn } from "../lib/i18n.svelte.js";
-  import { ask, data, loadCounts, loadStream, savePrefs, session, toast } from "../lib/store.svelte.js";
+  import { ask, data, loadCounts, loadStream, openSheet, savePrefs, session, toast } from "../lib/store.svelte.js";
 
   let { active } = $props();
   let newKeyword = $state("");
@@ -251,6 +251,9 @@
               {/each}
             </div>
           </div>
+          {#if data.interests.ai?.sources && g.mode === "interest" && g.words.length}
+            <button type="button" class="wg-ai" onclick={() => openSheet("add", { ai: true, topic: `g${g.id}` })}><Icon name="spark" />{t("Trova fonti su {name} con l'AI", { name: g.name })}</button>
+          {/if}
           {#if openGroup === g.key}
             <div class="wg-body">
               <div class="tags">

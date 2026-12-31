@@ -147,6 +147,9 @@
       <Icon name="rss" />
       <h3>{t("Ancora nessuna fonte")}</h3>
       <p>{t("Incolla l'indirizzo di un sito o di un canale YouTube, oppure importa le fonti da un altro lettore.")}</p>
+      {#if data.interests.ai?.sources}
+        <button type="button" class="btn-secondary" onclick={() => openSheet("add", { ai: true })}><Icon name="spark" />{t("Da dove cominciare? Chiedi all'AI")}</button>
+      {/if}
     </div>
   {/if}
 

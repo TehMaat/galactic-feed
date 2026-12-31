@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, field_validator
 
 from ..ai import config, summary
-from ..ai.providers import AIError, complete_json
+from ..ai.providers import AIError, can_search, complete_json
 from ..deps import AppContext, User, current_user, get_ctx, get_db, require_admin
 from ..reading import query
 from .common import prefs_with_defaults
@@ -17,13 +17,21 @@ from ..i18n import current_lang, t, tk, tr
 router = APIRouter(prefix="/api", tags=["ai"])
 
 
-def status_payload(cfg: config.AIConfig) -> dict:
-    return {"enabled": cfg.enabled, "kind": cfg.kind if cfg.enabled else None, "label": cfg.label if cfg.enabled else ""}
+def status_payload(conn: sqlite3.Connection, ctx: AppContext) -> dict:
+    cfg = config.load(conn, ctx.secret)
+    return {
+        "enabled": cfg.enabled,
+        "kind": cfg.kind if cfg.enabled else None,
+        "label": cfg.label if cfg.enabled else "",
+        # Consigli di fonti (#47): se si possono chiedere e se il modello cerca davvero sul web.
+        "sources": cfg.enabled and ctx.instance.get("ai_sources", conn),
+        "web_search": can_search(cfg),
+    }
 
 
 @router.get("/ai/status")
 def ai_status(_: User = Depends(current_user), conn: sqlite3.Connection = Depends(get_db), ctx: AppContext = Depends(get_ctx)):
-    return status_payload(config.load(conn, ctx.secret))
+    return status_payload(conn, ctx)
 
 
 def admin_payload(conn: sqlite3.Connection, secret: bytes) -> dict:
