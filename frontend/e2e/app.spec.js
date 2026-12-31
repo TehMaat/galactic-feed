@@ -965,6 +965,87 @@ test("accesso con un provider OIDC configurato dal pannello", async ({ page, bro
   await tab(other, "Impostazioni");
   await expect(other.locator(`${SETTINGS} .who`)).toContainText("Olivia Bianchi");
   await ctx.close();
+
+  // Nell'app Android (#99) il giro si fa nel browser del telefono, e l'app apre la sessione con il codice.
+  const phone = await androidApp(browser);
+  await phone.goto("/");
+  await phone.getByRole("link", { name: "Entra con Prova" }).click();
+  await expect.poll(() => phone.evaluate(() => window.gfShell.opened)).toContain("/api/auth/oidc/start?");
+  const start = await phone.evaluate(() => window.gfShell.opened);
+  const chrome = await browser.newContext({ locale: "it-IT" });
+  const back = await (await chrome.request.get(`http://127.0.0.1:8097${start}`)).text();
+  await chrome.close();
+  expect(back).toContain("Torna all");
+  const query = back.match(/galacticfeed:\/\/login\?([^"]+)/)[1].replaceAll("&amp;", "&");
+  await phone.evaluate((q) => {
+    window.gfShell.result = q;
+    window.dispatchEvent(new Event("galacticlogin"));
+  }, query);
+  await expect(phone.locator(".appbar")).toBeVisible();
+  await tab(phone, "Impostazioni");
+  await expect(phone.locator(`${SETTINGS} .who`)).toContainText("Olivia Bianchi");
+  await phone.context().close();
+});
+
+/** L'app Android, senza l'app: la pagina con i plugin nativi finti e quello che hanno ricevuto in window.gfShell. */
+async function androidApp(browser) {
+  const ctx = await browser.newContext({ viewport: PHONE, locale: "it-IT" });
+  await ctx.addInitScript(() => {
+    const shell = (window.gfShell = { allowed: false, on: false, device: 0, checks: 0 });
+    const state = async () => ({ on: shell.on, allowed: shell.allowed, device: shell.device });
+    window.Capacitor = {
+      isNativePlatform: () => true,
+      Plugins: {
+        GalacticLogin: {
+          open: async ({ path }) => void (shell.opened = path),
+          take: async () => {
+            const query = shell.result;
+            shell.result = undefined;
+            return { query };
+          },
+        },
+        GalacticPush: {
+          status: state,
+          allow: state,
+          enable: async ({ device, token }) => void Object.assign(shell, { on: true, device, token }),
+          disable: async () => void Object.assign(shell, { on: false, device: 0, token: "" }),
+          check: async () => void shell.checks++,
+          read: async () => {},
+        },
+      },
+    };
+  });
+  return ctx.newPage();
+}
+
+test("app Android: notifiche spente di default, permesso, prova e spegnimento (#99)", async ({ browser }) => {
+  const page = await androidApp(browser);
+  await login(page, PHONE);
+  await tab(page, "Impostazioni");
+  await section(page, "Notifiche");
+  const settings = page.locator(SETTINGS);
+  const sw = settings.getByRole("switch", { name: "Notifiche su questo dispositivo" });
+  await expect(sw).toHaveAttribute("aria-checked", "false");
+  // Senza il permesso di Android restano spente, e si dice dove darlo.
+  await sw.click();
+  await expect(settings).toContainText("permettile nelle impostazioni di Android");
+  await expect(sw).toHaveAttribute("aria-checked", "false");
+
+  await page.evaluate(() => (window.gfShell.allowed = true));
+  await sw.click();
+  await expect(sw).toHaveAttribute("aria-checked", "true");
+  await settings.getByRole("button", { name: "Invia una notifica di prova" }).click();
+  await expect.poll(() => page.evaluate(() => window.gfShell.checks)).toBe(1);
+  // Quello che poi fa il telefono da solo: chiede le sue notifiche con il token.
+  const token = await page.evaluate(() => window.gfShell.token);
+  const check = () => page.request.post("http://127.0.0.1:8097/api/push/app/check", { data: { after: 0 }, headers: { Authorization: `Bearer ${token}` } });
+  const res = await (await check()).json();
+  expect(res.notifications.map((n) => n.body)).toEqual(["Le notifiche funzionano su questo dispositivo."]);
+
+  await sw.click();
+  await expect(sw).toHaveAttribute("aria-checked", "false");
+  await expect.poll(async () => (await check()).status()).toBe(401);
+  await page.context().close();
 });
 
 test("lettura: gli articoli senza testo completo si nascondono dalle Impostazioni", async ({ page }) => {

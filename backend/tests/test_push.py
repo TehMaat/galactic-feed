@@ -19,6 +19,7 @@ from app.push import webpush
 from app.push.webpush import b64u, unb64u
 from app.reading import edition
 
+from conftest import invite_user, new_client
 from helpers import entry, feed
 
 FCM = "https://fcm.googleapis.com/fcm/send/abc123"
@@ -176,3 +177,79 @@ def test_push_test_targets_this_device(admin):
     assert gone.status_code == 404 and "non risulta iscritto" in gone.json()["detail"]
     # Senza endpoint (client vecchi): tutti i dispositivi.
     assert admin.post("/api/push/test").json() == {"sent": 1}
+
+
+# ---------- App Android (#99): il telefono ritira da solo le sue notifiche ----------
+
+
+def _phone(client):
+    made = client.post("/api/push/app").json()
+    headers = {"Authorization": f"Bearer {made['token']}"}
+
+    def check(after=0):
+        return client.post("/api/push/app/check", json={"after": after}, headers=headers)
+
+    return made["id"], check
+
+
+def test_android_app_collects_its_notifications(admin, app):
+    device, check = _phone(admin)
+    assert admin.get(f"/api/push/app/{device}").json() == {"known": True}
+    assert check().json() == {"notifications": [], "last": 0, "badge": 0}
+
+    admin.post("/api/interests/keywords", json={"keyword": "ricetta", "level": "alta"})
+    admin.patch("/api/me", json={"prefs": {"notify_folders": ["none"], "edition": True}})
+    notifier = app.state.ctx.notifier
+    [pane] = feed(app, admin, "https://cucina.example/feed", [entry("Ricetta del pane", hours_ago=1)], title="Cucina")
+    assert asyncio.run(notifier.notify_news()) == 1
+    first = check().json()
+    [n] = first["notifications"]
+    assert n == {"title": "Cucina", "body": "Ricetta del pane", "url": f"/?a={pane}", "tag": f"art-{pane}", "channel": "notizie"}
+    assert first["badge"] == 1
+
+    # Finché il telefono non dice di averla mostrata, la notifica resta; poi non torna.
+    assert check().json() == first
+    assert check(first["last"]).json()["notifications"] == []
+
+    # Due giri tra un controllo e l'altro: una notifica sola, senza la notizia già letta.
+    for titles in (["Ricetta dei biscotti", "Ricetta della torta"], ["Ricetta del risotto"]):
+        ids = feed(app, admin, "https://cucina.example/feed", [entry(t, hours_ago=1) for t in titles], title="Cucina")
+        notifier.last_sent.clear()
+        assert asyncio.run(notifier.notify_news()) == 1
+    admin.put(f"/api/articles/{ids[0]}/read")
+    [(uid, ed)] = edition.run_due(app.state.ctx)
+    asyncio.run(app.state.ctx.hooks.emit_edition_ready(uid, ed))
+    res = check(first["last"]).json()
+    news, ready = res["notifications"]
+    assert news["title"] == "2 notizie per te" and "risotto" not in news["body"] and news["url"] == "/"
+    assert ready["channel"] == "edizione" and ready["title"].startswith("L'Edizione delle")
+
+    # La prova arriva solo a questo telefono.
+    other, check_other = _phone(admin)
+    assert admin.post("/api/push/test", json={"device": other}).json() == {"sent": 1}
+    assert [x["title"] for x in check_other().json()["notifications"]] == ["Galactic Feed"]
+    assert check(res["last"]).json()["notifications"] == []
+
+    # Le notifiche vecchie di un giorno non arrivano più.
+    with app.state.ctx.db.session() as conn, conn:
+        conn.execute("UPDATE app_queue SET created_at = created_at - 90000")
+    assert check_other().json()["notifications"] == []
+
+    # Spente: il token non vale più.
+    assert admin.delete(f"/api/push/app/{device}").json() == {"devices": 1}
+    assert check().status_code == 401
+    assert admin.post("/api/push/test", json={"device": device}).status_code == 404
+
+
+def test_android_app_is_private(admin, app):
+    device, check = _phone(admin)
+    assert new_client(app).post("/api/push/app").status_code == 401
+    assert new_client(app).post("/api/push/app/check", json={}).status_code == 401
+    user = invite_user(admin, app, "teo")
+    assert user.get(f"/api/push/app/{device}").json() == {"known": False}
+    user.delete(f"/api/push/app/{device}")
+    assert user.post("/api/push/test", json={"device": device}).status_code == 404
+    assert check().status_code == 200
+    # Il token serve solo a questo: non apre il resto delle API.
+    made = admin.post("/api/push/app").json()
+    assert new_client(app).get("/api/me", headers={"Authorization": f"Bearer {made['token']}"}).status_code == 401

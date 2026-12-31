@@ -34,6 +34,7 @@ public class ServerPlugin extends Plugin {
             return;
         }
         String clean = uri.buildUpon().query(null).fragment(null).build().toString().replaceAll("/+$", "");
+        PushCheck.stop(getContext());
         ServerStore.save(getContext(), clean);
         call.resolve();
         getActivity().runOnUiThread(() -> getActivity().recreate());
@@ -41,6 +42,7 @@ public class ServerPlugin extends Plugin {
 
     @PluginMethod
     public void reset(PluginCall call) {
+        PushCheck.stop(getContext());
         ServerStore.clear(getContext());
         call.resolve();
         getActivity().runOnUiThread(() -> getActivity().recreate());

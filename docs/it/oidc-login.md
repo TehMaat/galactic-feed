@@ -33,6 +33,10 @@ Il collegamento automatico (stessa email verificata o stesso nome utente) non to
 | Keycloak | `https://auth.example.org/realms/<realm>` |
 | Pocket ID | `https://id.example.org` |
 
+## Dall'app Android
+
+L'[app Android](android-app.md#accesso-con-il-provider) apre l'accesso nel browser del telefono e poi torna nell'app. Nel provider non serve registrare niente in più: l'indirizzo di ritorno resta lo stesso. Si spegne da **Entra dal browser del telefono**.
+
 ## Solo provider
 
 In «Avanzate» il login con password si può spegnere, ma solo dopo aver collegato al provider almeno un amministratore.

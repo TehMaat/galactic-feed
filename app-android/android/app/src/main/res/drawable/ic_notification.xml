@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icona delle notifiche: il segno del logo (docs/img/logo.svg) in un colore solo, come vuole Android. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="46"
+    android:viewportHeight="46">
+    <group android:translateX="-12" android:translateY="-7">
+        <path android:pathData="M17,47a14,14 0,0 1,14 -14" android:strokeColor="#FFFFFFFF" android:strokeWidth="4" android:strokeLineCap="round" />
+        <path android:pathData="M17,47a24,24 0,0 1,24 -24" android:strokeColor="#FFFFFFFF" android:strokeWidth="4" android:strokeLineCap="round" />
+        <path android:pathData="M13,46a5,5 0,1 0,10 0a5,5 0,1 0,-10 0" android:fillColor="#FFFFFFFF" />
+        <path android:pathData="M48,9l1.6,4.4L54,15l-4.4,1.6L48,21l-1.6,-4.4L42,15l4.4,-1.6z" android:fillColor="#FFFFFFFF" />
+    </group>
+</vector>

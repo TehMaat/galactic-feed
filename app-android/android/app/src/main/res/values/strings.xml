@@ -15,4 +15,7 @@
     <string name="server_error_auto_many" formatted="false">Riprovo da solo tra %s secondi</string>
     <string name="server_error_auto_now">Riprovo…</string>
     <string name="server_change">Cambia server</string>
+    <!-- I canali delle notifiche (#99). -->
+    <string name="channel_news">Notizie per te</string>
+    <string name="channel_edition">Edizioni</string>
 </resources>

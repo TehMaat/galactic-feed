@@ -28,7 +28,8 @@ Everything you need to install, configure and use Galactic Feed, and to work on 
 |---|---|
 | [Using the app](usage.md) | Today with Editions and News feed, presets and filters, Search, Profile and statistics, sources, interests, look, reading and offline |
 | [AI, Editions and notifications](ai-editions-notifications.md) | The three optional features, how to turn them on and what they cost |
-| [The app on your phone](phone-app.md) | Installing the PWA on iPhone, Android and computer; the test Android app; updates |
+| [The app on your phone](phone-app.md) | Installing the PWA on iPhone, Android and computer; updates |
+| [Android app](android-app.md) | The APK: installation, notifications, signing in with the provider |
 | [Glossary](glossary.md) | Edition, News feed, preset, For you, word groups… in one line |
 
 ## For whoever works on the code

@@ -42,7 +42,8 @@ def state(
         # Funzioni che l'amministratore accende o spegne per tutti.
         "features": {"custom_fonts": ctx.instance.get("custom_fonts", conn)},
         # Accesso con il provider (#22): pulsante «Entra con …» e se il modulo con la password resta.
-        "oidc": {"enabled": cfg.ready, "label": tr(cfg.label), "password_login": oidc.password_login_allowed(cfg)},
+        "oidc": {"enabled": cfg.ready, "label": tr(cfg.label), "password_login": oidc.password_login_allowed(cfg),
+                 "app_browser": cfg.app_browser},
     }
 
 

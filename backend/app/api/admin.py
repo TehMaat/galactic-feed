@@ -346,6 +346,7 @@ class OIDCBody(BaseModel):
     admin_value: str | None = None
     password_login: bool | None = None
     rp_logout: bool | None = None
+    app_browser: bool | None = None
 
 
 @router.put("/oidc")

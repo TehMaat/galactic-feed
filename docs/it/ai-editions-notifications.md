@@ -69,4 +69,5 @@ In **Impostazioni → Notifiche** si accendono per ogni dispositivo. Poi scegli 
 
 - Su iPhone e iPad le notifiche arrivano solo nell'app aggiunta alla schermata Home (iOS 16.4 o successivo), e serve HTTPS (vedi [L'app sul telefono](phone-app.md)).
 - Il server deve poter raggiungere i servizi push dei browser (Google, Mozilla, Apple, Microsoft) su Internet. Il contenuto delle notifiche è cifrato: quei servizi non lo leggono.
+- L'[app Android](android-app.md#notifiche) fa da sola: chiede le novità al server ogni 15 minuti circa, senza servizi push.
 - La chiave delle notifiche è `vapid.pem` nella cartella dei dati: se la perdi, ogni dispositivo deve riaccenderle.
