@@ -35,8 +35,8 @@ Descrive come è fatto il codice. La proposta di partenza è stata approvata il 
 | `frontend/src/views/` | Oggi, Fonti, Interessi, Salvati, Impostazioni, Amministrazione, Accesso, Primo avvio, Invito |
 | `frontend/src/components/` | Card, Row, Reader, Sheet, Page (pagine con indice), Confirm (conferme dell'app), TabBar, Chips, Toast |
 | `frontend/src/sw.js` | Service worker |
-| `frontend/public/icons/` | Icone dell'app; `apple-touch-icon.png` (nera, una sola) per iOS |
-| `frontend/icons-src/`, `frontend/scripts/icons.mjs` | Sorgenti SVG delle icone per iOS e lo script che genera le PNG (`npm run icons`) con il Chromium di Playwright |
+| `frontend/public/icons/` | Icone dell'app, generate; `apple-touch-icon.png` (una sola) per iOS |
+| `docs/img/logo.svg`, `frontend/scripts/icons.mjs` | Il logo e lo script che ne ricava le icone di web, PWA e app Android (`npm run icons`) con il Chromium di Playwright |
 | `frontend/tests/`, `frontend/e2e/` | vitest (logica) e Playwright (prova nel browser con il server vero) |
 | `frontend/screenshots/` | Screenshot della documentazione con dati inventati (vedi [Sviluppo](development.md#screenshot)) |
 | `Dockerfile` | Build in più fasi: PWA → dipendenze Python → immagine finale (utente non root, uid 1000) |

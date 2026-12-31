@@ -6,6 +6,15 @@ To upgrade, pull the new image: database changes apply by themselves at start. B
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-31
+
+### New
+- **New icon** (#154): the browser, the installed app, the Android app and its start screen now all use the Galactic Feed logo, the same one as in the README. The mark next to the name in the app matches it too.
+
+### Upgrade notes
+- iPhone and iPad keep the icon from the moment you added the app: to see the new one, remove the app from the Home screen and add it again. Your account and data stay on the server.
+- The example `docker-compose.yml` now uses `:0.31`: if you have `:0.30`, change the number to get the new features (with `:0.30` you only get the fixes of 0.30).
+
 ## [0.30.0] - 2026-12-30
 
 ### New

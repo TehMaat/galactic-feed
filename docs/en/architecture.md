@@ -35,8 +35,8 @@ How the code is made. The starting proposal was approved on 31/10/2026; the init
 | `frontend/src/views/` | Today, Sources, Interests, Saved, Settings, Administration, Sign-in, First start, Invitation |
 | `frontend/src/components/` | Card, Row, Reader, Sheet, Page (pages with an index), Confirm (the app's confirmations), TabBar, Chips, Toast |
 | `frontend/src/sw.js` | Service worker |
-| `frontend/public/icons/` | App icons; `apple-touch-icon.png` (black, a single one) for iOS |
-| `frontend/icons-src/`, `frontend/scripts/icons.mjs` | SVG sources of the iOS icons and the script that generates the PNGs (`npm run icons`) with Playwright's Chromium |
+| `frontend/public/icons/` | App icons, generated; `apple-touch-icon.png` (a single one) for iOS |
+| `docs/img/logo.svg`, `frontend/scripts/icons.mjs` | The logo and the script that turns it into the icons of the web app, the PWA and the Android app (`npm run icons`) with Playwright's Chromium |
 | `frontend/tests/`, `frontend/e2e/` | vitest (logic) and Playwright (browser test with the real server) |
 | `frontend/screenshots/` | Documentation screenshots with made-up data (see [Development](development.md#screenshots)) |
 | `Dockerfile` | Multi-stage build: PWA → Python dependencies → final image (non-root user, uid 1000) |

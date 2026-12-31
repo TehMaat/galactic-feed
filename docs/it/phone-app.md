@@ -15,7 +15,7 @@ Galactic Feed è una PWA: si installa dal browser, senza store, e si apre a sche
 2. Tocca il pulsante Condividi, poi **Aggiungi alla schermata Home**, poi **Aggiungi**.
 3. Apri Galactic Feed dall'icona: si apre a schermo intero, come un'app.
 
-L'icona è nera, nello stile delle icone Apple, e sta bene sia con la schermata Home chiara sia con quella scura.
+L'icona è il logo di Galactic Feed, la stessa del browser e dell'app Android.
 
 Le notifiche su iPhone e iPad arrivano solo nell'app aggiunta alla schermata Home, con iOS 16.4 o successivo. L'app installata ha cookie separati da Safari: la prima volta si entra di nuovo.
 
