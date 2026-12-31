@@ -7,6 +7,7 @@ Un guscio leggero intorno all'interfaccia web: la carica dal tuo server, quindi 
 - [PWA o app?](#pwa-o-app)
 - [Installazione](#installazione)
 - [Notifiche](#notifiche)
+- [Notifiche immediate](#notifiche-immediate)
 - [Accesso con il provider](#accesso-con-il-provider)
 - [Se il server non risponde](#se-il-server-non-risponde)
 
@@ -14,9 +15,9 @@ Un guscio leggero intorno all'interfaccia web: la carica dal tuo server, quindi 
 
 | | PWA (Chrome) | App Android |
 |---|---|---|
-| Notifiche | Immediate | Ogni 15 minuti circa, spente finché non le accendi |
+| Notifiche | Immediate | Ogni 15 minuti circa, o [immediate](#notifiche-immediate) con un progetto Firebase; spente finché non le accendi |
 | Canali di notifica separati per notizie ed Edizioni | No | Sì |
-| Servizi di Google per le notifiche | Sì (il contenuto è cifrato) | No: il telefono parla solo con il tuo server |
+| Servizi di Google per le notifiche | Sì (il contenuto è cifrato) | No, a meno che l'amministratore non accenda quelle immediate |
 | Colore di Material You | No | Sì, da Android 12 |
 | Aggiornamenti | Da sola | Da sola; l'APK a mano |
 
@@ -42,6 +43,28 @@ Sono spente finché non accendi **Impostazioni → Notifiche → Notifiche su qu
 - Alcuni telefoni chiudono le app in background: se le notifiche non arrivano, togli Galactic Feed dall'ottimizzazione della batteria.
 
 Il telefono riceve un token che serve solo a ritirare le sue notifiche. Spegnerle, uscire dall'account o cambiare server lo cancella.
+
+## Notifiche immediate
+
+Con un progetto Firebase dell'amministratore, gratuito, il server sveglia i telefoni appena c'è una notifica. È **spento di default** e non serve per usare l'app: senza, resta il controllo ogni 15 minuti, che continua comunque per i segnali persi.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../img/diagrams/android-push.it-dark.svg">
+  <img alt="Quando c'è una notizia il server manda a Firebase un segnale vuoto; Firebase sveglia il telefono, che chiede le notifiche al server e le mostra" src="../img/diagrams/android-push.it-light.svg">
+</picture>
+
+Il segnale è vuoto: Google sa che il telefono è stato svegliato e quando, non che cosa dice la notifica. Vale per tutti i telefoni dell'istanza, senza un APK diverso; quelli senza i servizi di Google restano sui 15 minuti.
+
+<p align="center">
+  <img src="../img/screenshot/it/notifiche-immediate-computer-light.webp" width="700" alt="La pagina Notifiche immediate in Amministrazione: l'interruttore, spento, e i due file di Firebase da scegliere">
+</p>
+
+1. Nella [console di Firebase](https://console.firebase.google.com/) crea un progetto; Google Analytics non serve.
+2. Aggiungi un'app **Android** con il nome di pacchetto `io.github.tehmaat.galacticfeed` e scarica `google-services.json`. Gli altri passaggi che propone si saltano.
+3. In **Impostazioni progetto → Account di servizio** premi **Genera nuova chiave privata** e scarica il file. È un segreto: chi ce l'ha può usare il tuo progetto Firebase.
+4. In Galactic Feed apri **Amministrazione → Notifiche immediate**, scegli i due file, premi **Prova la configurazione** e accendi l'interruttore.
+
+I telefoni si aggiungono da soli al controllo successivo, entro 15 minuti circa. Il server deve poter raggiungere `oauth2.googleapis.com` e `fcm.googleapis.com`. La chiave è salvata cifrata; dopo averla caricata puoi cancellare il file scaricato.
 
 ## Accesso con il provider
 

@@ -42,6 +42,20 @@ final class PushStore {
         return prefs(context).getLong("last", 0);
     }
 
+    /** I dati del progetto Firebase del server (#101), o null se le notifiche immediate sono spente. */
+    static String fcmConfig(Context context) {
+        return prefs(context).getString("fcm", null);
+    }
+
+    /** L'indirizzo del telefono in Firebase. */
+    static String fcmToken(Context context) {
+        return prefs(context).getString("fcm-token", null);
+    }
+
+    static void fcm(Context context, String config, String token) {
+        prefs(context).edit().putString("fcm", config).putString("fcm-token", token).commit();
+    }
+
     static void last(Context context, long id) {
         prefs(context).edit().putLong("last", id).commit();
     }

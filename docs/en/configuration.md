@@ -70,6 +70,7 @@ This table is checked by the tests: if the server reads a variable that isn't he
 - **Sources and archive**: how many days to keep the articles, how often to check new sources (15 minutes – 1 day, default 30 minutes), home-network sources yes or no, country of the feeds.
 - **Ready-made word groups**: the ones offered to everyone in the Interests.
 - **AI**: provider, model, key (stored encrypted), daily limit, source suggestions and the head start for the Edition as a newspaper (see [AI, Editions and notifications](ai-editions-notifications.md)).
+- **Immediate notifications**: for the Android app, with your own Firebase project; off by default (see [Android app](android-app.md#immediate-notifications)).
 - **Defaults for new users**: theme and its variants, color, font, Edition and times new users start with.
 - **System status**: version, space used, last feed check, recent errors, time zone, start variables.
 

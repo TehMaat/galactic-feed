@@ -42,6 +42,7 @@
     user: t("Utente"),
     access: t("Sessioni"),
     oidc: t("Accesso con OIDC"),
+    fcm: t("Notifiche immediate"),
     sources: t("Fonti e archivio"),
     presets: t("Gruppi di parole pronti"),
     feeds: t("Nazione delle fonti"),
@@ -56,6 +57,7 @@
     ["sources", "rss", t("Fonti e archivio"), t("Conservazione, controlli, rete locale")],
     ["presets", "folder", t("Gruppi di parole pronti"), t("Proposti a tutti negli Interessi")],
     ["ai", "spark", "AI", t("Fornitore, modello e limite giornaliero")],
+    ["fcm", "bell", t("Notifiche immediate"), t("App Android, con il tuo progetto Firebase")],
     ["defaults", "sliders", t("Predefiniti per i nuovi utenti"), t("Tema, colore, font, Edizione")],
     ["status", "devices", t("Stato del sistema"), t("Versione, spazio, errori recenti")],
   ];
@@ -82,10 +84,62 @@
     if (p === "feeds") loadFeeds();
     if (p === "oidc") loadOidc();
     if (p === "status") loadStatus();
+    if (p === "fcm") loadFcm();
   }
 
   function back() {
     go(page === "user" ? "users" : page === "feeds" ? "sources" : "main");
+  }
+
+  // ---- Notifiche immediate nell'app Android (#101) ----
+  let fcm = $state(null);
+  let fcmBusy = $state(false);
+  let fcmError = $state("");
+  let fcmOk = $state(false);
+  async function loadFcm() {
+    fcmError = "";
+    fcmOk = false;
+    try {
+      fcm = await api("/admin/fcm");
+    } catch (err) {
+      toast(err.message);
+    }
+  }
+
+  async function saveFcm(body, message) {
+    fcmBusy = true;
+    fcmError = "";
+    fcmOk = false;
+    try {
+      fcm = await api("/admin/fcm", { method: "PUT", body });
+      toast(message);
+    } catch (err) {
+      fcmError = err.message;
+    } finally {
+      fcmBusy = false;
+    }
+  }
+
+  async function pickFcm(kind, e) {
+    const file = e.target.files?.[0];
+    e.target.value = ""; // così lo stesso file si può scegliere di nuovo
+    if (!file) return;
+    if (file.size > 20000) return (fcmError = t("Questo file è troppo grande per essere quello di Firebase."));
+    await saveFcm({ [kind]: await file.text() }, t("File salvato"));
+  }
+
+  async function testFcm() {
+    fcmBusy = true;
+    fcmError = "";
+    fcmOk = false;
+    try {
+      await api("/admin/fcm/test", { method: "POST" });
+      fcmOk = true;
+    } catch (err) {
+      fcmError = err.message;
+    } finally {
+      fcmBusy = false;
+    }
   }
 
   // ---- Accesso con un provider OIDC (#22) ----
@@ -585,6 +639,38 @@
         </form>
       {:else}
         <p class="loading">{t("Carico l'accesso con il provider…")}</p>
+      {/if}
+    {:else if page === "fcm"}
+      {#snippet fcmFile(kind, name, value, help)}
+        <div class="set-row"><span class="feed-name"><b>{name}</b><small>{value || help}</small></span>
+          {#if value}
+            <button type="button" class="icon-btn" aria-label={t("Togli {name}", { name })} disabled={fcmBusy} onclick={() => saveFcm({ [kind]: "" }, t("File tolto"))}><Icon name="close" /></button>
+          {:else}
+            <label class="btn-secondary small file-btn">{t("Scegli")}<input type="file" accept=".json,application/json" aria-label={name} disabled={fcmBusy} onchange={(e) => pickFcm(kind, e)} /></label>
+          {/if}
+        </div>
+      {/snippet}
+      {#if fcm}
+        <p class="set-note top">{t("Senza, l'app Android controlla le notifiche ogni 15 minuti. Con un tuo progetto Firebase (gratuito) il server sveglia subito i telefoni: Google sa quando, non che cosa dice la notifica.")}</p>
+        <div class="set-group">
+          <div class="set-row"><span>{t("Notifiche immediate")}</span>
+            <button type="button" class="switch" role="switch" aria-checked={fcm.enabled} aria-label={t("Notifiche immediate")} disabled={fcmBusy || (!fcm.enabled && !(fcm.project && fcm.account))} onclick={() => saveFcm({ enabled: !fcm.enabled }, fcm.enabled ? t("Notifiche immediate spente") : t("Notifiche immediate accese"))}></button>
+          </div>
+        </div>
+        <div class="set-label">{t("File di Firebase")}</div>
+        <div class="set-group">
+          {@render fcmFile("app", "google-services.json", fcm.project, t("Impostazioni progetto → Generali → Le tue app"))}
+          {@render fcmFile("key", t("Chiave dell'account di servizio"), fcm.account, t("Impostazioni progetto → Account di servizio → Genera nuova chiave privata"))}
+        </div>
+        <p class="set-note">{t("Nel progetto aggiungi un'app Android con questo nome di pacchetto:")} <code>{fcm.package}</code>. {t("La chiave si salva cifrata e non torna mai indietro.")}</p>
+        {#if fcm.project && fcm.account}
+          <button type="button" class="btn-secondary" disabled={fcmBusy} onclick={testFcm}><Icon name="refresh" />{t("Prova la configurazione")}</button>
+        {/if}
+        {#if fcmError}<p class="form-error" role="alert">{fcmError}</p>{/if}
+        {#if fcmOk}<p class="form-ok" role="status">{t("Firebase risponde e accetta la chiave.")}</p>{/if}
+        <p class="set-note">{t("Telefoni con le notifiche accese: {n}. Raggiungibili subito: {ready}. Gli altri si aggiungono al loro prossimo controllo, o restano sui 15 minuti se non hanno i servizi di Google.", { n: fcm.phones, ready: fcm.phones_ready })}</p>
+      {:else}
+        <p class="loading">{t("Carico le impostazioni…")}</p>
       {/if}
     {:else if page === "sources"}
       {#if instance}

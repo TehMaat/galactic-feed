@@ -195,7 +195,7 @@ def _phone(client):
 def test_android_app_collects_its_notifications(admin, app):
     device, check = _phone(admin)
     assert admin.get(f"/api/push/app/{device}").json() == {"known": True}
-    assert check().json() == {"notifications": [], "last": 0, "badge": 0}
+    assert check().json() == {"notifications": [], "last": 0, "badge": 0, "fcm": None}
 
     admin.post("/api/interests/keywords", json={"keyword": "ricetta", "level": "alta"})
     admin.patch("/api/me", json={"prefs": {"notify_folders": ["none"], "edition": True}})

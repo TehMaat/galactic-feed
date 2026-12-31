@@ -120,7 +120,7 @@ and fails if:
 - a diagram changed without regenerating its images, or an image no longer has its source;
 - data that looks real appears: IP addresses outside the documentation ones (`192.0.2.x`, `198.51.100.x`, `203.0.113.x`; `127.0.0.1` and the Docker networks `172.16.0.0/12` are allowed too), emails not `@example.org`, home-network hosts (`.lan`, `.local`, `.home`…);
 - the «Full Vibe Coded» badge is missing in one of the two READMEs or of the two docs indexes;
-- the recommended series written in the docs (`galactic-feed:0.36`, «`0.36` (recommended)») isn't the one in `VERSION`.
+- the recommended series written in the docs (`galactic-feed:0.37`, «`0.37` (recommended)») isn't the one in `VERSION`.
 
 The shared standard's check (`python3 .github/standard/lingue.py`, in the Standard workflow) also verifies that README and docs exist in both languages.
 
@@ -186,7 +186,7 @@ The Android shell (#99) is in [`app-android/`](../../app-android/): a [Capacitor
 |---|---|
 | `GalacticServer` | Reads, saves and removes the server's address |
 | `GalacticColors` | The Material You color |
-| `GalacticPush` | Notifications: permission, check every 15 minutes with Android's `JobScheduler` (`PushJob`, `PushCheck`), channels |
+| `GalacticPush` | Notifications: permission, check every 15 minutes with Android's `JobScheduler` (`PushJob`, `PushCheck`), channels, Firebase signals (`Fcm`, `WakeService`) |
 | `GalacticLogin` | Signing in with the provider in the phone's browser, and the return with `galacticfeed://login` |
 
 The frontend knows it's inside the app from `window.Capacitor` ([`frontend/src/lib/native.js`](../../frontend/src/lib/native.js)): outside the app nothing changes.
@@ -221,6 +221,8 @@ base64 -w0 galactic-feed.jks
 | `ANDROID_KEYSTORE_PASSWORD` | The password chosen with `keytool` |
 | `ANDROID_KEY_ALIAS` | The alias, `galactic-feed` in the example |
 
+The APK contains no Firebase project: `google-services.json` isn't needed, the data comes from the server of whoever uses the app.
+
 The APK takes its version from `VERSION` (`versionName`, and `versionCode` = MAJOR×10000 + MINOR×100 + PATCH); `scripts/release.py bump` also updates `app-android/package.json`.
 
 ## Outlet catalogue
@@ -248,7 +250,7 @@ The catalogue contains real outlets because they are the data that makes the sea
 
 The images are on GitHub Container Registry: `ghcr.io/tehmaat/galactic-feed`.
 
-- `0.36` and `0.36.0`: the published versions (see [Upgrading and backup](upgrade-and-backup.md#versions-and-series));
+- `0.37` and `0.37.0`: the published versions (see [Upgrading and backup](upgrade-and-backup.md#versions-and-series));
 - `latest`: the latest version of the main branch;
 - `sha-xxxxxxx`: a specific commit.
 

@@ -5,9 +5,10 @@ from __future__ import annotations
 import sqlite3
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from .. import instance, oidc
+from ..push import fcm
 from ..config import VERSION
 from ..db import get_setting, iso, now
 from ..deps import AppContext, User, get_ctx, get_db, require_admin
@@ -403,3 +404,74 @@ async def test_oidc(_: User = Depends(require_admin), ctx: AppContext = Depends(
         "end_session": bool(doc.get("end_session_endpoint")),
         "message": t("Il provider risponde: {keys} chiavi, firma {algorithms}. Ora prova a entrare con «{label}».", keys=len(keys), algorithms=", ".join(algs), label=tr(cfg.label)),
     }
+
+
+# ---------- Notifiche immediate nell'app Android (#101) ----------
+
+
+def _fcm_payload(conn: sqlite3.Connection, ctx: AppContext) -> dict:
+    cfg = fcm.load(conn, ctx.secret)
+    count = conn.execute("SELECT COUNT(*), COUNT(NULLIF(fcm_token, '')) FROM app_devices").fetchone()
+    return {
+        "enabled": cfg.enabled, "ready": cfg.ready,
+        # Mai la chiave: solo di che progetto e di che account è.
+        "project": cfg.app.get("project_id"), "account": cfg.key.get("client_email"),
+        "package": fcm.PACKAGE, "phones": count[0], "phones_ready": count[1],
+    }
+
+
+@router.get("/fcm")
+def get_fcm(_: User = Depends(require_admin), conn: sqlite3.Connection = Depends(get_db), ctx: AppContext = Depends(get_ctx)):
+    return _fcm_payload(conn, ctx)
+
+
+class FCMBody(BaseModel):
+    enabled: bool | None = None
+    # Il contenuto dei due file; "" li toglie.
+    app: str | None = Field(default=None, max_length=fcm.MAX_FILE)
+    key: str | None = Field(default=None, max_length=fcm.MAX_FILE)
+
+
+@router.put("/fcm")
+def put_fcm(
+    body: FCMBody, _: User = Depends(require_admin), conn: sqlite3.Connection = Depends(get_db), ctx: AppContext = Depends(get_ctx)
+):
+    cfg = fcm.load(conn, ctx.secret)
+    project = cfg.app.get("project_id")
+    try:
+        if body.app is not None:
+            cfg.app = fcm.parse_app(body.app) if body.app else {}
+        if body.key is not None:
+            cfg.key = fcm.parse_key(body.key) if body.key else {}
+    except fcm.FCMError as exc:
+        raise HTTPException(status_code=422, detail=exc.message)
+    if body.enabled is not None:
+        cfg.enabled = body.enabled
+    if cfg.app and cfg.key and cfg.app["project_id"] != cfg.key["project_id"]:
+        raise HTTPException(
+            status_code=422,
+            detail=tk("I due file sono di progetti diversi: «{app}» e «{key}».", app=cfg.app["project_id"], key=cfg.key["project_id"]),
+        )
+    if not (cfg.app and cfg.key):
+        if body.enabled:
+            raise HTTPException(status_code=422, detail=tk("Per accendere le notifiche immediate servono i due file di Firebase."))
+        cfg.enabled = False
+    fcm.save(conn, cfg, ctx.secret)
+    ctx.notifier.fcm.forget()
+    if cfg.app.get("project_id") != project:
+        # Gli indirizzi dei telefoni valgono solo per il progetto che li ha dati.
+        with conn:
+            conn.execute("UPDATE app_devices SET fcm_token = ''")
+    return _fcm_payload(conn, ctx)
+
+
+@router.post("/fcm/test")
+async def test_fcm(_: User = Depends(require_admin), ctx: AppContext = Depends(get_ctx)):
+    cfg = ctx.notifier.fcm.config()
+    if not (cfg.app and cfg.key):
+        raise HTTPException(status_code=422, detail=tk("Per accendere le notifiche immediate servono i due file di Firebase."))
+    try:
+        await ctx.notifier.fcm.test(cfg)
+    except fcm.FCMError as exc:
+        raise HTTPException(status_code=502, detail=exc.message)
+    return {"ok": True}

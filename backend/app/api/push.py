@@ -46,6 +46,7 @@ class TestBody(BaseModel):
 
 class CheckBody(BaseModel):
     after: int = Field(default=0, ge=0)
+    fcm: str | None = Field(default=None, max_length=1000)  # l'indirizzo del telefono in Firebase (#101)
 
 
 def _devices(conn: sqlite3.Connection, user_id: int) -> int:
@@ -174,4 +175,4 @@ def check_app(
     if row is None:
         raise HTTPException(status_code=401, detail=tk("Questo dispositivo non risulta iscritto: spegni e riaccendi le notifiche."))
     response.headers["Cache-Control"] = "no-store"
-    return ctx.notifier.collect(conn, row["id"], row["user_id"], body.after)
+    return ctx.notifier.collect(conn, row["id"], row["user_id"], body.after, body.fcm)

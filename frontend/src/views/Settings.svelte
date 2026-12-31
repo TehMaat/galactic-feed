@@ -137,6 +137,7 @@
   let pushOn = $state(false);
   let pushBusy = $state(false);
   let pushError = $state("");
+  let pushInstant = $state(false); // app Android con Firebase (#101)
   const notifyFolders = $derived(me?.prefs?.notify_folders || []);
   const categories = $derived([
     ...data.folders.map((f) => ({ key: String(f.id), name: f.name, color: folderColor(f.color) })),
@@ -147,7 +148,9 @@
       (pushOn
         ? notifyFolders.length
           ? isNativeApp
-            ? t("Il telefono controlla ogni 15 minuti circa, anche con l'app chiusa: Android può rimandare per risparmiare batteria. Suono e stile si scelgono nelle impostazioni di Android, separati per notizie ed Edizioni.")
+            ? pushInstant
+              ? t("Arrivano subito. Suono e stile si scelgono nelle impostazioni di Android, separati per notizie ed Edizioni.")
+              : t("Il telefono controlla ogni 15 minuti circa, anche con l'app chiusa: Android può rimandare per risparmiare batteria. Suono e stile si scelgono nelle impostazioni di Android, separati per notizie ed Edizioni.")
             : t("Ti avviso quando arriva una notizia per te in queste categorie, al massimo una volta ogni 10 minuti. Sull'icona dell'app compare il numero di non letti.")
           : t("Scegli almeno una categoria importante: ti avviso quando arriva una notizia per te.")
         : isIos() && !isStandalone()
@@ -160,6 +163,7 @@
       syncPush().then((s) => {
         pushOn = s.on;
         pushError = s.error;
+        pushInstant = !!s.instant;
       });
   });
 

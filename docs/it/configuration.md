@@ -70,6 +70,7 @@ Questa tabella è controllata dai test: se il server legge una variabile che qui
 - **Fonti e archivio**: per quanti giorni tenere gli articoli, ogni quanto controllare le fonti nuove (15 minuti – 1 giorno, predefinito 30 minuti), fonti della rete di casa sì o no, nazione dei feed.
 - **Gruppi di parole pronti**: quelli proposti a tutti negli Interessi.
 - **AI**: fornitore, modello, chiave (salvata cifrata), limite giornaliero, consigli di fonti e anticipo per l'Edizione come giornale (vedi [AI, Edizioni e notifiche](ai-editions-notifications.md)).
+- **Notifiche immediate**: per l'app Android, con un tuo progetto Firebase; spente di default (vedi [App Android](android-app.md#notifiche-immediate)).
 - **Predefiniti per i nuovi utenti**: tema e sue varianti, colore, font, Edizione e orari con cui parte chi si iscrive.
 - **Stato del sistema**: versione, spazio occupato, ultimo controllo dei feed, errori recenti, fuso orario, variabili d'avvio.
 

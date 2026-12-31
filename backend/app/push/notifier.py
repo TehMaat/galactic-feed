@@ -6,7 +6,7 @@
   insieme diventano una notifica sola; al massimo una ogni THROTTLE secondi per utente.
 - Edizione pronta: se l'utente lo vuole, appena il server la compone.
 - App Android (#99): non riceve invii, passa a ritirare le sue notifiche ogni 15 minuti. Restano in
-  app_queue fino al ritiro, al massimo un giorno.
+  app_queue fino al ritiro, al massimo un giorno. Con Firebase (#101, fcm.py) il server lo sveglia subito.
 Ogni notifica porta il numero di non letti, che il service worker mette sull'icona.
 """
 
@@ -25,6 +25,7 @@ from ..reading import query
 from ..reading.query import ArticleFilter
 from ..i18n import t, user_lang
 from ..reading.edition import display_name
+from . import fcm
 from .webpush import Subscription, Vapid, send
 
 log = logging.getLogger("galactic_feed.push")
@@ -56,6 +57,7 @@ class Notifier:
         self.ctx = ctx
         self.vapid: Vapid | None = None
         self.client: httpx.AsyncClient | None = None
+        self.fcm: fcm.Fcm | None = None
         self.last_sent: dict[int, int] = {}
 
     def start(self) -> None:
@@ -68,6 +70,7 @@ class Notifier:
             log.warning("PUBLIC_URL non è un indirizzo https: le notifiche su Safari e iPhone potrebbero non arrivare.")
         self.vapid = Vapid.load_or_create(settings.data_dir / "vapid.pem", subject)
         self.client = httpx.AsyncClient(timeout=15, follow_redirects=False)
+        self.fcm = fcm.Fcm(self.ctx, self.client)
 
     async def close(self) -> None:
         if self.client:
@@ -90,6 +93,8 @@ class Notifier:
         if endpoint is None:
             with self.ctx.db.session() as conn, conn:
                 sent += self.enqueue(conn, user_id, data, articles)
+            if sent:
+                await self.fcm.wake(user_id)
         for sub in subs:
             outcome = await send(self.client, self.vapid, sub, data, urgency)
             with self.ctx.db.session() as conn, conn:
@@ -122,16 +127,21 @@ class Notifier:
         )
         return cur.rowcount
 
-    def collect(self, conn: sqlite3.Connection, device_id: int, user_id: int, after: int) -> dict:
+    def collect(self, conn: sqlite3.Connection, device_id: int, user_id: int, after: int, fcm_token: str | None = None) -> dict:
         """Le notifiche che il telefono non ha ancora: quelle fino a «after» le ha già mostrate.
 
         Le notizie arrivate tra un controllo e l'altro diventano una notifica sola, senza quelle
-        già lette; delle altre con lo stesso tag vale l'ultima.
+        già lette; delle altre con lo stesso tag vale l'ultima. Insieme viaggiano i dati di Firebase:
+        il server dice se le notifiche immediate sono accese e con che progetto, il telefono manda il
+        suo indirizzo.
         """
         ts = now()
         with conn:
             conn.execute("UPDATE app_devices SET last_seen_at = ? WHERE id = ?", (ts, device_id))
             conn.execute("DELETE FROM app_queue WHERE device_id = ? AND (id <= ? OR created_at < ?)", (device_id, after, ts - QUEUE_SECONDS))
+            if fcm_token is not None:
+                conn.execute("UPDATE app_devices SET fcm_token = ? WHERE id = ?", (fcm_token, device_id))
+        firebase = fcm.load(conn, self.ctx.secret)
         rows = conn.execute("SELECT id, data, articles FROM app_queue WHERE device_id = ? ORDER BY id", (device_id,)).fetchall()
         prefs = prefs_with_defaults(json.loads(conn.execute("SELECT prefs FROM users WHERE id = ?", (user_id,)).fetchone()["prefs"] or "{}"))
         ids = [i for r in rows if r["articles"] for i in json.loads(r["articles"])]
@@ -160,6 +170,7 @@ class Notifier:
                 for key, d in out.items()
             ],
             "last": rows[-1]["id"] if rows else after,
+            "fcm": firebase.app if firebase.ready else None,
             "badge": unread_count(conn, user_id, prefs["dedupe"], prefs["hide_partial"]),
         }
 

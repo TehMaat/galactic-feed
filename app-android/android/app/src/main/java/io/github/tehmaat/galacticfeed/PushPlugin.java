@@ -84,6 +84,7 @@ public class PushPlugin extends Plugin {
         JSObject result = new JSObject();
         result.put("on", PushStore.on(getContext()));
         result.put("allowed", PushCheck.allowed(getContext()));
+        result.put("instant", PushStore.fcmToken(getContext()) != null);
         result.put("device", PushStore.device(getContext()));
         return result;
     }

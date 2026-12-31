@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { expect, test } from "@playwright/test";
 import fs from "node:fs";
 import os from "node:os";
@@ -1663,4 +1664,37 @@ test("Edizione come giornale: si sceglie, si legge senza AI e poi con i pezzi sc
 
   await call("DELETE", `/api/edition-configs/${config}`);
   await call("PUT", "/api/admin/ai", { provider: before.provider, base_url: before.base_url, model: before.model });
+});
+
+test("amministrazione: notifiche immediate, spente finché non ci sono i file di Firebase (#101)", async ({ page }) => {
+  await login(page, { width: 1280, height: 900 });
+  await tab(page, "Amministrazione");
+  const admin = page.locator(ADMIN);
+  await admin.getByRole("button", { name: /^Notifiche immediate/ }).first().click();
+  const sw = admin.getByRole("switch", { name: "Notifiche immediate" });
+  await expect(sw).toHaveAttribute("aria-checked", "false");
+  await expect(sw).toBeDisabled();
+
+  const { privateKey } = crypto.generateKeyPairSync("rsa", { modulusLength: 2048, privateKeyEncoding: { type: "pkcs8", format: "pem" }, publicKeyEncoding: { type: "spki", format: "pem" } });
+  const upload = (label, name, data) => admin.getByLabel(label).setInputFiles({ name, mimeType: "application/json", buffer: Buffer.from(JSON.stringify(data)) });
+  await upload("google-services.json", "sbagliato.json", { ciao: 1 });
+  await expect(admin.locator(".form-error")).toContainText("non è un google-services.json valido");
+  await upload("google-services.json", "google-services.json", {
+    project_info: { project_number: "123456789012", project_id: "galactic-prova" },
+    client: [{ client_info: { mobilesdk_app_id: "1:123456789012:android:abc", android_client_info: { package_name: "io.github.tehmaat.galacticfeed" } }, api_key: [{ current_key: "finta" }] }],
+  });
+  await expect(admin).toContainText("galactic-prova");
+  await expect(sw).toBeDisabled();
+  await upload("Chiave dell'account di servizio", "chiave.json", { type: "service_account", project_id: "galactic-prova", client_email: "invio@galactic-prova.example.org", private_key: privateKey });
+  await expect(admin).toContainText("invio@galactic-prova.example.org");
+
+  await sw.click();
+  await expect(sw).toHaveAttribute("aria-checked", "true");
+  await expect(admin.getByRole("button", { name: "Prova la configurazione" })).toBeVisible();
+  // Tolta la chiave si spegne da sola.
+  await admin.getByRole("button", { name: "Togli Chiave dell'account di servizio" }).click();
+  await expect(sw).toHaveAttribute("aria-checked", "false");
+  await expect(sw).toBeDisabled();
+  await admin.getByRole("button", { name: "Togli google-services.json" }).click();
+  await expect(admin.getByLabel("google-services.json")).toBeAttached();
 });

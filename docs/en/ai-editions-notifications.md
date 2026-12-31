@@ -69,5 +69,5 @@ In **Settings → Notifications** they are turned on for each device. Then you c
 
 - On iPhone and iPad notifications arrive only in the app added to the Home screen (iOS 16.4 or later), and HTTPS is needed (see [The app on your phone](phone-app.md)).
 - The server must be able to reach the browsers' push services (Google, Mozilla, Apple, Microsoft) on the Internet. The content of the notifications is encrypted: those services can't read it.
-- The [Android app](android-app.md#notifications) works on its own: it asks the server for news about every 15 minutes, without push services.
+- The [Android app](android-app.md#notifications) works on its own: it asks the server for news about every 15 minutes, without push services. With a Firebase project they can be [immediate](android-app.md#immediate-notifications).
 - The notification key is `vapid.pem` in the data folder: if you lose it, every device must turn them on again.

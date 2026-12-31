@@ -7,6 +7,7 @@ A thin shell around the web interface: it loads it from your server, so when you
 - [PWA or app?](#pwa-or-app)
 - [Installation](#installation)
 - [Notifications](#notifications)
+- [Immediate notifications](#immediate-notifications)
 - [Signing in with the provider](#signing-in-with-the-provider)
 - [If the server doesn't answer](#if-the-server-doesnt-answer)
 
@@ -14,9 +15,9 @@ A thin shell around the web interface: it loads it from your server, so when you
 
 | | PWA (Chrome) | Android app |
 |---|---|---|
-| Notifications | Immediate | About every 15 minutes, off until you turn them on |
+| Notifications | Immediate | About every 15 minutes, or [immediate](#immediate-notifications) with a Firebase project; off until you turn them on |
 | Separate notification channels for news and Editions | No | Yes |
-| Google services for notifications | Yes (the content is encrypted) | No: the phone talks only to your server |
+| Google services for notifications | Yes (the content is encrypted) | No, unless the administrator turns on the immediate ones |
 | Material You color | No | Yes, from Android 12 |
 | Updates | By itself | By itself; the APK by hand |
 
@@ -42,6 +43,28 @@ They are off until you turn on **Settings → Notifications → Notifications on
 - Some phones close apps in the background: if notifications don't arrive, exclude Galactic Feed from battery optimization.
 
 The phone receives a token that only serves to collect its notifications. Turning them off, signing out or changing server deletes it.
+
+## Immediate notifications
+
+With a Firebase project of the administrator's, free of charge, the server wakes the phones as soon as there is a notification. It's **off by default** and not needed to use the app: without it, the check every 15 minutes remains, and it goes on anyway for lost signals.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../img/diagrams/android-push.en-dark.svg">
+  <img alt="When there is news the server sends Firebase an empty signal; Firebase wakes the phone, which asks the server for the notifications and shows them" src="../img/diagrams/android-push.en-light.svg">
+</picture>
+
+The signal is empty: Google knows that the phone was woken and when, not what the notification says. It works for all the phones of the instance, without a different APK; the ones without Google services stay at 15 minutes.
+
+<p align="center">
+  <img src="../img/screenshot/en/notifiche-immediate-computer-light.webp" width="700" alt="The Immediate notifications page in Administration: the switch, off, and the two Firebase files to choose">
+</p>
+
+1. In the [Firebase console](https://console.firebase.google.com/) create a project; Google Analytics isn't needed.
+2. Add an **Android** app with the package name `io.github.tehmaat.galacticfeed` and download `google-services.json`. Skip the other steps it suggests.
+3. In **Project settings → Service accounts** press **Generate new private key** and download the file. It's a secret: whoever has it can use your Firebase project.
+4. In Galactic Feed open **Administration → Immediate notifications**, choose the two files, press **Test the configuration** and turn the switch on.
+
+Phones join by themselves at their next check, within about 15 minutes. The server must be able to reach `oauth2.googleapis.com` and `fcm.googleapis.com`. The key is stored encrypted; after uploading it you can delete the downloaded file.
 
 ## Signing in with the provider
 

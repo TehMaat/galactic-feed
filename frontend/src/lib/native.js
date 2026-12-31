@@ -85,7 +85,7 @@ export function nativePushSupported() {
   return Boolean(plugins()?.GalacticPush);
 }
 
-/** Lo stato sul telefono: { on, allowed, device }. */
+/** Lo stato sul telefono: { on, allowed, device, instant }, con instant se il server lo sveglia subito (#101). */
 export const nativePushStatus = () => plugins().GalacticPush.status();
 
 /** Chiede il permesso, registra il telefono e fa partire i controlli. false se il permesso manca. */

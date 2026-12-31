@@ -1,0 +1,11 @@
+sequenceDiagram
+  participant S as Il tuo server
+  participant G as Firebase
+  participant A as App Android
+  Note over S: C'è una notizia<br/>per te
+  S->>G: Segnale vuoto
+  G->>A: Sveglia il telefono
+  A->>S: Che novità ci sono?
+  S-->>A: Le notifiche
+  Note over A: Le mostra
+  Note over A: Senza Firebase<br/>lo chiede da sola<br/>ogni 15 minuti

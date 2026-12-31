@@ -26,7 +26,7 @@ How the code is made. The starting proposal was approved on 31/10/2026; the init
 | `backend/app/feeds/` | discovery, fetcher, parser, youtube, extract (full text), icons, geo (country and language), sanitize, scheduler |
 | `backend/app/reading/` | matching (interests and muted words), presets (ready-made groups), tagging (suggested tags), dedupe (duplicates), query, edition and schedule (Editions) |
 | `backend/app/ai/` | Configuration, providers (Ollama/OpenAI, Anthropic), AI filter, summaries |
-| `backend/app/push/` | Web Push (VAPID, encryption) and notification rules |
+| `backend/app/push/` | Web Push (VAPID, encryption), Firebase signals for the Android app and notification rules |
 | `backend/app/i18n/` | Language of the server texts (errors, notifications, default names): `tk()`, `t()`, `tr()` and `en.py` with the English translations |
 | `backend/app/hooks.py` | Hooks between the parts: new articles, Edition ready |
 | `backend/tests/` | pytest, with fake feeds and sites: no calls to the Internet |
@@ -122,7 +122,7 @@ All under `/api`; except `auth`, `invites` and `health` they require signing in.
 
 | Area | Endpoints |
 |---|---|
-| Sign-in | `GET auth/state` · `POST auth/setup` · `POST auth/login` · `POST auth/logout` · `GET auth/oidc/start` · `GET auth/oidc/callback` · `GET`/`DELETE me/identities[/{id}]` · `GET`/`PUT admin/oidc` · `POST admin/oidc/test` |
+| Sign-in | `GET auth/state` · `POST auth/setup` · `POST auth/login` · `POST auth/logout` · `GET auth/oidc/start` · `GET auth/oidc/callback` · `POST auth/oidc/app` · `GET`/`DELETE me/identities[/{id}]` · `GET`/`PUT admin/oidc` · `POST admin/oidc/test` |
 | Invitations | `GET invites/{token}` · `POST invites/{token}/accept` (password reset too) |
 | Profile | `GET`/`PATCH me` · `POST me/password` · `GET me/sessions` · `DELETE me/sessions/{id}` · `PUT`/`DELETE me/avatar` · `GET avatars/{id}` · `PUT`/`DELETE me/font` · `GET me/font/file` · `GET me/stats?period=settimana` (or `mese`, `anno`, `sempre`) |
 | Admin | `GET admin/users` · `PATCH`/`DELETE admin/users/{id}` · `POST admin/users/{id}/reset` · `GET`/`POST admin/invites` · `DELETE admin/invites/{id}` · `GET admin/status` · `GET`/`PATCH admin/settings` (instance settings) · `GET`/`PUT admin/defaults` (preferences of new users) |
@@ -135,7 +135,7 @@ All under `/api`; except `auth`, `invites` and `health` they require signing in.
 | Editions | `GET`/`POST edition-configs` · `PATCH`/`DELETE edition-configs/{id}` · `POST edition-configs/{id}/duplicate` · `PUT edition-configs/order` · `POST edition-configs/preview` · `GET editions/latest[?config=]` · `GET editions/today` (Today's Editions) · `GET`/`DELETE editions/{id}` · `POST editions` (put together now) |
 | Admin (2) | `GET`/`POST admin/presets` · `PATCH`/`DELETE admin/presets/{id}` (ready-made groups) · `GET admin/feeds` · `PATCH admin/feeds/{id}` (feed country) |
 | AI | `GET ai/status` · `GET`/`PUT admin/ai` · `POST admin/ai/test` · `POST articles/{id}/summary` · `POST suggestions` · `GET suggestions/{id}` · `POST suggestions/dismiss` |
-| Notifications | `GET push/key` · `GET`/`POST`/`DELETE push/subscriptions` · `POST push/test` |
+| Notifications | `GET push/key` · `GET`/`POST`/`DELETE push/subscriptions` · `POST push/test` · `POST push/app` · `GET`/`DELETE push/app/{id}` · `POST push/app/check` (the phone, with its token) · `GET`/`PUT admin/fcm` · `POST admin/fcm/test` |
 | Images | `GET img?u=…&s=…` (signed proxy) |
 | System | `GET health` |
 

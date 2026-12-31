@@ -6,6 +6,15 @@ To upgrade, pull the new image: database changes apply by themselves at start. B
 
 ## [Unreleased]
 
+## [0.37.0] - 2026-12-31
+
+### New
+
+- **Android app: immediate notifications**, with your own free Firebase project. Add its two files in **Administration → Immediate notifications** and turn the switch on: the server wakes the phones with an empty signal, so Google never sees what a notification says. Off by default; the check every 15 minutes stays as a fallback. The same APK works with any server (#101).
+
+### Upgrade notes
+- The example `docker-compose.yml` now uses `:0.37`: if you have `:0.36`, change the number to get the new features (with `:0.36` you only get the fixes of 0.36).
+
 ## [0.36.0] - 2026-12-31
 
 ### New

@@ -26,6 +26,7 @@ import org.json.JSONObject;
 /**
  * Le notifiche dell'app (#99). Nella WebView il Web Push non esiste: il telefono chiede da solo al
  * server le sue notifiche ogni 15 minuti, il minimo che Android permette a un lavoro periodico.
+ * Se il server ha Firebase (#101) un segnale fa partire lo stesso controllo subito.
  */
 final class PushCheck {
 
@@ -54,6 +55,7 @@ final class PushCheck {
     /** Spegne le notifiche: niente più controlli, e il token si dimentica. */
     static void stop(Context context) {
         ((JobScheduler) context.getSystemService(Context.JOB_SCHEDULER_SERVICE)).cancel(JOB);
+        Fcm.stop(context);
         PushStore.clear(context);
         manager(context).cancelAll();
     }
@@ -84,9 +86,15 @@ final class PushCheck {
 
     /** Un controllo, fuori dal thread principale. Un controllo alla volta, così nessuna notifica esce due volte. */
     static synchronized void run(Context context) throws IOException, JSONException {
+        // Un indirizzo Firebase nuovo si manda subito, senza aspettare il prossimo giro.
+        if (request(context)) request(context);
+    }
+
+    /** Restituisce true se il telefono ha un indirizzo Firebase che il server non conosce ancora. */
+    private static boolean request(Context context) throws IOException, JSONException {
         String server = PushStore.server(context);
         String token = PushStore.token(context);
-        if (server == null || token == null || !allowed(context)) return;
+        if (server == null || token == null || !allowed(context)) return false;
         HttpURLConnection http = (HttpURLConnection) new URL(server + "/api/push/app/check").openConnection();
         try {
             http.setConnectTimeout(TIMEOUT);
@@ -99,7 +107,9 @@ final class PushCheck {
             http.setRequestProperty("Accept", "application/json");
             http.setRequestProperty("Authorization", "Bearer " + token);
             http.setRequestProperty("User-Agent", "GalacticFeedAndroid/" + BuildConfig.VERSION_NAME);
-            byte[] body = new JSONObject().put("after", PushStore.last(context)).toString().getBytes(StandardCharsets.UTF_8);
+            String address = PushStore.fcmToken(context);
+            JSONObject ask = new JSONObject().put("after", PushStore.last(context)).put("fcm", address == null ? "" : address);
+            byte[] body = ask.toString().getBytes(StandardCharsets.UTF_8);
             try (OutputStream out = http.getOutputStream()) {
                 out.write(body);
             }
@@ -108,15 +118,16 @@ final class PushCheck {
             // proxy invece non è JSON, e non deve spegnere niente.
             if (status == HttpURLConnection.HTTP_UNAUTHORIZED && String.valueOf(http.getContentType()).startsWith("application/json")) {
                 if (token.equals(PushStore.token(context))) stop(context);
-                return;
+                return false;
             }
             if (status != HttpURLConnection.HTTP_OK) throw new IOException("HTTP " + status);
             JSONObject data = new JSONObject(read(http.getInputStream()));
             // Nel frattempo le notifiche possono essere state spente, o riaccese con un altro token.
-            if (!token.equals(PushStore.token(context))) return;
+            if (!token.equals(PushStore.token(context))) return false;
             JSONArray list = data.getJSONArray("notifications");
             for (int i = 0; i < list.length(); i++) show(context, list.getJSONObject(i), data.optInt("badge"));
             PushStore.last(context, data.getLong("last"));
+            return Fcm.apply(context, data.optJSONObject("fcm"));
         } finally {
             http.disconnect();
         }

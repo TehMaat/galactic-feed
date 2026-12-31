@@ -119,7 +119,7 @@ e fallisce se:
 - un diagramma è cambiato senza rigenerare le sue immagini, o un'immagine non ha più il suo sorgente;
 - compaiono dati che sembrano veri: indirizzi IP fuori da quelli di documentazione (`192.0.2.x`, `198.51.100.x`, `203.0.113.x`; ammessi anche `127.0.0.1` e le reti di Docker `172.16.0.0/12`), email non `@example.org`, host di una rete di casa (`.lan`, `.local`, `.home`…);
 - manca il badge «Full Vibe Coded» in uno dei due README o dei due indici delle docs;
-- la serie consigliata scritta nelle docs (`galactic-feed:0.36`, «`0.36` (consigliata)») non è quella di `VERSION`.
+- la serie consigliata scritta nelle docs (`galactic-feed:0.37`, «`0.37` (consigliata)») non è quella di `VERSION`.
 
 Il controllo dello standard comune (`python3 .github/standard/lingue.py`, nel workflow Standard) verifica anche che README e docs ci siano in tutte e due le lingue.
 
@@ -185,7 +185,7 @@ Il guscio Android (#99) sta in [`app-android/`](../../app-android/): un progetto
 |---|---|
 | `GalacticServer` | Legge, salva e toglie l'indirizzo del server |
 | `GalacticColors` | Il colore di Material You |
-| `GalacticPush` | Notifiche: permesso, controllo ogni 15 minuti con il `JobScheduler` di Android (`PushJob`, `PushCheck`), canali |
+| `GalacticPush` | Notifiche: permesso, controllo ogni 15 minuti con il `JobScheduler` di Android (`PushJob`, `PushCheck`), canali, segnali di Firebase (`Fcm`, `WakeService`) |
 | `GalacticLogin` | Accesso con il provider nel browser del telefono, e il ritorno con `galacticfeed://login` |
 
 Il frontend sa di essere nell'app da `window.Capacitor` ([`frontend/src/lib/native.js`](../../frontend/src/lib/native.js)): fuori dall'app non cambia niente.
@@ -220,6 +220,8 @@ base64 -w0 galactic-feed.jks
 | `ANDROID_KEYSTORE_PASSWORD` | La password scelta con `keytool` |
 | `ANDROID_KEY_ALIAS` | L'alias, `galactic-feed` nell'esempio |
 
+L'APK non contiene nessun progetto Firebase: `google-services.json` non serve, i dati arrivano dal server di chi usa l'app.
+
 L'APK prende la versione da `VERSION` (`versionName`, e `versionCode` = MAGGIORE×10000 + MINORE×100 + CORRETTIVA); `scripts/release.py bump` aggiorna anche `app-android/package.json`.
 
 ## Catalogo delle testate
@@ -247,7 +249,7 @@ Il catalogo contiene testate vere perché sono i dati che fanno funzionare la ri
 
 Le immagini sono su GitHub Container Registry: `ghcr.io/tehmaat/galactic-feed`.
 
-- `0.36` e `0.36.0`: le versioni pubblicate (vedi [Aggiornare e backup](upgrade-and-backup.md#versioni-e-serie));
+- `0.37` e `0.37.0`: le versioni pubblicate (vedi [Aggiornare e backup](upgrade-and-backup.md#versioni-e-serie));
 - `latest`: l'ultima versione del ramo principale;
 - `sha-xxxxxxx`: un commit preciso.
 

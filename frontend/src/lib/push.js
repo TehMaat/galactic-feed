@@ -102,7 +102,7 @@ export async function enablePush() {
 export async function syncPush() {
   if (isNativeApp) {
     if (!nativePushSupported()) return { on: false, error: "" };
-    const { on, allowed, device } = await nativePushStatus();
+    const { on, allowed, device, instant } = await nativePushStatus();
     if (!on) return { on: false, error: "" };
     try {
       // Il server può averlo dimenticato (dati ricreati, troppi dispositivi): si registra di nuovo.
@@ -110,7 +110,7 @@ export async function syncPush() {
     } catch {
       /* senza rete resta com'è */
     }
-    return { on: true, error: allowed ? "" : t(BLOCKED_APP) };
+    return { on: true, error: allowed ? "" : t(BLOCKED_APP), instant: Boolean(instant) };
   }
   const sub = await currentSubscription();
   if (!sub) return { on: false, error: "" };
