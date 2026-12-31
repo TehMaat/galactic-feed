@@ -91,5 +91,6 @@ Tutto sta in `/data` (o nella cartella di `DATA_DIR`):
 | `secret.key` | La chiave che cifra i segreti nel database (chiave dell'AI, client secret OIDC). Senza questa, quei segreti vanno reinseriti |
 | `vapid.pem` | La chiave delle notifiche push. Se la perdi, ogni dispositivo deve riaccenderle |
 | `cache/icons/` | Le icone delle fonti, tenute 7 giorni perché compaiano subito. Si può cancellare: si riscaricano da sole |
+| `fonts/` | I font caricati dagli utenti, una cartella per utente. Entrano nella copia di `/data` |
 
 Come copiarli e ripristinarli è in [Aggiornare e backup](upgrade-and-backup.md#copia-dei-dati).

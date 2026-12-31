@@ -25,4 +25,11 @@
       for (var k in v) document.documentElement.style.setProperty(k, v[k]);
     }
     if (f && f !== "galactic") d.font = f;
+    // Font caricato dall'utente (#98), come in lib/userfont.js.
+    var uf = JSON.parse(s.getItem("gf-user-font") || "null");
+    if (uf && uf.url) {
+      document.fonts.add(new FontFace("Galactic User", 'url("' + uf.url + '")', { weight: uf.variable ? "100 900" : "normal", display: "swap" }));
+      if (uf.ui) document.documentElement.setAttribute("data-user-ui", "");
+      if (uf.read) document.documentElement.setAttribute("data-user-read", "");
+    }
   } catch (e) {}

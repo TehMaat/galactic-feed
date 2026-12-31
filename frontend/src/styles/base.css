@@ -420,6 +420,10 @@
   --font-display: "Atkinson Hyperlegible", var(--font-system);
   --font-read: "Atkinson Hyperlegible", var(--font-system);
 }
+/* Font caricato dall'utente (#98, lib/userfont.js): vince su quello scelto sopra, nell'interfaccia,
+   negli articoli o in tutti e due. Finché non arriva si vede quello del dispositivo. */
+:root[data-user-ui] { --font-ui: "Galactic User", var(--font-system); --font-display: "Galactic User", var(--font-system); }
+:root[data-user-read] { --font-read: "Galactic User", var(--font-serif); }
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }

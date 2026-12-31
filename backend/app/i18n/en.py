@@ -246,4 +246,8 @@ EN: dict[str, str] = {
     "Giorno non valido: usa AAAA-MM-GG.": "Invalid day: use YYYY-MM-DD.",
     "Indica il mese (AAAA-MM) o l'anno (AAAA).": "Give the month (YYYY-MM) or the year (YYYY).",
     "Mese non valido: usa AAAA-MM.": "Invalid month: use YYYY-MM.",
+    "L'amministratore ha spento i font personali.": "The administrator has turned off personal fonts.",
+    "Il font è troppo grande: al massimo 2 MB.": "The font is too big: 2 MB at most.",
+    "Il file non è un font: usa un .woff2, .ttf o .otf.": "The file isn't a font: use a .woff2, .ttf or .otf.",
+    "Nessun font caricato.": "No font uploaded.",
 }

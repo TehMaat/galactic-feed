@@ -1443,3 +1443,43 @@ test("notizia su più fonti: una card con tutte le icone e la scelta di quale le
   await patch({ card_sources: true });
   await page.evaluate((id) => fetch(`/api/sources/${id}`, { method: "DELETE" }), added.id);
 });
+
+test("font: si carica il proprio e si sceglie dove usarlo (#98)", async ({ page }) => {
+  await login(page, { width: 1280, height: 800 });
+  await tab(page, "Impostazioni");
+  const settings = page.locator(SETTINGS);
+  const fontOf = (name) => page.evaluate((n) => getComputedStyle(document.documentElement).getPropertyValue(n), name);
+  // Un file che non è un font si ferma nel browser.
+  await settings.getByLabel("Carica un font").setInputFiles({ name: "finto.ttf", mimeType: "font/ttf", buffer: Buffer.from("non sono un font") });
+  await expect(page.locator(".toast")).toContainText("Il browser non riesce a leggere questo file");
+  await settings.getByLabel("Carica un font").setInputFiles("node_modules/@fontsource/unbounded/files/unbounded-latin-400-normal.woff2");
+  await expect(page.locator(".toast")).toContainText("Font caricato");
+  await expect(settings.locator(".own-font-sample")).toContainText("unbounded-latin-400-normal");
+  await expect.poll(() => page.evaluate(() => [...document.fonts].find((f) => f.family.includes("Galactic User"))?.status)).toBe("loaded");
+  expect(await fontOf("--font-ui")).toContain("Galactic User");
+  expect(await fontOf("--font-read")).toContain("Galactic User");
+
+  // Interfaccia e articoli si accendono e spengono da soli; la scelta c'è già prima che parta l'app.
+  await settings.getByRole("switch", { name: "Usalo nell'interfaccia" }).click();
+  await expect.poll(() => fontOf("--font-ui")).not.toContain("Galactic User");
+  expect(await fontOf("--font-read")).toContain("Galactic User");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-user-read", "");
+  await expect(page.locator("html")).not.toHaveAttribute("data-user-ui", "");
+  await expect(settings.locator(".own-font-sample")).toBeVisible();
+
+  await settings.locator(".own-font").getByRole("button", { name: "Togli" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Togli" }).click();
+  await expect(settings.locator(".own-font-sample")).toHaveCount(0);
+  expect(await fontOf("--font-read")).not.toContain("Galactic User");
+
+  // L'amministratore spegne la funzione per tutti.
+  await tab(page, "Amministrazione");
+  await page.locator("section[aria-label='Amministrazione']").getByRole("button", { name: /^Utenti e inviti/ }).first().click();
+  const admin = page.locator(ADMIN).getByRole("switch", { name: "Font personali" });
+  await admin.click();
+  await expect(admin).toHaveAttribute("aria-checked", "false");
+  await tab(page, "Impostazioni");
+  await expect(settings.locator(".own-font")).toHaveCount(0);
+  await page.evaluate(() => fetch("/api/admin/settings", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ custom_fonts: null }) }));
+});

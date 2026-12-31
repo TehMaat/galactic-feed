@@ -11,6 +11,7 @@ from .. import instance, oidc
 from ..config import VERSION
 from ..db import get_setting, iso, now
 from ..deps import AppContext, User, get_ctx, get_db, require_admin
+from . import fonts
 from .common import Prefs, prefs_with_defaults
 from .invites import create_invite
 from .oidc import UNUSABLE_PASSWORD
@@ -80,13 +81,16 @@ def update_user(
 
 
 @router.delete("/users/{user_id}")
-def delete_user(user_id: int, admin: User = Depends(require_admin), conn: sqlite3.Connection = Depends(get_db)):
+def delete_user(
+    user_id: int, admin: User = Depends(require_admin), conn: sqlite3.Connection = Depends(get_db), ctx: AppContext = Depends(get_ctx)
+):
     if user_id == admin.id:
         raise HTTPException(status_code=400, detail=tk("Non puoi eliminare il tuo stesso account."))
     _get_user(conn, user_id)
     with conn:
         # Fonti, interessi, letti e salvati dell'utente spariscono con lui (ON DELETE CASCADE).
         conn.execute("DELETE FROM users WHERE id = ?", (user_id,))
+    fonts.remove_files(ctx, user_id)
     return {"ok": True}
 
 

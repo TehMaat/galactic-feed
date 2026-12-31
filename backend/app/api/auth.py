@@ -39,6 +39,8 @@ def state(
         "setup_needed": not users_exist(conn),
         "user": user_payload(user) if user else None,
         "version": VERSION,
+        # Funzioni che l'amministratore accende o spegne per tutti.
+        "features": {"custom_fonts": ctx.instance.get("custom_fonts", conn)},
         # Accesso con il provider (#22): pulsante «Entra con …» e se il modulo con la password resta.
         "oidc": {"enabled": cfg.ready, "label": tr(cfg.label), "password_login": oidc.password_login_allowed(cfg)},
     }
