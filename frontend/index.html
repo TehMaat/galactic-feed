@@ -12,9 +12,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Galactic">
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
-<!-- Icona della schermata Home su iOS: una sola, nera in stile Apple (#40). iOS la salva quando aggiungi la
-     PWA alla Home e non la cambia più, quindi un'icona diversa per tema resterebbe fissata al tema di quel momento.
-     La sorgente è in icons-src/ («npm run icons»). -->
+<!-- Icona della schermata Home su iOS: una sola (#40). iOS la salva quando aggiungi la PWA alla Home e non
+     la cambia più, quindi un'icona diversa per tema resterebbe fissata al tema di quel momento.
+     Tutte le icone vengono da docs/img/logo.svg («npm run icons», #154). -->
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <script src="/theme-init.js"></script>
 </head>
@@ -22,7 +22,8 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
 
-    <symbol id="i-orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-25 12 12)"/></symbol>
+    <!-- Il segno di Galactic Feed: docs/img/logo.svg ridotto a linee (#154). -->
+    <symbol id="i-orbit" viewBox="0 0 24 24"><ellipse cx="12" cy="12.9" rx="10.4" ry="3.9" transform="rotate(-20 12 12.9)" stroke-width="0.9" opacity="0.6"/><path d="M5.6 18.4a6 6 0 0 1 6-6M5.6 18.4A10.4 10.4 0 0 1 16 8"/><circle cx="5.8" cy="18.2" r="1.7" fill="currentColor" stroke="none"/><path d="M19 1.9l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7z" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
     <symbol id="i-edition" viewBox="0 0 24 24"><path d="M4 5h12v14H6a2 2 0 0 1-2-2z"/><path d="M16 9h4v8a2 2 0 0 1-2 2h-2"/><path d="M7 9h6M7 12h6M7 15h4"/></symbol>
     <symbol id="i-rss" viewBox="0 0 24 24"><circle cx="6" cy="18" r="1.6"/><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/></symbol>
