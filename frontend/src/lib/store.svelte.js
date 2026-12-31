@@ -9,6 +9,7 @@ import { neighbour } from "./keys.js";
 import { hasNativeAccent, syncSystemBars } from "./native.js";
 import { editionCard, navigate, readerPanel, tabMotion } from "./motion.js";
 import { storyIn } from "./stories.js";
+import { MAX_FONT_BYTES, applyUserFont, readableFont, userFontChoice } from "./userfont.js";
 import { isWide } from "./scroll.js";
 
 // Le Impostazioni e l'Amministrazione sono pagine come le altre sezioni (non finestre sopra l'app).
@@ -32,6 +33,8 @@ export const session = $state({
   inviteError: "",
   // Accesso con il provider OIDC (#22): { enabled, label, password_login }.
   oidc: { enabled: false, label: "", password_login: true },
+  // Funzioni che l'amministratore accende o spegne per tutti.
+  features: { custom_fonts: true },
   oidcError: "", // errore tornato dal provider (?oidc_error=…)
 });
 
@@ -293,6 +296,7 @@ export async function checkSession() {
     const st = await api("/auth/state", { quiet401: true });
     session.version = st.version;
     if (st.oidc) session.oidc = st.oidc;
+    if (st.features) session.features = st.features;
     if (st.setup_needed) session.phase = "setup";
     else if (st.user) enter(st.user);
     else session.phase = "login";
@@ -347,6 +351,7 @@ export async function logout() {
     /* si esce comunque */
   }
   await clearAll();
+  applyUserFont(null);
   session.user = null;
   session.phase = "login";
   data.loaded = false;
@@ -369,6 +374,7 @@ export function applyPrefs(prefs) {
   if (!prefs) return;
   applyTheme(prefs.theme, prefs.dark_style, prefs.light_style);
   applyLook({ accent: prefs.accent, font: prefs.font });
+  refreshUserFont();
   const custom = prefs.accent === "custom" ? accentVars(prefs.accent_custom) : null;
   applyCustomAccent(custom);
   remember("gf-accent-vars", JSON.stringify(custom || {}));
@@ -745,6 +751,30 @@ export async function loadStats(period = stats.period) {
 export async function saveProfile(changes) {
   try {
     session.user = (await api("/me", { method: "PATCH", body: changes })).user;
+    return true;
+  } catch (err) {
+    toast(err.message);
+    return false;
+  }
+}
+
+/** Applica il font caricato (#98) secondo le preferenze e l'interruttore dell'amministratore. */
+export function refreshUserFont() {
+  applyUserFont(userFontChoice(session.user, session.features.custom_fonts));
+}
+
+/** Carica un file di font, oppure lo toglie con null. */
+export async function setUserFont(file) {
+  try {
+    if (file && file.size > MAX_FONT_BYTES) throw new Error(t("Il font è troppo grande: al massimo 2 MB."));
+    if (file && !(await readableFont(file))) throw new Error(t("Il browser non riesce a leggere questo file: usa un font .woff2, .ttf o .otf."));
+    let form;
+    if (file) {
+      form = new FormData();
+      form.append("file", file);
+    }
+    session.user = (await api("/me/font", { method: file ? "PUT" : "DELETE", form })).user;
+    refreshUserFont();
     return true;
   } catch (err) {
     toast(err.message);

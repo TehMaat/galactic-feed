@@ -6,6 +6,17 @@ To upgrade, pull the new image: database changes apply by themselves at start. B
 
 ## [Unreleased]
 
+## [0.33.0] - 2026-12-31
+
+### New
+
+- **Your own font** (#98): in Settings → Look you can upload a `.woff2`, `.ttf` or `.otf` file (2 MB at most) and use it in the interface, in articles or in both, with two switches. Only you see it, on all your devices and offline too. The administrator can turn the feature off for everyone in Administration → Users and invitations (on by default).
+
+### Upgrade notes
+
+- Uploaded fonts are saved in `/data/fonts`, so they are part of the usual backup of `/data`.
+- The example `docker-compose.yml` now uses `:0.33`: if you have `:0.32`, change the number to get the new features (with `:0.32` you only get the fixes of 0.32).
+
 ## [0.32.0] - 2026-12-31
 
 ### New

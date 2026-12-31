@@ -49,6 +49,8 @@ class PrefsPatch(BaseModel):
     accent: str | None = None
     font: str | None = None
     font_read: str | None = None
+    custom_font_ui: bool | None = None
+    custom_font_read: bool | None = None
     text_size: float | None = None
     reader_layout: str | None = None
     dedupe: bool | None = None

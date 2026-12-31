@@ -76,6 +76,8 @@ OPTIONS: dict[str, Option] = {
     "session_hours": Option("int", 12, "access", "SESSION_HOURS", "ore", (1, 4, 12, 24, 72)),
     # Validità dei link d'invito e di quelli per una nuova password.
     "invite_hours": Option("int", 48, "users", "INVITE_HOURS", "ore", (24, 48, 72, 168)),
+    # Ogni utente può caricare un suo file di font (#98).
+    "custom_fonts": Option("bool", True, "users"),
     # Articoli non salvati più vecchi di così vengono cancellati.
     "retention_days": Option("int", 90, "sources", "RETENTION_DAYS", "giorni", (14, 30, 60, 90, 180, 365, 730)),
     # Intervallo proposto per le fonti nuove (anche quelle importate da OPML).

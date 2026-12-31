@@ -127,6 +127,7 @@ class User:
     remember: bool = True  # la sessione in uso è «ricordata»
     avatar_v: int = 0  # 0 = nessuna foto (#76)
     avatar_color: int = 0
+    font: dict[str, Any] | None = None  # font caricato (#98): nome, versione, se è variabile
 
 
 def user_from_row(row: sqlite3.Row, session_id: int | None = None, remember: bool = True) -> User:
@@ -145,6 +146,9 @@ def user_from_row(row: sqlite3.Row, session_id: int | None = None, remember: boo
         remember=remember,
         avatar_v=row["avatar_v"] if "avatar_v" in row.keys() and row["avatar"] is not None else 0,
         avatar_color=row["avatar_color"] if "avatar_color" in row.keys() else 0,
+        font={"name": row["font_name"], "v": row["font_v"], "variable": bool(row["font_variable"])}
+        if "font_type" in row.keys() and row["font_type"]
+        else None,
     )
 
 

@@ -11,7 +11,7 @@
   import AiSettings from "../sheets/AiSettings.svelte";
   import { api } from "../lib/api.js";
   import { ACCENTS, DARK_STYLES, LIGHT_STYLES, COUNTRIES, FONTS, SIZES, bytesLabel, countryName, durationLabel, flag, initials, timeAgoLong } from "../lib/format.js";
-  import { ask, loadSources, session, toast, ui } from "../lib/store.svelte.js";
+  import { ask, loadSources, refreshUserFont, session, toast, ui } from "../lib/store.svelte.js";
 
   let { active } = $props();
 
@@ -162,6 +162,10 @@
       instance = (await api("/admin/settings", { method: "PATCH", body: { [key]: value } })).settings;
       toast(message);
       if (key === "default_interval") loadSources();
+      if (key in session.features) {
+        session.features[key] = instance[key].value;
+        refreshUserFont();
+      }
     } catch (err) {
       toast(err.message);
     }
@@ -478,6 +482,7 @@
       </div>
       {#if instance}
         <div class="set-label">{t("Link")}</div>
+        {@render option("custom_fonts", t("Font personali"), t("Ogni utente può caricare un suo file di font da Impostazioni → Aspetto. Spegnendolo i file restano, ma non si usano."))}
         {@render option("invite_hours", t("Validità dei link"), t("Per gli inviti e per i link che servono a scegliere una nuova password."))}
       {/if}
     {:else if page === "user" && current}
