@@ -27,6 +27,20 @@ In **Settings → Editions** you create one or more Editions, each with its own 
 
 If the server was off at the scheduled time, the issue is put together as soon as it starts again. The last 60 issues of each Edition are kept.
 
+### The Edition as a newspaper
+
+By default an Edition is a list of cards. With **How it reads → Newspaper**, in the Edition's sheet, it becomes a newspaper page: masthead, lead story, sections by folder and «In brief». Each news item is a single story, with its sources at the bottom: a tap opens each one's article. The choice applies right away, to the latest issue too.
+
+<p align="center">
+  <img src="../img/screenshot/en/giornale-computer-light.webp" width="700" alt="The «The Morning» Edition as a newspaper on the computer: masthead, lead story and a second story beside it">
+</p>
+
+- **With AI** each story combines what all your sources report (up to 6), and says where they don't agree. The picture is the largest among the articles'. Like any text written by a model it can contain mistakes: for important matters open the articles.
+- **Without AI** the stories are the main article's summary, with the other sources beside it. The same happens when the daily limit runs out.
+- **Cost**: one request for the lead, one for each of the next 8 stories and one for every 10 «in brief» items. An issue with 30 items therefore costs 12 requests, which count towards the daily limit; reading it again costs nothing. With a cloud service the articles' texts are sent to the service.
+- **Ahead of time**: stories start being written before the scheduled time, 60 minutes by default; the administrator changes it in **Administration → AI → Edition as a newspaper**. A cloud service starts 15 minutes before at most.
+- **Slow local models**: the Edition comes out on time anyway. The missing stories show the summary and are completed as soon as they are ready, even while you're reading. The server writes one story at a time and waits up to 15 minutes for each. On a computer without a graphics card an issue can take from a few minutes to over half an hour: choose fewer items or more time ahead. The server asks Ollama for a context of 8192 tokens; for fluent text, try a model with at least 7-8 billion parameters first.
+
 ## AI
 
 AI picks the news based on a free description of your interests and writes three-point summaries. The administrator configures it in **Administration → AI**:

@@ -27,6 +27,20 @@ In **Impostazioni → Edizioni** crei una o più Edizioni, ognuna con nome, rego
 
 Se il server era spento all'orario, l'uscita si compone appena riparte. Di ogni Edizione si tengono le ultime 60 uscite.
 
+### L'Edizione come giornale
+
+Di default un'Edizione è un elenco di card. Con **Come si legge → Giornale**, nella scheda dell'Edizione, diventa una pagina di giornale: testata, apertura, sezioni per cartella e «In breve». Ogni notizia è un pezzo solo, con in fondo le fonti: un tocco apre l'articolo di ognuna. La scelta vale subito, anche per l'ultima uscita.
+
+<p align="center">
+  <img src="../img/screenshot/it/giornale-computer-light.webp" width="700" alt="L'Edizione «Il Mattino» come giornale sul computer: testata, apertura e una seconda notizia accanto">
+</p>
+
+- **Con l'AI** ogni pezzo unisce quello che scrivono tutte le tue fonti (fino a 6), e dice dove non concordano. L'immagine è la più grande tra quelle degli articoli. Come ogni testo scritto da un modello può contenere errori: per le cose importanti apri gli articoli.
+- **Senza AI** i pezzi sono i sommari dell'articolo principale, con accanto le altre fonti. Lo stesso succede quando finisce il tetto giornaliero.
+- **Costo**: una richiesta per l'apertura, una per ognuna delle 8 notizie successive e una ogni 10 notizie «in breve». Un'uscita da 30 notizie costa quindi 12 richieste, che contano nel tetto giornaliero; rileggerla non costa. Con un servizio cloud i testi degli articoli vengono inviati al servizio.
+- **In anticipo**: i pezzi si cominciano a scrivere prima dell'orario, di default 60 minuti; l'amministratore lo cambia in **Amministrazione → AI → Edizione come giornale**. Un servizio cloud comincia al massimo 15 minuti prima.
+- **Modelli locali lenti**: l'Edizione esce comunque all'orario. I pezzi che mancano mostrano il sommario e si completano appena pronti, anche mentre la leggi. Il server scrive un pezzo alla volta e aspetta fino a 15 minuti per ognuno. Su un computer senza scheda grafica un'uscita può richiedere da qualche minuto a più di mezz'ora: scegli meno notizie o più anticipo. A Ollama il server chiede un contesto di 8192 token; per testi scorrevoli in italiano prova prima un modello da almeno 7-8 miliardi di parametri.
+
 ## AI
 
 L'AI sceglie le notizie in base a una descrizione libera dei tuoi interessi e scrive riassunti in tre punti. La configura l'amministratore in **Amministrazione → AI**:

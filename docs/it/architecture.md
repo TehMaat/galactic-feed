@@ -102,6 +102,7 @@ I contenuti dei feed sono **condivisi**: un feed seguito da tre utenti si scaric
 - `ai_matches` (per utente): esito dell'AI per articolo, anche «non pertinente», così ogni articolo si valuta una volta sola
 - `article_summaries` (condivisa): riassunto in tre punti, uno per lingua
 - `ai_suggestion_cache` (condivisa): fonti consigliate dall'AI già controllate, per 24 ore; `dismissed_suggestions` (per utente): quelle segnate «Non mi interessa»
+- `edition_stories` (per Edizione): i pezzi del giornale scritti dall'AI; senza uscita quelli scritti in anticipo
 - `push_subscriptions` (per dispositivo) e `push_sent` (notizie già notificate)
 
 Regole:

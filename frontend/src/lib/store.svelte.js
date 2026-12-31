@@ -839,7 +839,7 @@ export function closeEdition() {
   writeLocation(false);
 }
 
-async function loadEditionIssue(id) {
+export async function loadEditionIssue(id) {
   if (edition.data?.id !== id) edition.data = null;
   edition.loading = true;
   edition.error = "";

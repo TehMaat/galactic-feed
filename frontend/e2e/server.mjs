@@ -67,6 +67,12 @@ function fakeAi(body) {
     return { articoli };
   }
   if (system.startsWith("Riassumi")) return { punti: ["Si misura con la parallasse.", "Poi con le Cefeidi.", "Infine con il redshift."] };
+  if (system.startsWith("Scrivi un pezzo")) {
+    return { titolo: `Pezzo: ${prompt.match(/Titolo: (.*)/)[1]}`, paragrafi: ["Le fonti raccontano lo stesso fatto.", "Il seguito domani."], differenze: "" };
+  }
+  if (system.startsWith("Scrivi la colonna")) {
+    return { notizie: prompt.split("\n").filter((l) => /^\[\d+\]/.test(l)).map((l) => ({ n: parseInt(l.slice(1)), titolo: `Breve: ${l.slice(l.indexOf("]") + 2)}`, testo: "Una frase sola." })) };
+  }
   return { risposta: "ok" };
 }
 

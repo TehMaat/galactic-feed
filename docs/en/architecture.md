@@ -102,6 +102,7 @@ Feed contents are **shared**: a feed followed by three users is downloaded once.
 - `ai_matches` (per user): AI outcome per article, «not relevant» included, so each article is rated only once
 - `article_summaries` (shared): three-point summary, one per language
 - `ai_suggestion_cache` (shared): sources suggested by the AI and already checked, for 24 hours; `dismissed_suggestions` (per user): the ones marked «Not interested»
+- `edition_stories` (per Edition): the newspaper stories written by the AI; the ones written ahead have no issue yet
 - `push_subscriptions` (per device) and `push_sent` (items already notified)
 
 Rules:

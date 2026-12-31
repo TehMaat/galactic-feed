@@ -90,6 +90,41 @@ def image_type(content: bytes, declared: str = "") -> str | None:
     return None
 
 
+def image_size(content: bytes) -> tuple[int, int]:
+    """Larghezza e altezza lette dall'intestazione del file; (0, 0) se non si capiscono."""
+    try:
+        kind = image_type(content)
+        if kind == "image/png":
+            return int.from_bytes(content[16:20]), int.from_bytes(content[20:24])
+        if kind == "image/gif":
+            return int.from_bytes(content[6:8], "little"), int.from_bytes(content[8:10], "little")
+        if kind == "image/webp":
+            if content[12:16] == b"VP8X":
+                return int.from_bytes(content[24:27], "little") + 1, int.from_bytes(content[27:30], "little") + 1
+            if content[12:16] == b"VP8L":
+                bits = int.from_bytes(content[21:25], "little")
+                return (bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1
+            return int.from_bytes(content[26:28], "little") & 0x3FFF, int.from_bytes(content[28:30], "little") & 0x3FFF
+        if kind == "image/avif":
+            at = content.index(b"ispe") + 8
+            return int.from_bytes(content[at : at + 4]), int.from_bytes(content[at + 4 : at + 8])
+        if kind == "image/jpeg":
+            at = 2
+            while at + 9 < len(content):
+                if content[at] != 0xFF:
+                    return 0, 0
+                marker = content[at + 1]
+                if marker == 0xFF or marker == 0x01 or 0xD0 <= marker <= 0xD8:  # riempitivo o segno senza contenuto
+                    at += 1 if marker == 0xFF else 2
+                    continue
+                if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
+                    return int.from_bytes(content[at + 7 : at + 9]), int.from_bytes(content[at + 5 : at + 7])
+                at += 2 + int.from_bytes(content[at + 2 : at + 4])
+    except (ValueError, IndexError):
+        pass
+    return 0, 0
+
+
 def normalize_input_url(raw: str) -> str:
     """Rende utilizzabile quello che l'utente incolla: spazi, schema mancante, maiuscole."""
     value = (raw or "").strip()

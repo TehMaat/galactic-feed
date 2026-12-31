@@ -665,6 +665,8 @@
         {#if instance.ai_sources.value}
           {@render option("ai_sources_searches", t("Ricerche web per domanda, al massimo"), t("Più ricerche trovano più fonti, ma costano di più. La stessa domanda entro 24 ore non ne fa altre."))}
         {/if}
+        <div class="set-label">{t("Edizione come giornale")}</div>
+        {@render option("edition_lead", t("Comincia a scrivere prima dell'orario"), t("I pezzi si scrivono in anticipo, così all'orario l'Edizione è pronta. Un modello locale lento può averne bisogno; un servizio cloud comincia al massimo 15 minuti prima. Quello che manca all'orario si completa dopo."))}
       {/if}
     {:else if page === "defaults"}
       {#if defaults}

@@ -73,12 +73,24 @@ anthropic_http_client = None
 openai_transport = None
 
 
-async def complete_json(cfg: AIConfig, system: str, prompt: str, schema: dict, max_tokens: int = 8000) -> Result:
+class NotFound(AIError):
+    """Il servizio ha risposto 404 o 405: indirizzo o modello che non ci sono."""
+
+
+async def complete_json(
+    cfg: AIConfig, system: str, prompt: str, schema: dict, max_tokens: int = 8000, timeout: float | None = None, context: int | None = None
+) -> Result:
+    """La risposta del modello in JSON. `context`: quanti token deve leggere, per i modelli locali."""
     if not cfg.enabled:
         raise AIError(tk("L'AI non è configurata."))
     if cfg.provider == "anthropic":
         return await _anthropic(cfg, system, prompt, schema, max_tokens)
-    return await _openai(cfg, system, prompt, schema, max_tokens)
+    if context and cfg.provider == "ollama" and cfg.base_url.rstrip("/").endswith("/v1"):
+        try:
+            return await _ollama(cfg, system, prompt, schema, max_tokens, timeout or TIMEOUT_LOCAL, context)
+        except NotFound:
+            pass  # un altro server compatibile con OpenAI, senza l'API di Ollama
+    return await _openai(cfg, system, prompt, schema, max_tokens, timeout)
 
 
 def can_search(cfg: AIConfig) -> bool:
@@ -189,7 +201,26 @@ async def _anthropic(
 # ---------- Ollama e compatibili OpenAI ----------
 
 
-async def _openai(cfg: AIConfig, system: str, prompt: str, schema: dict, max_tokens: int) -> Result:
+async def _ollama(cfg: AIConfig, system: str, prompt: str, schema: dict, max_tokens: int, timeout: float, context: int) -> Result:
+    """L'API propria di Ollama: con quella compatibile con OpenAI non si può scegliere il contesto."""
+    native = AIConfig(cfg.provider, cfg.base_url.rstrip("/").removesuffix("/v1"), cfg.model, cfg.api_key)
+    payload = await _post(native, "/api/chat", {
+        "model": cfg.model,
+        "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}],
+        "stream": False,
+        "format": schema,
+        "options": {"num_ctx": context, "num_predict": max_tokens},
+    }, timeout)
+    message = payload.get("message")
+    if not isinstance(message, dict):
+        raise AIError(tk("Risposta del servizio AI non valida."))
+    usage = Usage(int(payload.get("prompt_eval_count") or 0), int(payload.get("eval_count") or 0))
+    if payload.get("done_reason") == "length":
+        raise _spent(AIError(tk("La risposta del modello è stata troppo lunga.")), usage)
+    return _result(message.get("content") or "", usage, payload.get("model") or cfg.model)
+
+
+async def _openai(cfg: AIConfig, system: str, prompt: str, schema: dict, max_tokens: int, timeout: float | None = None) -> Result:
     body: dict = {
         "model": cfg.model,
         "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}],
@@ -197,7 +228,7 @@ async def _openai(cfg: AIConfig, system: str, prompt: str, schema: dict, max_tok
     }
     # Ollama usa max_tokens; OpenAI per i modelli recenti max_completion_tokens.
     body["max_tokens" if cfg.provider == "ollama" else "max_completion_tokens"] = max_tokens
-    payload = await _post(cfg, "/chat/completions", body, TIMEOUT_LOCAL if cfg.provider == "ollama" else TIMEOUT_CLOUD)
+    payload = await _post(cfg, "/chat/completions", body, timeout or (TIMEOUT_LOCAL if cfg.provider == "ollama" else TIMEOUT_CLOUD))
     try:
         choice = payload["choices"][0]
         text = choice["message"]["content"] or ""
@@ -255,8 +286,8 @@ async def _post(cfg: AIConfig, path: str, body: dict, timeout: float, missing: s
         raise AIError(tk("Non riesco a collegarmi a {base_url}. Controlla l'indirizzo.", base_url=cfg.base_url))
     if res.status_code == 401:
         raise AIError(tk("Chiave API non valida."))
-    if res.status_code == 404:
-        raise AIError(missing or tk("Modello «{model}» o indirizzo non trovato.", model=cfg.model))
+    if res.status_code in (404, 405):
+        raise NotFound(missing or tk("Modello «{model}» o indirizzo non trovato.", model=cfg.model))
     if res.status_code == 429:
         raise AIError(tk("Troppe richieste al servizio AI: riprovo più tardi."))
     if res.status_code >= 400:

@@ -32,6 +32,7 @@ import logging
 import math
 import re
 import sqlite3
+from dataclasses import dataclass
 
 from ..db import now
 from ..i18n import t, tk
@@ -49,6 +50,7 @@ KEEP_EDITIONS = 60
 DEFAULT_NAME = tk("La mia Edizione")
 RULE_TYPES = ("tags", "folders", "countries", "groups")
 SORTS = ("important", "recent")
+LAYOUTS = ("list", "paper")
 LONG_STORY = 12 * 3600  # una notizia ripresa per più di 12 ore pesa di più
 
 
@@ -102,6 +104,7 @@ def load_config(row: sqlite3.Row) -> dict:
         "max_items": row["max_items"],
         "period": row["period"],
         "sort": row["sort"],
+        "layout": row["layout"],
         "notify": bool(row["notify"]),
         "position": row["position"],
     }
@@ -343,19 +346,32 @@ def preview(
     return {"available": len(rows), "selected": len(chosen), "hours": first // 3600}
 
 
+@dataclass
+class Choice:
+    items: list[tuple[int, str, object]]  # (articolo, tipo, cartella), la prima è l'apertura
+    since: int
+    rows: list  # le notizie tra cui si è scelto
+    dedupe: bool
+
+
+def choose(conn: sqlite3.Connection, user_id: int, config: dict, ts: int, dedupe: bool = True, hide_partial: bool = False) -> Choice:
+    """Le notizie di un'uscita composta in questo momento."""
+    since = window(conn, config, ts)
+    sort = config["sort"]
+    # Nel giornale ogni notizia è un pezzo solo, che unisce le fonti.
+    dedupe = dedupe or sort == "important" or config["layout"] == "paper"
+    rows = apply_rules(conn, user_id, _candidates(conn, user_id, since, dedupe, hide_partial), config["rules"])
+    return Choice(select(rows, config["max_items"], has_rules(config["rules"]), sort, since, ts), since, rows, dedupe)
+
+
 def compose(
     conn: sqlite3.Connection, user_id: int, config: dict, slot: str, ts: int | None = None, dedupe: bool = True,
     hide_partial: bool = False,
 ) -> int:
     """Compone e salva un'uscita dell'Edizione. Restituisce il suo id."""
     ts = ts or now()
-    since = window(conn, config, ts)
-    restricted = has_rules(config["rules"])
-    sort = config["sort"]
-    dedupe = dedupe or sort == "important"
-    all_rows = _candidates(conn, user_id, since, dedupe, hide_partial)
-    rows = apply_rules(conn, user_id, all_rows, config["rules"])
-    chosen = select(rows, config["max_items"], restricted, sort, since, ts)
+    choice = choose(conn, user_id, config, ts, dedupe, hide_partial)
+    chosen, rows, since, dedupe = choice.items, choice.rows, choice.since, choice.dedupe
     coverage = {r["id"]: r["sources"] for r in rows}
     hidden = query.count(conn, user_id, ArticleFilter(since=since, dedupe=dedupe, hide_partial=hide_partial), muted=True)
     sources = conn.execute("SELECT COUNT(*) FROM subscriptions WHERE user_id = ?", (user_id,)).fetchone()[0]
@@ -394,6 +410,10 @@ def compose(
             " (SELECT id FROM editions WHERE config_id = ? ORDER BY created_at DESC LIMIT ?)",
             (config["id"], config["id"], KEEP_EDITIONS),
         )
+    if config["layout"] == "paper":
+        from ..ai.stories import attach
+
+        attach(conn, config["id"], edition_id)
     log.info("«%s» n. %s per l'utente %s: %s notizie", config["name"], config_number, user_id, len(chosen))
     return edition_id
 

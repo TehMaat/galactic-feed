@@ -557,3 +557,45 @@ button.date-pill:active { transform: scale(0.96); }
 .wg-ai { display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px 8px; font-size: 14px; font-weight: 600; color: var(--accent); text-align: left; }
 .wg-ai .ico { width: 16px; height: 16px; flex: none; }
 @media (prefers-reduced-motion: reduce) { .ai-progress .ico { animation: none; } }
+
+/* ---------- Edizione come giornale (#92) ----------
+   Le colonne dipendono dallo spazio del lettore (accanto, a tutta pagina o telefono), non dallo schermo. */
+.np { container-type: inline-size; font-family: var(--font-read); color: var(--ink); }
+.np button { font: inherit; color: inherit; text-align: inherit; letter-spacing: inherit; }
+.np button:hover { text-decoration: underline; text-underline-offset: 0.15em; }
+.np-head { text-align: center; padding-bottom: 6px; border-bottom: 3px double var(--ink-3); }
+.np-head h2 { margin: 0; font-size: clamp(34px, 9cqi, 64px); font-weight: 600; line-height: 1.05; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.np-head p { display: flex; justify-content: space-between; gap: 12px; margin: 10px 0 0; padding-top: 6px; border-top: 1px solid var(--line); font-size: 14px; font-style: italic; color: var(--ink-2); }
+.np-note { display: flex; align-items: flex-start; gap: 8px; margin: 12px 0 0; font-family: var(--font-ui); font-size: 13.5px; line-height: 1.4; color: var(--ink-2); }
+.np-note .ico { width: 16px; height: 16px; flex: none; margin-top: 1px; color: var(--accent); }
+.np-top { display: grid; gap: 22px; padding: 18px 0 22px; }
+.np-kicker { margin: 0 0 6px; font-family: var(--font-ui); font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--topic-c); }
+.np-img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; margin-bottom: 10px; border-radius: 4px; background: var(--surface-2); }
+.np-title { margin: 0; font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; overflow-wrap: anywhere; text-wrap: balance; }
+.np-lead .np-title { font-size: clamp(28px, 6.4cqi, 44px); }
+.np-side .np-title { font-size: 23px; }
+.np-item .np-title { font-size: 20px; }
+.np-body p { margin: 8px 0 0; font-size: 17px; line-height: 1.5; overflow-wrap: anywhere; }
+.np-item .np-body p, .np-side .np-body p { font-size: 16px; line-height: 1.45; }
+.np-differs { margin: 10px 0 0; padding: 8px 12px; border-radius: 10px; background: var(--star-soft); font-family: var(--font-ui); font-size: 13.5px; line-height: 1.4; color: var(--ink-2); }
+.np-sources { margin: 8px 0 0; font-family: var(--font-ui); font-size: 13px; line-height: 1.7; color: var(--ink-3); }
+.np-sources button { padding: 3px 0; font-weight: 600; color: var(--accent); }
+.np-section { padding-bottom: 22px; }
+.np-section-h { margin: 0 0 14px; padding-top: 7px; border-top: 2px solid var(--topic-c, var(--ink-2)); font-family: var(--font-ui); font-size: 14px; font-weight: 700; color: var(--topic-c, var(--ink)); }
+.np-cols, .np-briefs { display: grid; gap: 22px 28px; }
+.np-brief h4 { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.np-brief > p:not(.np-sources) { margin: 4px 0 0; font-size: 15.5px; line-height: 1.4; color: var(--ink-2); }
+/* Sul computer il giornale usa più spazio di un articolo. */
+.reader-scroll > .reader-edition:has(.np) { max-width: 980px; }
+@container (min-width: 560px) {
+  .np-cols, .np-briefs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .np-cols > :only-child { grid-column: 1 / -1; }
+  .np-lead .np-img { aspect-ratio: 16 / 9; }
+}
+@container (min-width: 720px) {
+  .np-top:not(.is-single) { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 28px; }
+  .np-side { padding-left: 28px; border-left: 1px solid var(--line); }
+  .np-lead .np-body { columns: 2; column-gap: 28px; margin-top: 8px; }
+  .np-lead .np-body p:first-child { margin-top: 0; }
+  .np-briefs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

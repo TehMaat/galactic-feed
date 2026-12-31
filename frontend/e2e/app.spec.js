@@ -575,9 +575,9 @@ test("Edizione: si accende dalle Impostazioni e si compone", async ({ page }) =>
   await edSheet.getByLabel("Nome").blur();
   await expect(page.locator(".toast")).toContainText("Nome aggiornato");
   await edSheet.getByRole("group", { name: "Ricorrenza" }).getByRole("button", { name: "Ogni settimana" }).click();
-  await expect(edSheet.locator(".hint").first()).toContainText("lunedì alle 07:30");
+  await expect(edSheet.locator(".field", { hasText: "Quando esce" }).locator(".hint")).toContainText("lunedì alle 07:30");
   await edSheet.getByRole("group", { name: "Giorni della settimana" }).getByRole("button", { name: "venerdì" }).click();
-  await expect(edSheet.locator(".hint").first()).toContainText("lunedì e venerdì alle 07:30");
+  await expect(edSheet.locator(".field", { hasText: "Quando esce" }).locator(".hint")).toContainText("lunedì e venerdì alle 07:30");
   await edSheet.getByRole("button", { name: "Spazio", exact: true }).click();
   await expect(edSheet.locator(".preview")).toContainText("con queste regole");
   await edSheet.getByRole("button", { name: "Componi adesso" }).click();
@@ -1538,5 +1538,48 @@ test("consigli di fonti con l'AI: interruttore, avanzamento, segui e scarta (#47
   const id = await page.evaluate(() => fetch("/api/sources").then((r) => r.json()).then((r) => r.sources.find((s) => s.title === "Astri di Prova").id));
   await call("DELETE", `/api/sources/${id}`);
   await call("PATCH", "/api/admin/settings", { ai_sources: null });
+  await call("PUT", "/api/admin/ai", { provider: before.provider, base_url: before.base_url, model: before.model });
+});
+
+test("Edizione come giornale: si sceglie, si legge senza AI e poi con i pezzi scritti dall'AI (#92)", async ({ page }) => {
+  await login(page, { width: 1280, height: 800 });
+  await expect(page.locator(".preset-row").first()).toBeVisible();
+  const call = (method, path, body) => page.evaluate(([m, p, b]) => fetch(p, { method: m, headers: { "Content-Type": "application/json" }, body: b && JSON.stringify(b) }).then((r) => r.json()), [method, path, body]);
+  const before = await call("GET", "/api/admin/ai");
+  await call("PUT", "/api/admin/ai", { provider: "" });
+  const { folders } = await call("GET", "/api/folders");
+  const made = await call("POST", "/api/edition-configs", { name: "Il Foglio di Prova", period: "month", rules: { folders: ["none", ...folders.map((f) => String(f.id))] } });
+  const config = made.configs.find((c) => c.name === "Il Foglio di Prova").id;
+  await page.reload();
+
+  // Di default è un elenco; nella scheda si passa a «Giornale».
+  await tab(page, "Impostazioni");
+  await section(page, "Edizioni");
+  await page.locator(SETTINGS).locator(".preset-name", { hasText: "Il Foglio di Prova" }).click();
+  const sheet = page.locator(".sheet.is-open");
+  const how = sheet.getByRole("group", { name: "Come si legge" });
+  await expect(how.getByRole("button", { name: "Elenco" })).toHaveAttribute("aria-pressed", "true");
+  await how.getByRole("button", { name: "Giornale" }).click();
+  await expect(how.getByRole("button", { name: "Giornale" })).toHaveAttribute("aria-pressed", "true");
+  await expect(sheet).toContainText("Una pagina di giornale con i sommari delle fonti");
+  await sheet.getByRole("button", { name: "Componi adesso" }).click();
+
+  // Senza AI: la pagina c'è, con i sommari.
+  const np = page.locator(".reader .np");
+  await expect(np.getByRole("heading", { name: "Il Foglio di Prova" })).toBeVisible();
+  await expect(np).toContainText("I testi sono i sommari delle fonti");
+  await expect(np.locator(".np-lead .np-title")).not.toContainText("Pezzo:");
+
+  // Con l'AI i pezzi arrivano da soli.
+  await call("PUT", "/api/admin/ai", { provider: "ollama", base_url: "http://127.0.0.1:8098/v1", model: "finto" });
+  await call("PATCH", `/api/edition-configs/${config}`, { layout: "paper" });
+  await page.reload();
+  await expect(np.locator(".np-lead .np-title")).toContainText("Pezzo:", { timeout: 25_000 });
+  await expect(np.locator(".np-lead")).toContainText("Il seguito domani.");
+  // Dalla fonte si apre l'articolo, e «Indietro» torna al giornale.
+  await np.locator(".np-lead .np-sources button").first().click();
+  await expect(page.locator(".reader .reader-title")).toBeVisible();
+
+  await call("DELETE", `/api/edition-configs/${config}`);
   await call("PUT", "/api/admin/ai", { provider: before.provider, base_url: before.base_url, model: before.model });
 });

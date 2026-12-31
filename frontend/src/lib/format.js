@@ -158,6 +158,7 @@ export const SIZES = [[0.92, tk("Piccolo")], [1, tk("Normale")], [1.12, tk("Gran
 
 /** Una durata in parole: (90, "giorni") → «90 giorni», (168, "ore") → «1 settimana», (60, "minuti") → «1 ora». */
 export function durationLabel(n, unit) {
+  if (unit === "minuti" && !n) return t("All'orario");
   if (unit === "minuti") return n < 60 ? t("{n} min", { n }) : tn(n / 60, "1 ora", "{n} ore");
   if (unit === "ore") {
     if (n === 168) return t("1 settimana");

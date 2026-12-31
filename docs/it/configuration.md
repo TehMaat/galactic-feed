@@ -69,7 +69,7 @@ Questa tabella è controllata dai test: se il server legge una variabile che qui
 - **Sessioni**: durata delle sessioni con e senza «Ricordami».
 - **Fonti e archivio**: per quanti giorni tenere gli articoli, ogni quanto controllare le fonti nuove (15 minuti – 1 giorno, predefinito 30 minuti), fonti della rete di casa sì o no, nazione dei feed.
 - **Gruppi di parole pronti**: quelli proposti a tutti negli Interessi.
-- **AI**: fornitore, modello, chiave (salvata cifrata), limite giornaliero e consigli di fonti (vedi [AI, Edizioni e notifiche](ai-editions-notifications.md)).
+- **AI**: fornitore, modello, chiave (salvata cifrata), limite giornaliero, consigli di fonti e anticipo per l'Edizione come giornale (vedi [AI, Edizioni e notifiche](ai-editions-notifications.md)).
 - **Predefiniti per i nuovi utenti**: tema e sue varianti, colore, font, Edizione e orari con cui parte chi si iscrive.
 - **Stato del sistema**: versione, spazio occupato, ultimo controllo dei feed, errori recenti, fuso orario, variabili d'avvio.
 

@@ -16,11 +16,13 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field, field_validator
 
+from ..ai import config as ai_config, stories
 from ..db import iso, now
 from ..deps import AppContext, User, current_user, get_ctx, get_db
 from ..reading import edition, query, schedule
 from .articles import item_payload
 from .common import prefs_with_defaults
+from .images import proxied
 from ..i18n import t, tk
 
 router = APIRouter(prefix="/api", tags=["edizione"])
@@ -74,6 +76,8 @@ class ConfigBody(BaseModel):
     period: Literal["auto", "day", "week", "month"] | None = None
     # Quali notizie scegliere (#91): le più importanti o le più recenti.
     sort: Literal["important", "recent"] | None = None
+    # Come si legge (#92): elenco di card o giornale.
+    layout: Literal["list", "paper"] | None = None
     notify: bool | None = None
 
     @field_validator("name")
@@ -120,7 +124,7 @@ def config_payload(conn: sqlite3.Connection, config: dict, tz: str) -> dict:
         "SELECT id, created_at FROM editions WHERE config_id = ? ORDER BY created_at DESC LIMIT 1", (config["id"],)
     ).fetchone()
     return {
-        **{k: config[k] for k in ("id", "name", "active", "rules", "schedule", "max_items", "period", "sort", "notify", "position")},
+        **{k: config[k] for k in ("id", "name", "active", "rules", "schedule", "max_items", "period", "sort", "layout", "notify", "position")},
         "name": edition.display_name(config["name"]),
         "description": schedule.describe(config["schedule"]),
         "next": [{"at": iso(t), "time": slot} for t, slot in upcoming],
@@ -160,11 +164,11 @@ def create_config(
     position = max((c["position"] for c in configs), default=-1) + 1
     with conn:
         conn.execute(
-            "INSERT INTO edition_configs (user_id, name, active, rules, schedule, max_items, period, sort, notify, position, created_at)"
-            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO edition_configs (user_id, name, active, rules, schedule, max_items, period, sort, layout, notify, position, created_at)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (
                 user.id, name, int(body.active if body.active is not None else True), json.dumps(rules), json.dumps(sched),
-                body.max_items or edition.MAX_ITEMS, body.period or "auto", body.sort or "important",
+                body.max_items or edition.MAX_ITEMS, body.period or "auto", body.sort or "important", body.layout or "list",
                 int(body.notify if body.notify is not None else True),
                 position, now(),
             ),
@@ -182,7 +186,7 @@ def update_config(
     rules = _check_rules(conn, user.id, body.rules) if body.rules is not None else config["rules"]
     with conn:
         conn.execute(
-            "UPDATE edition_configs SET name = ?, active = ?, rules = ?, schedule = ?, max_items = ?, period = ?, sort = ?, notify = ?"
+            "UPDATE edition_configs SET name = ?, active = ?, rules = ?, schedule = ?, max_items = ?, period = ?, sort = ?, layout = ?, notify = ?"
             " WHERE id = ?",
             (
                 body.name or config["name"],
@@ -192,11 +196,14 @@ def update_config(
                 body.max_items or config["max_items"],
                 body.period or config["period"],
                 body.sort or config["sort"],
+                body.layout or config["layout"],
                 int(config["notify"] if body.notify is None else body.notify),
                 config_id,
             ),
         )
     edition.sync_edition_pref(conn, user.id)
+    if body.layout == "paper":
+        ctx.stories.kick()  # l'ultima uscita diventa un giornale
     return configs_payload(conn, user, ctx)
 
 
@@ -207,7 +214,7 @@ def duplicate_config(
     config = _get_config(conn, user.id, config_id)
     body = ConfigBody(
         name=f"{config['name']} (copia)"[:40], active=False, rules=Rules(**config["rules"]), schedule=config["schedule"],
-        max_items=config["max_items"], period=config["period"], sort=config["sort"], notify=config["notify"],
+        max_items=config["max_items"], period=config["period"], sort=config["sort"], layout=config["layout"], notify=config["notify"],
     )
     return create_config(body, user, conn, ctx)
 
@@ -330,7 +337,7 @@ def edition_payload(conn: sqlite3.Connection, user: User, ctx: AppContext, row: 
         else:
             title, color = t(NONE_TITLE if key == "none" else FONTI_TITLE), "grigio"
         sections.append({"key": key, "title": title, "color": color, "items": groups[key]})
-    config = conn.execute("SELECT name FROM edition_configs WHERE id = ?", (row["config_id"],)).fetchone() if row["config_id"] else None
+    config = conn.execute("SELECT name, layout FROM edition_configs WHERE id = ?", (row["config_id"],)).fetchone() if row["config_id"] else None
     return {
         "id": row["id"],
         "number": row["config_number"] or row["number"],
@@ -342,7 +349,48 @@ def edition_payload(conn: sqlite3.Connection, user: User, ctx: AppContext, row: 
         "stats": json.loads(row["stats"] or "{}"),
         "hero": hero,
         "sections": sections,
+        "paper": paper_payload(conn, user, ctx, row, items, hero, sections, folders) if config and config["layout"] == "paper" else None,
     }
+
+
+def paper_payload(
+    conn: sqlite3.Connection, user: User, ctx: AppContext, row: sqlite3.Row, items: list, hero: dict | None, sections: list[dict],
+    folders: dict[str, sqlite3.Row],
+) -> dict:
+    """L'uscita come giornale (#92): i pezzi nell'ordine in cui sono stati scelti, dal più importante.
+
+    Dove il pezzo dell'AI non c'è (spenta, tetto finito, non ancora pronto) valgono titolo e sommario
+    dell'articolo principale. «writing» dice quanti pezzi l'AI sta ancora scrivendo.
+    """
+    where = {a["id"]: a for a in [*([hero] if hero else []), *(a for s in sections for a in s["items"])]}
+    order = [i["article_id"] for i in items if i["article_id"] in where]
+    written = stories.of_edition(conn, row["id"])
+    out, seen = [], set()
+    for article_id in order:
+        rows = stories.material(conn, user.id, article_id, row["created_at"])
+        ids = {r["id"] for r in rows}
+        if ids & seen:
+            continue  # la stessa notizia due volte, in un'uscita composta come elenco senza unire i doppioni
+        seen |= ids
+        a = where[article_id]
+        folder = folders.get(str(a["source"]["folder_id"]))
+        piece = written.get(article_id)
+        used = json.loads(piece["sources"]) if piece else []
+        shown = [r for r in rows if r["id"] in used] if piece else rows
+        image = (piece["image_url"] if piece else "") or next((r["image_url"] for r in rows if r["image_url"]), "")
+        out.append({
+            "article_id": article_id,
+            "size": stories.size_of(len(out)),
+            "section": {"title": folder["name"], "color": folder["color"]} if folder else None,
+            "title": piece["title"] if piece else a["title"],
+            "body": json.loads(piece["body"]) if piece else [a["excerpt"]] if a["excerpt"] else [],
+            "differs": piece["differs"] if piece else "",
+            "written": piece is not None,
+            "image": proxied(ctx.secret, image),
+            "video": a["video"],
+            "sources": [{"article_id": r["id"], "title": r["source"], "url": r["url"]} for r in shown],
+        })
+    return {"stories": out, "writing": ctx.stories.pending(conn, row), "ai": ai_config.load(conn, ctx.secret).enabled}
 
 
 @router.get("/editions/latest")
@@ -490,6 +538,7 @@ def compose_now(
         raise HTTPException(status_code=429, detail=tk("Hai appena composto questa Edizione: riprova tra un minuto."))
     slot = datetime.fromtimestamp(now(), schedule.zone(_tz(ctx, user, conn))).strftime("%H:%M")
     edition_id = edition.compose(conn, user.id, config, slot, dedupe=prefs["dedupe"], hide_partial=prefs["hide_partial"])
+    ctx.stories.kick()
     row = conn.execute("SELECT * FROM editions WHERE id = ?", (edition_id,)).fetchone()
     return {
         "edition": edition_payload(conn, user, ctx, row),

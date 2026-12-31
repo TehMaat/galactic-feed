@@ -88,6 +88,8 @@ OPTIONS: dict[str, Option] = {
     "ai_sources": Option("bool", False, "ai"),
     # Ricerche web che il modello può fare per ogni domanda.
     "ai_sources_searches": Option("int", 5, "ai", None, "ricerche", (1, 3, 5, 8, 10)),
+    # Edizione come giornale (#92): quanto prima dell'orario l'AI comincia a scrivere i pezzi.
+    "edition_lead": Option("int", 60, "ai", None, "minuti", (0, 15, 30, 60, 120, 180)),
     # Fuso orario dell'istanza: orari dell'Edizione.
     "timezone": Option("timezone", "Europe/Rome", "system", "TZ"),
 }

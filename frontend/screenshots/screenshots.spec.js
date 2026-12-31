@@ -280,3 +280,32 @@ test("app Android: segnale perso", async ({ browser }) => {
     await page.context().close();
   }
 });
+
+// L'Edizione come giornale (#92), con i pezzi scritti da un modello finto (server.mjs). In fondo, perché
+// accende l'AI: alla fine tutto torna com'era.
+test("giornale", async ({ browser }) => {
+  const page = await newPage(browser, PHONE, "light");
+  await login(page);
+  const r = page.request;
+  const before = await api(r, "GET", "/admin/ai");
+  await api(r, "PUT", "/admin/ai", { provider: "ollama", base_url: `${SITE}/v1`, model: "demo" });
+  const config = (await api(r, "GET", "/edition-configs")).configs.find((c) => c.name === L.edition).id;
+  await api(r, "PATCH", `/edition-configs/${config}`, { layout: "paper" });
+  const id = (await api(r, "GET", "/editions/today")).editions[0].id;
+  await expect.poll(async () => (await api(r, "GET", `/editions/${id}`)).edition.paper.writing, { timeout: 30_000 }).toBe(0);
+  await page.goto(`/?e=${id}`);
+  await expect(page.locator(".np-lead")).toBeVisible();
+  await page.waitForTimeout(800);
+  await shot(page, "giornale-telefono-chiaro");
+  await page.context().close();
+
+  const wide = await newPage(browser, COMPUTER, "light");
+  await login(wide);
+  await wide.goto(`/?e=${id}`);
+  await expect(wide.locator(".np-lead")).toBeVisible();
+  await wide.waitForTimeout(800);
+  await shot(wide, "giornale-computer-chiaro");
+  await api(wide.request, "PATCH", `/edition-configs/${config}`, { layout: "list" });
+  await api(wide.request, "PUT", "/admin/ai", { provider: before.provider, base_url: before.base_url, model: before.model });
+  await wide.context().close();
+});

@@ -23,6 +23,7 @@ from .feeds.icons import IconFinder
 from .feeds.net import make_client
 from .ai import config as ai_config
 from .ai.relevance import RelevanceWorker
+from .ai.stories import StoryWriter
 from .ai.suggestions import Suggestions
 from .feeds.scheduler import Scheduler
 from .push.notifier import Notifier
@@ -112,17 +113,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         ctx.icons = IconFinder(ctx)
         ctx.relevance = RelevanceWorker(ctx)
         ctx.suggestions = Suggestions(ctx)
+        ctx.stories = StoryWriter(ctx)
         ctx.notifier = Notifier(ctx)
         ctx.notifier.start()
         ctx.hooks.edition_ready.append(ctx.notifier.edition_ready)
         ctx.scheduler = Scheduler(ctx)
         if settings.scheduler_enabled:
+            ctx.stories.start()
             ctx.scheduler.start()
         log.info("Galactic Feed %s pronto su %s (dati in %s)", VERSION, settings.public_url, settings.data_dir)
         try:
             yield
         finally:
             await ctx.scheduler.stop()
+            await ctx.stories.stop()
             await ctx.suggestions.close()
             await ctx.http.aclose()
             await ctx.notifier.close()

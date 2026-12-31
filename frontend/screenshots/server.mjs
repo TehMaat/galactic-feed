@@ -161,14 +161,39 @@ function rss(file) {
   return `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>${src.title}</title><link>${SITE}/${slug(src.title)}/</link><language>${LANG}</language>${entries.join("")}</channel></rss>`;
 }
 
+// Un modello finto per l'Edizione come giornale (#92): racconta la notizia con le frasi degli articoli.
+function fakeAi({ messages: [system, user] }) {
+  if (system.content.includes("In breve")) {
+    const groups = user.content.split(/^\[(?=\d+\] )/m).filter(Boolean);
+    return { notizie: groups.map((g) => ({ n: parseInt(g), titolo: g.split("\n")[0].replace(/^\d+\] /, ""), testo: (g.split("\n- ")[1] || "").split(". ")[0].replace(/\.?$/, ".") })) };
+  }
+  const titolo = user.content.match(/^Titolo: (.*)$/m)[1];
+  // Il testo arriva su una riga sola: un paragrafo ogni due frasi.
+  const frasi = user.content.match(/^Testo: (.*)$/m)[1].split(/(?<=[.»]) (?=[A-Z«])/);
+  const [lead, ...rest] = frasi.reduce((out, f, i) => (i % 2 ? out.with(-1, `${out.at(-1)} ${f}`) : [...out, f]), []);
+  const long = system.content.includes("tre o quattro");
+  const paragrafi = long ? [lead, ...rest.slice(0, 3)] : [lead, rest[titolo.length % Math.max(1, rest.length)]].filter(Boolean);
+  const differenze = !user.content.includes("Articolo 2") ? "" : LANG === "en" ? "one source counts 40 antennas, the other 64." : "per una le antenne sono 40, per l'altra 64.";
+  return { titolo, paragrafi, differenze };
+}
+
 const site = http.createServer((req, res) => {
+  if (req.method === "POST" && req.url === "/v1/chat/completions") {
+    let raw = "";
+    req.on("data", (c) => (raw += c));
+    req.on("end", () => {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ model: "demo", choices: [{ message: { content: JSON.stringify(fakeAi(JSON.parse(raw))) }, finish_reason: "stop" }] }));
+    });
+    return;
+  }
   const url = req.url.split("?")[0].slice(1);
   if (SOURCES[url]) {
     res.writeHead(200, { "Content-Type": "application/rss+xml; charset=utf-8" });
     return res.end(rss(url));
   }
   // Pagine degli articoli: il testo completo è già nel feed, qui basta una pagina semplice.
-  if (/^[\w-]+\/[\w-]+$/.test(url)) {
+  if (req.method === "GET" && /^[\w-]+\/[\w-]+$/.test(url)) {
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
     return res.end(`<html><body><article><p>${LANG === "en" ? "Test article." : "Articolo di prova."}</p></article></body></html>`);
   }

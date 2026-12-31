@@ -255,4 +255,5 @@ EN: dict[str, str] = {
     "La ricerca si è interrotta: riprova.": "The search was interrupted: try again.",
     "Scegli una categoria o scrivi un argomento.": "Pick a category or write a topic.",
     "L'amministratore non ha acceso i consigli di fonti.": "The administrator hasn't turned on source suggestions.",
+    "Il testo dell'articolo non c'è più.": "The article's text is no longer there.",
 }

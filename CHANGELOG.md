@@ -6,6 +6,16 @@ To upgrade, pull the new image: database changes apply by themselves at start. B
 
 ## [Unreleased]
 
+## [0.35.0] - 2026-12-31
+
+### New
+
+- **Edition as a newspaper**: in an Edition's sheet, **How it reads → Newspaper** turns it into a page with a masthead, a lead story, sections and «In brief». With AI set up, each story combines what all your sources report and says where they don't agree; without AI it shows the sources' summaries. Editions stay a list until you change them (#92).
+- Stories are written ahead of the scheduled time (60 minutes by default, set in **Administration → AI**), and whatever a slow local model hasn't finished is completed after the Edition is out (#92).
+
+### Upgrade notes
+- The example `docker-compose.yml` now uses `:0.35`: if you have `:0.34`, change the number to get the new features (with `:0.34` you only get the fixes of 0.34).
+
 ## [0.34.0] - 2026-12-31
 
 ### New
