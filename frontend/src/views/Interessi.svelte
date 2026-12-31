@@ -306,6 +306,11 @@
       <div><div class="rule-title">{t("Unisci i doppioni")} <button type="button" class="info-btn" aria-label={t("Come funzionano i doppioni")} onclick={explainDedupe}><Icon name="info" /></button></div><div class="rule-sub">{t("La stessa notizia da più fonti compare una volta sola.")}</div></div>
       <button type="button" class="switch" role="switch" aria-checked={!!session.user?.prefs?.dedupe} aria-label={t("Unisci i doppioni")} onclick={toggleDedupe}></button>
     </div>
+    <div class="rule">
+      <div><div class="rule-title">{t("Tutte le fonti nella card")}</div><div class="rule-sub">{t("Con i doppioni uniti, la card mostra le icone di tutte le fonti e nell'articolo scegli quale leggere.")}</div></div>
+      <button type="button" class="switch" role="switch" aria-checked={!!session.user?.prefs?.dedupe && !!session.user?.prefs?.card_sources} aria-label={t("Tutte le fonti nella card")} disabled={!session.user?.prefs?.dedupe}
+        onclick={() => savePrefs({ card_sources: !session.user.prefs.card_sources })}></button>
+    </div>
     <div class="rule" class:is-later={!aiOn}>
       <div><div class="rule-title">{t("Riassunto automatico")}</div><div class="rule-sub">{t("Tre punti in cima agli articoli lunghi, scritti dall'AI.")}{#if !aiOn} {t("Serve l'AI configurata.")}{/if}</div></div>
       <button type="button" class="switch" role="switch" aria-checked={aiOn && !!session.user?.prefs?.summaries} aria-label={t("Riassunto automatico")} disabled={!aiOn}

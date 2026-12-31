@@ -106,7 +106,7 @@ In **Interessi** decidi cosa finisce in «Per te». Tutto il resto resta nel Not
 - **Parole chiave** con priorità alta o media (un tocco la cambia). Il confronto è per parole intere su titolo, estratto e categorie, senza badare a maiuscole e accenti; per l'italiano si riconoscono singolare e plurale («razzo» ↔ «razzi»).
 - **Gruppi di parole**: trovi gruppi pronti (Motori, Politica, Economia, Tecnologia, Videogiochi, Sport, Calcio, Scienza, Salute, Spettacolo, Cronaca). Con un tocco li accendi come interesse o per silenziare i loro articoli; puoi cambiarne le parole o creare i tuoi. L'amministratore gestisce i gruppi pronti in Amministrazione.
 - **Parole silenziate**: gli articoli che le contengono spariscono.
-- **Doppioni**: la stessa notizia da più fonti (stesso link, o titolo quasi uguale nei 3 giorni intorno) diventa una scheda sola, con «anche su: …». Segnare come letto vale per tutta la notizia. Si può spegnere.
+- **Doppioni**: la stessa notizia da più fonti (stesso link, o titolo quasi uguale nei 3 giorni intorno) diventa una scheda sola: in alto a destra, al posto di icona e nome della fonte, ci sono le icone di tutte le fonti (#71). Aprendola scegli in cima quale versione leggere. Segnare come letto vale per tutta la notizia. In **Interessi → Regole** si spengono sia l'unione (**Unisci i doppioni**) sia le icone (**Tutte le fonti nella card**): senza icone resta «anche su: …» nell'articolo.
 
 In cima, il riquadro dice quante notizie delle ultime 24 ore sarebbero per te con le regole di adesso.
 

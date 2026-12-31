@@ -6,6 +6,14 @@ To upgrade, pull the new image: database changes apply by themselves at start. B
 
 ## [Unreleased]
 
+## [0.32.0] - 2026-12-31
+
+### New
+- **One card for the same story** (#71): when several of your sources report the same news, the card shows the icons of all of them instead of one source's icon and name. Open it and choose at the top which source to read. On by default; turn it off in **Interests → Rules → All sources on the card**. Administrators can set the default for new users.
+
+### Upgrade notes
+- The example `docker-compose.yml` now uses `:0.32`: if you have `:0.31`, change the number to get the new features (with `:0.31` you only get the fixes of 0.31).
+
 ## [0.31.0] - 2026-12-31
 
 ### New

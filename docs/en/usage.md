@@ -108,7 +108,7 @@ In **Interests** you decide what ends up in «For you». Everything else stays i
 - **Keywords** with high or medium priority (a tap changes it). The match is on whole words in title, excerpt and categories, ignoring case and accents; for Italian, singular and plural are recognized («razzo» ↔ «razzi»).
 - **Word groups**: you find ready-made groups (Motori, Politica, Economia, Tecnologia, Videogiochi, Sport, Calcio, Scienza, Salute, Spettacolo, Cronaca: motors, politics, economy, technology, videogames, sport, football, science, health, entertainment, news). With a tap you turn them on as an interest or to mute their articles; you can change their words or create your own. The administrator manages the ready-made groups in Administration.
 - **Muted words**: the articles that contain them disappear.
-- **Duplicates**: the same news from several sources (same link, or almost the same title within 3 days) becomes a single card, with «also on: …». Marking it as read applies to the whole story. It can be turned off.
+- **Duplicates**: the same news from several sources (same link, or almost the same title within 3 days) becomes a single card: at the top right, instead of the source's icon and name, there are the icons of all the sources (#71). When you open it, you choose at the top which version to read. Marking it as read applies to the whole story. In **Interests → Rules** you can turn off both merging (**Merge duplicates**) and the icons (**All sources on the card**): without the icons, the article still says «also on: …».
 
 At the top, the box says how many items of the last 24 hours would be for you with the current rules.
 

@@ -159,6 +159,14 @@ html, body { background: var(--app-bg); }
 .src-pill { position: absolute; top: 12px; right: 12px; z-index: 1; max-width: calc(100% - 52px); height: 26px; display: inline-flex; align-items: center; gap: 6px; padding: 0 10px 0 4px; border-radius: 999px; background: rgba(5, 8, 15, 0.55); color: #FFFFFF; font-size: 12px; font-weight: 600; -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
 .src-pill > span:not(.mono-av) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .src-pill .mono-av, .src-pill .is-icon { width: 18px; height: 18px; border-radius: 6px; flex: none; }
+/* Stessa notizia da più fonti (#71): solo le icone. */
+.src-pill.is-many { gap: 4px; padding: 0 4px; }
+.src-pill.is-many .src-more { padding: 0 5px 0 2px; font-variant-numeric: tabular-nums; }
+.story-sources { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -4px 0 18px; }
+.story-src { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; max-width: 100%; padding: 0 13px 0 8px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--ink-2); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.story-src > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.story-src[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
+.story-sources .info-btn { margin: 0; }
 .src-time { flex: none; opacity: 0.78; font-weight: 500; }
 .src-time::before { content: "· "; }
 .unread-dot { position: absolute; top: 21px; left: 16px; z-index: 1; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(5, 8, 15, 0.35); }

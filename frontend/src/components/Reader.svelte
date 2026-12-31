@@ -10,9 +10,10 @@
   import { shortcutFor } from "../lib/keys.js";
   import { explainDedupe } from "../lib/help.js";
   import { isAvailableOffline, overlay } from "../lib/offline.js";
+  import { storyIn, storySources } from "../lib/stories.js";
   import { webUrl } from "../lib/url.js";
   import { sourceColor, timeAgoLong } from "../lib/format.js";
-  import { TEXT_SIZES, readerBeside, closeReader, closeReaderWithMotion, confirmation, foldersById, savePrefs, session, setRead, setSaved, stream, saved, ui, toast } from "../lib/store.svelte.js";
+  import { TEXT_SIZES, readerBeside, closeReader, closeReaderWithMotion, confirmation, foldersById, openArticle, savePrefs, session, setRead, setSaved, stream, saved, ui, toast } from "../lib/store.svelte.js";
   import Edition from "./Edition.svelte";
   import Icon from "./Icon.svelte";
   import SourceIcon from "./SourceIcon.svelte";
@@ -47,6 +48,14 @@
     return stream.items.find((a) => a.id === id) || saved.items.find((a) => a.id === id);
   }
 
+  // Letto e non letto valgono per tutta la notizia: con un'altra versione aperta (#71) cambia la sua card.
+  function listedStory(id) {
+    return storyIn(stream.items, id) || storyIn(saved.items, id);
+  }
+
+  // Le fonti tra cui scegliere, se la notizia è uscita su più d'una e la scelta è accesa (Interessi → Regole).
+  const sources = $derived(article && session.user?.prefs?.card_sources !== false ? storySources(article) : []);
+
   $effect(() => {
     const id = ui.reader;
     if (id === null) return;
@@ -64,7 +73,7 @@
         barHidden = false;
         barRef = 0;
         progress = 0;
-        const inList = listed(id);
+        const inList = listedStory(id);
         if (!article.read) {
           setRead(inList || article, true);
           article.read = true;
@@ -118,7 +127,7 @@
   function markUnread() {
     menuOpen = false;
     if (!article) return;
-    setRead(listed(article.id) || article, false);
+    setRead(listedStory(article.id) || article, false);
     article.read = false;
     toast(t("Segnato come non letto"));
     closeReader();
@@ -145,7 +154,7 @@
     } else if (key === "m") {
       e.preventDefault();
       const read = !article.read;
-      setRead(listed(article.id) || article, read);
+      setRead(listedStory(article.id) || article, read);
       article.read = read;
       toast(read ? t("Segnato come letto") : t("Segnato come da leggere"));
     } else if (key === "o") {
@@ -255,7 +264,16 @@
           {#if available}<span class="offline"><Icon name="check" />{t("Disponibile offline")}</span>{/if}
         </div>
       {/if}
-      {#if article.also_on.length}
+      {#if sources.length > 1}
+        <div class="story-sources" role="group" aria-label={t("Scegli da quale fonte leggere")}>
+          {#each sources as s (s.id)}
+            <button type="button" class="story-src" aria-pressed={s.article_id === article.id} onclick={() => s.article_id !== article.id && openArticle(s.article_id)}>
+              <SourceIcon source={s} color={sourceColor(s, foldersById())} /><span>{s.title}</span>
+            </button>
+          {/each}
+          <button type="button" class="info-btn" aria-label={t("Come funzionano i doppioni")} onclick={explainDedupe}><Icon name="info" /></button>
+        </div>
+      {:else if article.also_on.length}
         <p class="also-on">{t("Anche su: {sources}", { sources: article.also_on.map((o) => o.title).join(", ") })}
           <button type="button" class="info-btn" aria-label={t("Come funzionano i doppioni")} onclick={explainDedupe}><Icon name="info" /></button></p>
       {/if}

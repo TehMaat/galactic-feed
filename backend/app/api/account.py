@@ -52,6 +52,7 @@ class PrefsPatch(BaseModel):
     text_size: float | None = None
     reader_layout: str | None = None
     dedupe: bool | None = None
+    card_sources: bool | None = None
     hide_partial: bool | None = None
     hide_read: bool | None = None
     auto_tags: bool | None = None

@@ -41,6 +41,8 @@ const pages = {
     ["Le PWA su iPhone: cosa possono fare davvero e cosa no", "Notifiche, badge, offline.", 1.5],
     ["Docker in un mini PC da 150 euro: il mio stack", "Foto, password e backup.", 3, "Docker"],
   ]),
+  // La stessa notizia di Orbita, un'ora dopo (#71).
+  "/gazzetta.xml": rss("Gazzetta Orbitale", [["Come si misura la distanza di una galassia lontana", "La Gazzetta la racconta così.", 4]]),
   // Un sito che nel feed dà solo l'estratto e non lascia leggere le pagine (#32): rispondono 404.
   "/chiuso.xml": rss("Chiuso", [
     ["Riservato agli abbonati: il bilancio dello spazioporto", "Solo per chi è abbonato.", 2],

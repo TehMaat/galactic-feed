@@ -1400,3 +1400,46 @@ test("lingua: si sceglie in Impostazioni → Aspetto e vale anche per il server 
   await page.getByRole("group", { name: "Language" }).getByRole("button", { name: "Italiano" }).click();
   await expect(page.locator(".page-nav").getByRole("button", { name: "Aspetto" })).toBeVisible();
 });
+
+test("notizia su più fonti: una card con tutte le icone e la scelta di quale leggere (#71)", async ({ page }) => {
+  await login(page, PHONE);
+  await expect(page.locator(".preset-row")).toBeVisible();
+  const patch = (prefs) => page.evaluate((p) => fetch("/api/me", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prefs: p }) }).then((r) => r.json()), prefs);
+  const added = await page.evaluate(async () => {
+    const r = await fetch("/api/sources", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: "http://127.0.0.1:8098/gazzetta.xml" }) });
+    return (await r.json()).source;
+  });
+  const title = "Come si misura la distanza di una galassia lontana";
+  await expect.poll(() => page.evaluate(async (t) => (await (await fetch("/api/articles")).json()).items.find((a) => a.title === t)?.also_on.length, title)).toBe(1);
+
+  await page.goto("/");
+  await preset(page, "Tutte");
+  const card = page.locator("section[aria-label='Oggi'] .card").filter({ hasText: title });
+  await expect(card).toHaveCount(1);
+  const pill = card.locator(".src-pill");
+  await expect(pill).toHaveAttribute("title", "Orbita, Gazzetta Orbitale");
+  await expect(pill.locator(".mono-av")).toHaveCount(2);
+  await expect(pill).not.toContainText("Orbita");
+
+  // Nell'articolo si passa da una fonte all'altra e «Indietro» torna all'elenco.
+  await card.click();
+  const sources = page.getByRole("group", { name: "Scegli da quale fonte leggere" });
+  await expect(sources.getByRole("button", { name: "Orbita", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await sources.getByRole("button", { name: "Gazzetta Orbitale" }).click();
+  await expect(sources.getByRole("button", { name: "Gazzetta Orbitale" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".reader-cover .src-pill")).toContainText("Gazzetta Orbitale");
+  await expect(card).toHaveClass(/is-current/);
+  await page.locator(".reader").getByRole("button", { name: "Indietro" }).click();
+  await expect(page.locator(".reader")).not.toHaveClass(/is-open/);
+
+  // Si spegne in Interessi → Regole: torna una fonte sola, con il nome.
+  await tab(page, "Interessi");
+  const toggle = page.getByRole("switch", { name: "Tutte le fonti nella card" });
+  await expect(toggle).toHaveAttribute("aria-checked", "true");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-checked", "false");
+  await tab(page, "Oggi");
+  await expect(pill).toContainText("Orbita");
+  await patch({ card_sources: true });
+  await page.evaluate((id) => fetch(`/api/sources/${id}`, { method: "DELETE" }), added.id);
+});

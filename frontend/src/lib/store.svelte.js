@@ -8,6 +8,7 @@ import { accentVars, applyCustomAccent } from "./color.js";
 import { neighbour } from "./keys.js";
 import { hasNativeAccent, syncSystemBars } from "./native.js";
 import { editionCard, navigate, readerPanel, tabMotion } from "./motion.js";
+import { storyIn } from "./stories.js";
 import { isWide } from "./scroll.js";
 
 // Le Impostazioni e l'Amministrazione sono pagine come le altre sezioni (non finestre sopra l'app).
@@ -970,11 +971,13 @@ function currentList() {
 /** Apre l'articolo dopo (1) o prima (-1) di quello aperto; in fondo carica la pagina successiva. */
 export async function stepArticle(step) {
   let list = currentList();
-  let id = neighbour(list.items, ui.reader, step);
+  // Con un'altra versione della notizia aperta (#71) si parte dalla sua card.
+  const from = storyIn(list.items, ui.reader)?.id ?? ui.reader;
+  let id = neighbour(list.items, from, step);
   if (id === null && step > 0 && list.more && list.items.length) {
     await list.more();
     list = currentList();
-    id = neighbour(list.items, ui.reader, step);
+    id = neighbour(list.items, from, step);
   }
   if (id === null) return false;
   openArticle(id);

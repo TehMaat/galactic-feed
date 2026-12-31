@@ -140,6 +140,8 @@ class Prefs(BaseModel):
     # Sul computer: articolo nella colonna accanto all'elenco o a tutta pagina sopra di esso (#9).
     reader_layout: Literal["colonne", "pagina"] = "colonne"
     dedupe: bool = True
+    # Doppioni uniti (#71): nella card le icone di tutte le fonti e, nell'articolo, la scelta di quale leggere.
+    card_sources: bool = True
     # Nasconde gli articoli di cui il sito non lascia leggere il testo completo (solo l'estratto).
     hide_partial: bool = False
     # Nel Notiziario solo le notizie da leggere, con qualsiasi preset (#95).

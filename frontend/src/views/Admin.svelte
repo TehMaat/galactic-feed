@@ -705,6 +705,9 @@
           <div class="set-row"><span>{t("Unisci i doppioni")}</span>
             <button type="button" class="switch" role="switch" aria-checked={p.dedupe} aria-label={t("Unisci i doppioni")} onclick={() => saveDefault({ dedupe: !p.dedupe })}></button>
           </div>
+          <div class="set-row"><span>{t("Tutte le fonti nella card")}</span>
+            <button type="button" class="switch" role="switch" aria-checked={p.dedupe && p.card_sources} aria-label={t("Tutte le fonti nella card")} disabled={!p.dedupe} onclick={() => saveDefault({ card_sources: !p.card_sources })}></button>
+          </div>
           <div class="set-row"><span>{t("Nascondi le notizie lette")}</span>
             <button type="button" class="switch" role="switch" aria-checked={p.hide_read} aria-label={t("Nascondi le notizie lette")} onclick={() => saveDefault({ hide_read: !p.hide_read })}></button>
           </div>
