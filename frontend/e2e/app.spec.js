@@ -1483,3 +1483,60 @@ test("font: si carica il proprio e si sceglie dove usarlo (#98)", async ({ page 
   await expect(settings.locator(".own-font")).toHaveCount(0);
   await page.evaluate(() => fetch("/api/admin/settings", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ custom_fonts: null }) }));
 });
+
+test("consigli di fonti con l'AI: interruttore, avanzamento, segui e scarta (#47)", async ({ page }) => {
+  await login(page, { width: 1280, height: 800 });
+  const call = (method, path, body) => page.evaluate(([m, p, b]) => fetch(p, { method: m, headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then((r) => r.status), [method, path, body]);
+  await expect(page.locator(".preset-row").first()).toBeVisible();
+  const before = await page.evaluate(() => fetch("/api/admin/ai").then((r) => r.json()));
+  expect(await call("PUT", "/api/admin/ai", { provider: "ollama", base_url: `http://127.0.0.1:8098/v1`, model: "finto" })).toBe(200);
+
+  // Spenta di default: in «Aggiungi una fonte» non c'è.
+  await page.reload();
+  await tab(page, "Fonti");
+  await page.locator("section[aria-label='Fonti']").getByRole("button", { name: "Aggiungi", exact: true }).click();
+  const sheet = page.getByRole("dialog", { name: "Aggiungi una fonte" });
+  await expect(sheet.getByRole("button", { name: "Canale YouTube" })).toBeVisible();
+  await expect(sheet.getByRole("button", { name: "Chiedi all'AI" })).toHaveCount(0);
+  await sheet.getByRole("button", { name: "Chiudi" }).click();
+
+  // L'amministratore la accende.
+  await tab(page, "Amministrazione");
+  await page.locator("section[aria-label='Amministrazione']").getByRole("button", { name: /^AI/ }).first().click();
+  const toggle = page.locator(ADMIN).getByRole("switch", { name: "Consigli di fonti" });
+  await expect(toggle).toHaveAttribute("aria-checked", "false");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-checked", "true");
+
+  // Il server rifiuta sempre la rete locale, dove sta il sito finto: qui le sue risposte sono preparate.
+  const tip = (title, url) => ({ url, title, kind: "rss", domain: "example.org", per_week: 28, full_text: true, last_published: null, language: "it", reason: `Perché seguire ${title}.`, icon: null });
+  let polls = 0;
+  await page.route("**/api/suggestions**", (route) => {
+    const url = route.request().url();
+    if (url.endsWith("/dismiss")) return route.fulfill({ json: { ok: true } });
+    if (route.request().method() === "POST") return route.fulfill({ status: 202, json: { id: "prova", status: "searching", checked: 0, total: 0, error: null, suggestions: [] } });
+    polls += 1;
+    if (polls === 1) return route.fulfill({ json: { id: "prova", status: "checking", checked: 3, total: 12, error: null, suggestions: [] } });
+    return route.fulfill({ json: { id: "prova", status: "done", checked: 12, total: 12, error: null, suggestions: [tip("Astri di Prova", `http://127.0.0.1:8098/astri.xml`), tip("Da Scartare", "https://example.org/no.xml")] } });
+  });
+  await tab(page, "Fonti");
+  await page.locator("section[aria-label='Fonti']").getByRole("button", { name: "Aggiungi", exact: true }).click();
+  await sheet.getByRole("button", { name: "Chiedi all'AI" }).click();
+  await expect(sheet).toContainText("Senza ricerca web");
+  await sheet.getByRole("button", { name: "Scienza", exact: true }).click();
+  await expect(sheet).toContainText("Controllo i siti trovati: 3 su 12");
+  await expect(sheet).toContainText("2 fonti su Scienza");
+  await expect(sheet.getByRole("listitem").first()).toContainText("Perché seguire Astri di Prova.");
+  await sheet.getByRole("button", { name: "Da Scartare: non mi interessa" }).click();
+  await expect(sheet.getByRole("listitem")).toHaveCount(1);
+  await sheet.getByRole("button", { name: "Segui Astri di Prova" }).click();
+  await expect(page.locator(".toast")).toContainText("aggiunta alle tue fonti");
+  await sheet.getByRole("button", { name: "Chiudi" }).click();
+  // La fonte ha il tag della categoria.
+  await expect(page.locator(".src-row", { hasText: "Astri di Prova" })).toContainText("Scienza");
+
+  const id = await page.evaluate(() => fetch("/api/sources").then((r) => r.json()).then((r) => r.sources.find((s) => s.title === "Astri di Prova").id));
+  await call("DELETE", `/api/sources/${id}`);
+  await call("PATCH", "/api/admin/settings", { ai_sources: null });
+  await call("PUT", "/api/admin/ai", { provider: before.provider, base_url: before.base_url, model: before.model });
+});

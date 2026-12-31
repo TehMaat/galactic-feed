@@ -37,7 +37,7 @@ def use_ollama(admin):
 def test_admin_config_and_status(admin, app):
     bruno = invite_user(admin, app, "bruno")
     assert bruno.get("/api/admin/ai").status_code == 403
-    assert bruno.get("/api/ai/status").json() == {"enabled": False, "kind": None, "label": ""}
+    assert bruno.get("/api/ai/status").json() == {"enabled": False, "kind": None, "label": "", "sources": False, "web_search": False}
 
     r = admin.put("/api/admin/ai", json={"provider": "anthropic"}).json()
     assert r["model"] == "claude-opus-5-5" and r["enabled"] is False and r["has_key"] is False
@@ -46,7 +46,7 @@ def test_admin_config_and_status(admin, app):
     assert "sk-segreta" not in json.dumps(r)
     # Senza api_key la chiave salvata resta.
     assert admin.put("/api/admin/ai", json={"provider": "anthropic", "model": "claude-haiku-5-5"}).json()["has_key"] is True
-    assert bruno.get("/api/ai/status").json() == {"enabled": True, "kind": "cloud", "label": "Anthropic (Claude)"}
+    assert bruno.get("/api/ai/status").json() == {"enabled": True, "kind": "cloud", "label": "Anthropic (Claude)", "sources": False, "web_search": True}
     assert bruno.get("/api/interests").json()["ai"]["enabled"] is True
 
     bad = admin.put("/api/admin/ai", json={"provider": "ollama", "base_url": "ollama:11434"})

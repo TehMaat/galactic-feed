@@ -44,6 +44,7 @@ class AppContext:
         self.icons = None  # icone dei siti (feeds/icons.py)
         self.scheduler = None
         self.relevance = None  # filtro AI (ai/relevance.py)
+        self.suggestions = None  # consigli di fonti con l'AI (ai/suggestions.py)
         self.notifier = None  # notifiche push (push/notifier.py)
         self.secret = b""  # chiave per firmare gli indirizzi delle immagini (data/secret.key)
         self._setup_code: str | None = None

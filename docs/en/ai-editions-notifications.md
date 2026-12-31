@@ -37,6 +37,18 @@ AI picks the news based on a free description of your interests and writes three
 
 Then each user, in the **Interests**, chooses between keywords, AI or both, describes what they care about and can turn on automatic summaries. The server sends the model the articles of the last 48 hours in batches of 20; each article is rated only once. Summaries and the topic of the relevant articles are written in the language you read in: a summary already written is shared by everyone who reads in that language, and an article read in both languages costs one request per language.
 
+### Source suggestions
+
+With suggestions on, in **Add a source → Ask AI** you pick a category (your word groups, the ones turned on first) or write a topic, and the AI suggests sites and YouTube channels. You can also get there from **Interests**, below each group that is on, and from **Sources** when it's empty. **Follow** adds the source with the category as its tag; **Not interested** removes it from suggestions for good, only for you.
+
+They are **off by default**, because with a cloud service every search costs money. The administrator turns them on in **Administration → AI → Source suggestions** and chooses how many web searches each question may run (5 by default).
+
+- **Web search**: with Anthropic and OpenAI the provider runs it, and it costs about 10 dollars per 1,000 searches, plus tokens. A local model (Ollama) doesn't go online: it suggests the sites it knows, and the app says so. An OpenAI-compatible service must offer the Responses API with the `web_search` tool.
+- **Checks**: the server doesn't trust the addresses the AI gives. Each one is opened and dropped if it has no feed, has been still for more than 60 days, has articles that don't cover the topic, or if you already follow it. An address on the local network is never opened, not even when home sources are allowed.
+- **Language**: it looks for sources in the interface language; **Sources in English too** adds those.
+- **Limit**: each question counts as one request plus one for every web search. The same question within 24 hours reuses the results and costs nothing.
+- **Privacy**: the provider gets the topic with the group's words, not the sources you follow.
+
 ## Notifications
 
 In **Settings → Notifications** they are turned on for each device. Then you choose the important categories (the folders): you're notified when an item for you arrives, at most once every 10 minutes, and, if you like, when an Edition is ready. The unread count appears on the app icon.

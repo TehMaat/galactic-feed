@@ -14,7 +14,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from pydantic import ValidationError
 
-from .api import account, admin, ai, articles, auth, editions, folders, fonts, groups, images, interests, invites, oidc, opml, push, sources, stats, tags
+from .api import account, admin, ai, articles, auth, editions, folders, fonts, groups, images, interests, invites, oidc, opml, push, sources, stats, suggestions, tags
 from .config import VERSION, Settings
 from .deps import AppContext
 from .feeds.extract import Extractor
@@ -23,6 +23,7 @@ from .feeds.icons import IconFinder
 from .feeds.net import make_client
 from .ai import config as ai_config
 from .ai.relevance import RelevanceWorker
+from .ai.suggestions import Suggestions
 from .feeds.scheduler import Scheduler
 from .push.notifier import Notifier
 from .reading import presets
@@ -110,6 +111,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         ctx.extractor = Extractor(ctx)
         ctx.icons = IconFinder(ctx)
         ctx.relevance = RelevanceWorker(ctx)
+        ctx.suggestions = Suggestions(ctx)
         ctx.notifier = Notifier(ctx)
         ctx.notifier.start()
         ctx.hooks.edition_ready.append(ctx.notifier.edition_ready)
@@ -121,6 +123,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             yield
         finally:
             await ctx.scheduler.stop()
+            await ctx.suggestions.close()
             await ctx.http.aclose()
             await ctx.notifier.close()
 
@@ -185,7 +188,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             conn.execute("SELECT 1").fetchone()
         return {"status": "ok", "version": VERSION}
 
-    for module in (auth, oidc, invites, account, fonts, stats, admin, folders, sources, opml, ai, articles, editions, interests, groups, tags, images, push):
+    for module in (auth, oidc, invites, account, fonts, stats, admin, folders, sources, opml, ai, articles, editions, interests, groups, tags, images, push, suggestions):
         app.include_router(module.router)
     app.include_router(account.avatars)
 

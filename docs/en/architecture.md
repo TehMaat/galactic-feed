@@ -101,6 +101,7 @@ Feed contents are **shared**: a feed followed by three users is downloaded once.
 - `ai_usage`: requests and tokens per day
 - `ai_matches` (per user): AI outcome per article, «not relevant» included, so each article is rated only once
 - `article_summaries` (shared): three-point summary, one per language
+- `ai_suggestion_cache` (shared): sources suggested by the AI and already checked, for 24 hours; `dismissed_suggestions` (per user): the ones marked «Not interested»
 - `push_subscriptions` (per device) and `push_sent` (items already notified)
 
 Rules:
@@ -130,7 +131,7 @@ All under `/api`; except `auth`, `invites` and `health` they require signing in.
 | Tags | `GET`/`POST tags` · `PATCH`/`DELETE tags/{id}` · `PUT tags/order` · `POST tags/{id}/merge` · `PUT sources/{id}/tags` · `POST sources/{id}/tags/suggest` |
 | Editions | `GET`/`POST edition-configs` · `PATCH`/`DELETE edition-configs/{id}` · `POST edition-configs/{id}/duplicate` · `PUT edition-configs/order` · `POST edition-configs/preview` · `GET editions/latest[?config=]` · `GET editions/today` (Today's Editions) · `GET`/`DELETE editions/{id}` · `POST editions` (put together now) |
 | Admin (2) | `GET`/`POST admin/presets` · `PATCH`/`DELETE admin/presets/{id}` (ready-made groups) · `GET admin/feeds` · `PATCH admin/feeds/{id}` (feed country) |
-| AI | `GET ai/status` · `GET`/`PUT admin/ai` · `POST admin/ai/test` · `POST articles/{id}/summary` |
+| AI | `GET ai/status` · `GET`/`PUT admin/ai` · `POST admin/ai/test` · `POST articles/{id}/summary` · `POST suggestions` · `GET suggestions/{id}` · `POST suggestions/dismiss` |
 | Notifications | `GET push/key` · `GET`/`POST`/`DELETE push/subscriptions` · `POST push/test` |
 | Images | `GET img?u=…&s=…` (signed proxy) |
 | System | `GET health` |

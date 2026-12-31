@@ -43,6 +43,8 @@ const pages = {
   ]),
   // La stessa notizia di Orbita, un'ora dopo (#71).
   "/gazzetta.xml": rss("Gazzetta Orbitale", [["Come si misura la distanza di una galassia lontana", "La Gazzetta la racconta così.", 4]]),
+  // Una fonte consigliata dall'AI (#47).
+  "/astri.xml": rss("Astri di Prova", [["La cometa di gennaio si vede a occhio nudo", "Basta un cielo buio.", 2]]),
   // Un sito che nel feed dà solo l'estratto e non lascia leggere le pagine (#32): rispondono 404.
   "/chiuso.xml": rss("Chiuso", [
     ["Riservato agli abbonati: il bilancio dello spazioporto", "Solo per chi è abbonato.", 2],

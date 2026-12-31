@@ -37,6 +37,18 @@ L'AI sceglie le notizie in base a una descrizione libera dei tuoi interessi e sc
 
 Poi ogni utente, negli **Interessi**, sceglie tra parole chiave, AI o entrambi, descrive cosa gli interessa e può accendere i riassunti automatici. Il server manda al modello gli articoli delle ultime 48 ore a lotti di 20; ogni articolo si valuta una volta sola. I riassunti e il tema degli articoli pertinenti si scrivono nella lingua in cui leggi: un riassunto già scritto vale per tutti quelli che leggono in quella lingua, e un articolo letto in tutte e due le lingue costa una richiesta per lingua.
 
+### Consigli di fonti
+
+Con i consigli accesi, in **Aggiungi una fonte → Chiedi all'AI** scegli una categoria (i tuoi gruppi di parole, prima quelli accesi) o scrivi un argomento, e l'AI ti propone siti e canali YouTube. Ci si arriva anche da **Interessi**, sotto ogni gruppo acceso, e da **Fonti** quando è vuota. **Segui** aggiunge la fonte con il tag della categoria; **Non mi interessa** la toglie dai consigli per sempre, solo per te.
+
+Sono **spenti di default**, perché con un servizio cloud ogni ricerca si paga. L'amministratore li accende in **Amministrazione → AI → Consigli di fonti** e sceglie quante ricerche web si possono fare per ogni domanda (5 di default).
+
+- **Ricerca web**: con Anthropic e OpenAI la fa il fornitore, e costa circa 10 dollari ogni 1.000 ricerche, oltre ai token. Un modello locale (Ollama) non va su internet: propone i siti che conosce, e l'app lo dice. Un servizio compatibile con OpenAI deve offrire l'API Responses con lo strumento `web_search`.
+- **Controllo**: degli indirizzi dell'AI il server non si fida. Ognuno viene aperto e si scarta se non ha un feed, se è fermo da più di 60 giorni, se i suoi articoli non parlano dell'argomento o se lo segui già. Un indirizzo della rete locale non viene mai aperto, nemmeno quando le fonti di casa sono permesse.
+- **Lingua**: si cercano fonti nella lingua dell'interfaccia; **Anche fonti in inglese** le aggiunge.
+- **Tetto**: ogni domanda conta come una richiesta più una per ogni ricerca web. La stessa domanda entro 24 ore riusa i risultati e non costa.
+- **Privacy**: al fornitore va l'argomento con le parole del gruppo, non le fonti che segui.
+
 ## Notifiche
 
 In **Impostazioni → Notifiche** si accendono per ogni dispositivo. Poi scegli le categorie importanti (le cartelle): ti avviso quando arriva una notizia per te, al massimo una volta ogni 10 minuti, e, se vuoi, quando è pronta un'Edizione. Sull'icona dell'app compare il numero di non letti.

@@ -163,6 +163,7 @@ export function durationLabel(n, unit) {
     if (n === 168) return t("1 settimana");
     return tn(n, "1 ora", "{n} ore");
   }
+  if (unit === "ricerche") return tn(n, "1 ricerca", "{n} ricerche");
   if (n === 7) return t("1 settimana");
   if (n === 365) return t("1 anno");
   if (n === 730) return t("2 anni");

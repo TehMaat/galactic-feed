@@ -101,6 +101,7 @@ I contenuti dei feed sono **condivisi**: un feed seguito da tre utenti si scaric
 - `ai_usage`: richieste e token al giorno
 - `ai_matches` (per utente): esito dell'AI per articolo, anche «non pertinente», così ogni articolo si valuta una volta sola
 - `article_summaries` (condivisa): riassunto in tre punti, uno per lingua
+- `ai_suggestion_cache` (condivisa): fonti consigliate dall'AI già controllate, per 24 ore; `dismissed_suggestions` (per utente): quelle segnate «Non mi interessa»
 - `push_subscriptions` (per dispositivo) e `push_sent` (notizie già notificate)
 
 Regole:
@@ -130,7 +131,7 @@ Tutti sotto `/api`; salvo `auth`, `invites` e `health` richiedono l'accesso. Gli
 | Tag | `GET`/`POST tags` · `PATCH`/`DELETE tags/{id}` · `PUT tags/order` · `POST tags/{id}/merge` · `PUT sources/{id}/tags` · `POST sources/{id}/tags/suggest` |
 | Edizioni | `GET`/`POST edition-configs` · `PATCH`/`DELETE edition-configs/{id}` · `POST edition-configs/{id}/duplicate` · `PUT edition-configs/order` · `POST edition-configs/preview` · `GET editions/latest[?config=]` · `GET editions/today` (le Edizioni di Oggi) · `GET`/`DELETE editions/{id}` · `POST editions` (componi adesso) |
 | Admin (2) | `GET`/`POST admin/presets` · `PATCH`/`DELETE admin/presets/{id}` (gruppi pronti) · `GET admin/feeds` · `PATCH admin/feeds/{id}` (nazione dei feed) |
-| AI | `GET ai/status` · `GET`/`PUT admin/ai` · `POST admin/ai/test` · `POST articles/{id}/summary` |
+| AI | `GET ai/status` · `GET`/`PUT admin/ai` · `POST admin/ai/test` · `POST articles/{id}/summary` · `POST suggestions` · `GET suggestions/{id}` · `POST suggestions/dismiss` |
 | Notifiche | `GET push/key` · `GET`/`POST`/`DELETE push/subscriptions` · `POST push/test` |
 | Immagini | `GET img?u=…&s=…` (proxy firmato) |
 | Sistema | `GET health` |

@@ -11,7 +11,7 @@
   import AiSettings from "../sheets/AiSettings.svelte";
   import { api } from "../lib/api.js";
   import { ACCENTS, DARK_STYLES, LIGHT_STYLES, COUNTRIES, FONTS, SIZES, bytesLabel, countryName, durationLabel, flag, initials, timeAgoLong } from "../lib/format.js";
-  import { ask, loadSources, refreshUserFont, session, toast, ui } from "../lib/store.svelte.js";
+  import { ask, loadInterests, loadSources, refreshUserFont, session, toast, ui } from "../lib/store.svelte.js";
 
   let { active } = $props();
 
@@ -75,7 +75,7 @@
     page = p;
     newLink = null;
     if (p === "users") loadUsers();
-    if (["users", "access", "sources", "status"].includes(p)) loadInstance();
+    if (["users", "access", "sources", "status", "ai"].includes(p)) loadInstance();
     if (p === "main") loadOidc();
     if (p === "defaults") loadDefaults();
     if (p === "presets") loadPresets();
@@ -162,6 +162,7 @@
       instance = (await api("/admin/settings", { method: "PATCH", body: { [key]: value } })).settings;
       toast(message);
       if (key === "default_interval") loadSources();
+      if (key === "ai_sources") loadInterests();
       if (key in session.features) {
         session.features[key] = instance[key].value;
         refreshUserFont();
@@ -658,6 +659,13 @@
       {/if}
     {:else if page === "ai"}
       <AiSettings />
+      {#if instance}
+        <div class="set-label">{t("Consigli di fonti con ricerca web")}</div>
+        {@render option("ai_sources", t("Consigli di fonti"), t("In «Aggiungi una fonte» ognuno può chiedere all'AI siti e canali su un argomento. Con un servizio cloud ogni ricerca web si paga a parte (circa 10 dollari ogni 1.000) e conta sul tetto giornaliero; con un modello locale non c'è la ricerca web."))}
+        {#if instance.ai_sources.value}
+          {@render option("ai_sources_searches", t("Ricerche web per domanda, al massimo"), t("Più ricerche trovano più fonti, ma costano di più. La stessa domanda entro 24 ore non ne fa altre."))}
+        {/if}
+      {/if}
     {:else if page === "defaults"}
       {#if defaults}
         {@const p = defaults.prefs}

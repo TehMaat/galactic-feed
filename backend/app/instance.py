@@ -84,6 +84,10 @@ OPTIONS: dict[str, Option] = {
     "default_interval": Option("int", 30, "sources", None, "minuti", (15, 30, 60, 180, 360, 720, 1440)),
     # Vieta le fonti sulla rete locale (indirizzi privati).
     "block_private_networks": Option("bool", True, "sources", "BLOCK_PRIVATE_NETWORKS"),
+    # Consigli di fonti con l'AI (#47): spenti finché l'amministratore non li accende, perché ogni ricerca si paga.
+    "ai_sources": Option("bool", False, "ai"),
+    # Ricerche web che il modello può fare per ogni domanda.
+    "ai_sources_searches": Option("int", 5, "ai", None, "ricerche", (1, 3, 5, 8, 10)),
     # Fuso orario dell'istanza: orari dell'Edizione.
     "timezone": Option("timezone", "Europe/Rome", "system", "TZ"),
 }
