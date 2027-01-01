@@ -6,6 +6,12 @@ To upgrade, pull the new image: database changes apply by themselves at start. B
 
 ## [Unreleased]
 
+## [0.37.3] - 2027-01-01
+
+### Fixed
+
+- Updated the built-in fonts to their latest release (Fontsource 6): more symbols (such as ‰, ≈ or →, depending on the font) now use the font you chose instead of a system one (#185).
+
 ## [0.37.2] - 2027-01-01
 
 ### Fixed
