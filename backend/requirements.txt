@@ -1,13 +1,13 @@
 # Dipendenze del server, con versioni fissate per avere build ripetibili.
-fastapi==0.165.0
-uvicorn==0.55.0
+fastapi==0.170.3
+uvicorn==0.58.0
 httpx==0.29.0
 feedparser==6.0.14
 trafilatura==2.4.0
 argon2-cffi==25.1.0
 nh3==0.3.8
-python-multipart==0.0.34
-anthropic==2.14.0
+python-multipart==0.0.37
+anthropic==2.25.0
 cryptography==50.0.2
 defusedxml==0.7.1
 PyJWT==2.15.1
