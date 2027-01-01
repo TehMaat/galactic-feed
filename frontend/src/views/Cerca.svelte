@@ -82,7 +82,10 @@
   const matchingSources = $derived(
     search.q.trim().length > 1 ? data.sources.filter((s) => s.title.toLowerCase().includes(search.q.trim().toLowerCase())).slice(0, 6) : [],
   );
-  const suggestions = $derived([...data.tags.slice(0, 4).map((t) => t.name), ...(data.interests.groups || []).filter((g) => g.mode === "interest").slice(0, 3).map((g) => g.name)]);
+  // Un tag e un gruppo possono avere lo stesso nome: due chiavi uguali nell'elenco bloccano tutta l'app (#169).
+  const suggestions = $derived([
+    ...new Set([...data.tags.slice(0, 4).map((t) => t.name), ...(data.interests.groups || []).filter((g) => g.mode === "interest").slice(0, 3).map((g) => g.name)]),
+  ]);
 </script>
 
 <section class="view cerca-view" class:is-entering={active} hidden={!active} aria-label={t("Cerca")}>

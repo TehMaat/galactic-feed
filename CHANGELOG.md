@@ -6,6 +6,12 @@ To upgrade, pull the new image: database changes apply by themselves at start. B
 
 ## [Unreleased]
 
+## [0.37.1] - 2026-12-31
+
+### Fixed
+
+- **The app no longer gets stuck when a tag and a word group have the same name**, for example «Technology»: pages stayed empty and Sources showed 0 sources, although nothing was lost (#169).
+
 ## [0.37.0] - 2026-12-31
 
 ### New

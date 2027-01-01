@@ -1698,3 +1698,32 @@ test("amministrazione: notifiche immediate, spente finché non ci sono i file di
   await admin.getByRole("button", { name: "Togli google-services.json" }).click();
   await expect(admin.getByLabel("google-services.json")).toBeAttached();
 });
+
+test("tag e gruppo di interessi con lo stesso nome: l'app si apre e Cerca lo propone una volta (#169)", async ({ page }) => {
+  await login(page, PHONE);
+  await expect(page.locator("section[aria-label='Oggi']")).toBeVisible();
+  const call = async (method, url, data) => {
+    const r = await page.request.fetch(`/api${url}`, { method, data });
+    expect(r.ok(), `${method} ${url}: ${r.status()}`).toBe(true);
+    return r.json();
+  };
+  const name = "Doppione";
+  const tags = (await call("POST", "/tags", { name })).tags;
+  const tag = tags.find((x) => x.name === name);
+  await call("PUT", "/tags/order", { ids: [tag.id, ...tags.filter((x) => x !== tag).map((x) => x.id)] });
+  await call("POST", "/groups", { name, words: ["parolamaitrovata"], mode: "interest", level: "media" });
+  const group = (await call("GET", "/interests")).groups.find((g) => g.name === name);
+
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.reload();
+  await tab(page, "Fonti");
+  await expect(page.locator(".src-row").first()).toBeVisible();
+  await tab(page, "Cerca");
+  await expect(page.locator("section[aria-label='Cerca']").getByRole("button", { name, exact: true })).toHaveCount(1);
+  expect(errors).toEqual([]);
+
+  // Tolti, per non cambiare gli altri test.
+  await call("DELETE", `/tags/${tag.id}`);
+  await call("DELETE", `/groups/${group.id}`);
+});
