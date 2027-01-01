@@ -49,9 +49,13 @@ class PrefsPatch(BaseModel):
     accent: str | None = None
     font: str | None = None
     font_read: str | None = None
+    custom_font_ui: bool | None = None
+    custom_font_read: bool | None = None
+    ai_sources_english: bool | None = None
     text_size: float | None = None
     reader_layout: str | None = None
     dedupe: bool | None = None
+    card_sources: bool | None = None
     hide_partial: bool | None = None
     hide_read: bool | None = None
     auto_tags: bool | None = None

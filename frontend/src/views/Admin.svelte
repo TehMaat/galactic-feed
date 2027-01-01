@@ -11,7 +11,7 @@
   import AiSettings from "../sheets/AiSettings.svelte";
   import { api } from "../lib/api.js";
   import { ACCENTS, DARK_STYLES, LIGHT_STYLES, COUNTRIES, FONTS, SIZES, bytesLabel, countryName, durationLabel, flag, initials, timeAgoLong } from "../lib/format.js";
-  import { ask, loadSources, session, toast, ui } from "../lib/store.svelte.js";
+  import { ask, loadInterests, loadSources, refreshUserFont, session, toast, ui } from "../lib/store.svelte.js";
 
   let { active } = $props();
 
@@ -42,6 +42,7 @@
     user: t("Utente"),
     access: t("Sessioni"),
     oidc: t("Accesso con OIDC"),
+    fcm: t("Notifiche immediate"),
     sources: t("Fonti e archivio"),
     presets: t("Gruppi di parole pronti"),
     feeds: t("Nazione delle fonti"),
@@ -56,6 +57,7 @@
     ["sources", "rss", t("Fonti e archivio"), t("Conservazione, controlli, rete locale")],
     ["presets", "folder", t("Gruppi di parole pronti"), t("Proposti a tutti negli Interessi")],
     ["ai", "spark", "AI", t("Fornitore, modello e limite giornaliero")],
+    ["fcm", "bell", t("Notifiche immediate"), t("App Android, con il tuo progetto Firebase")],
     ["defaults", "sliders", t("Predefiniti per i nuovi utenti"), t("Tema, colore, font, Edizione")],
     ["status", "devices", t("Stato del sistema"), t("Versione, spazio, errori recenti")],
   ];
@@ -75,17 +77,69 @@
     page = p;
     newLink = null;
     if (p === "users") loadUsers();
-    if (["users", "access", "sources", "status"].includes(p)) loadInstance();
+    if (["users", "access", "sources", "status", "ai"].includes(p)) loadInstance();
     if (p === "main") loadOidc();
     if (p === "defaults") loadDefaults();
     if (p === "presets") loadPresets();
     if (p === "feeds") loadFeeds();
     if (p === "oidc") loadOidc();
     if (p === "status") loadStatus();
+    if (p === "fcm") loadFcm();
   }
 
   function back() {
     go(page === "user" ? "users" : page === "feeds" ? "sources" : "main");
+  }
+
+  // ---- Notifiche immediate nell'app Android (#101) ----
+  let fcm = $state(null);
+  let fcmBusy = $state(false);
+  let fcmError = $state("");
+  let fcmOk = $state(false);
+  async function loadFcm() {
+    fcmError = "";
+    fcmOk = false;
+    try {
+      fcm = await api("/admin/fcm");
+    } catch (err) {
+      toast(err.message);
+    }
+  }
+
+  async function saveFcm(body, message) {
+    fcmBusy = true;
+    fcmError = "";
+    fcmOk = false;
+    try {
+      fcm = await api("/admin/fcm", { method: "PUT", body });
+      toast(message);
+    } catch (err) {
+      fcmError = err.message;
+    } finally {
+      fcmBusy = false;
+    }
+  }
+
+  async function pickFcm(kind, e) {
+    const file = e.target.files?.[0];
+    e.target.value = ""; // così lo stesso file si può scegliere di nuovo
+    if (!file) return;
+    if (file.size > 20000) return (fcmError = t("Questo file è troppo grande per essere quello di Firebase."));
+    await saveFcm({ [kind]: await file.text() }, t("File salvato"));
+  }
+
+  async function testFcm() {
+    fcmBusy = true;
+    fcmError = "";
+    fcmOk = false;
+    try {
+      await api("/admin/fcm/test", { method: "POST" });
+      fcmOk = true;
+    } catch (err) {
+      fcmError = err.message;
+    } finally {
+      fcmBusy = false;
+    }
   }
 
   // ---- Accesso con un provider OIDC (#22) ----
@@ -102,7 +156,7 @@
   async function saveOidc(e) {
     e?.preventDefault?.();
     oidcBusy = true;
-    const keys = ["enabled", "issuer", "client_id", "scopes", "label", "auto_create", "link_email", "link_username", "admin_claim", "admin_value", "password_login", "rp_logout"];
+    const keys = ["enabled", "issuer", "client_id", "scopes", "label", "auto_create", "link_email", "link_username", "admin_claim", "admin_value", "password_login", "rp_logout", "app_browser"];
     const body = Object.fromEntries(keys.map((k) => [k, oidcForm[k]]));
     if (oidcForm.client_secret) body.client_secret = oidcForm.client_secret;
     try {
@@ -162,6 +216,11 @@
       instance = (await api("/admin/settings", { method: "PATCH", body: { [key]: value } })).settings;
       toast(message);
       if (key === "default_interval") loadSources();
+      if (key === "ai_sources") loadInterests();
+      if (key in session.features) {
+        session.features[key] = instance[key].value;
+        refreshUserFont();
+      }
     } catch (err) {
       toast(err.message);
     }
@@ -478,6 +537,7 @@
       </div>
       {#if instance}
         <div class="set-label">{t("Link")}</div>
+        {@render option("custom_fonts", t("Font personali"), t("Ogni utente può caricare un suo file di font da Impostazioni → Aspetto. Spegnendolo i file restano, ma non si usano."))}
         {@render option("invite_hours", t("Validità dei link"), t("Per gli inviti e per i link che servono a scegliere una nuova password."))}
       {/if}
     {:else if page === "user" && current}
@@ -558,6 +618,12 @@
             {@render oidcSwitch("rp_logout", t("Uscendo, esci anche dal provider"))}
           </div>
 
+          <span class="sublabel">{t("App Android")}</span>
+          <div class="set-group">
+            {@render oidcSwitch("app_browser", t("Entra dal browser del telefono"))}
+          </div>
+          <p class="hint">{t("Nell'app Android l'accesso si apre nel browser del telefono, dove ci sono già i tuoi accessi e le passkey, e poi torna nell'app. Spento, resta dentro l'app: alcuni provider, come Google, non lo permettono.")}</p>
+
           <details class="advanced">
             <summary>{t("Avanzate: solo provider")}</summary>
             <div class="set-group">
@@ -573,6 +639,38 @@
         </form>
       {:else}
         <p class="loading">{t("Carico l'accesso con il provider…")}</p>
+      {/if}
+    {:else if page === "fcm"}
+      {#snippet fcmFile(kind, name, value, help)}
+        <div class="set-row"><span class="feed-name"><b>{name}</b><small>{value || help}</small></span>
+          {#if value}
+            <button type="button" class="icon-btn" aria-label={t("Togli {name}", { name })} disabled={fcmBusy} onclick={() => saveFcm({ [kind]: "" }, t("File tolto"))}><Icon name="close" /></button>
+          {:else}
+            <label class="btn-secondary small file-btn">{t("Scegli")}<input type="file" accept=".json,application/json" aria-label={name} disabled={fcmBusy} onchange={(e) => pickFcm(kind, e)} /></label>
+          {/if}
+        </div>
+      {/snippet}
+      {#if fcm}
+        <p class="set-note top">{t("Senza, l'app Android controlla le notifiche ogni 15 minuti. Con un tuo progetto Firebase (gratuito) il server sveglia subito i telefoni: Google sa quando, non che cosa dice la notifica.")}</p>
+        <div class="set-group">
+          <div class="set-row"><span>{t("Notifiche immediate")}</span>
+            <button type="button" class="switch" role="switch" aria-checked={fcm.enabled} aria-label={t("Notifiche immediate")} disabled={fcmBusy || (!fcm.enabled && !(fcm.project && fcm.account))} onclick={() => saveFcm({ enabled: !fcm.enabled }, fcm.enabled ? t("Notifiche immediate spente") : t("Notifiche immediate accese"))}></button>
+          </div>
+        </div>
+        <div class="set-label">{t("File di Firebase")}</div>
+        <div class="set-group">
+          {@render fcmFile("app", "google-services.json", fcm.project, t("Impostazioni progetto → Generali → Le tue app"))}
+          {@render fcmFile("key", t("Chiave dell'account di servizio"), fcm.account, t("Impostazioni progetto → Account di servizio → Genera nuova chiave privata"))}
+        </div>
+        <p class="set-note">{t("Nel progetto aggiungi un'app Android con questo nome di pacchetto:")} <code>{fcm.package}</code>. {t("La chiave si salva cifrata e non torna mai indietro.")}</p>
+        {#if fcm.project && fcm.account}
+          <button type="button" class="btn-secondary" disabled={fcmBusy} onclick={testFcm}><Icon name="refresh" />{t("Prova la configurazione")}</button>
+        {/if}
+        {#if fcmError}<p class="form-error" role="alert">{fcmError}</p>{/if}
+        {#if fcmOk}<p class="form-ok" role="status">{t("Firebase risponde e accetta la chiave.")}</p>{/if}
+        <p class="set-note">{t("Telefoni con le notifiche accese: {n}. Raggiungibili subito: {ready}. Gli altri si aggiungono al loro prossimo controllo, o restano sui 15 minuti se non hanno i servizi di Google.", { n: fcm.phones, ready: fcm.phones_ready })}</p>
+      {:else}
+        <p class="loading">{t("Carico le impostazioni…")}</p>
       {/if}
     {:else if page === "sources"}
       {#if instance}
@@ -653,6 +751,15 @@
       {/if}
     {:else if page === "ai"}
       <AiSettings />
+      {#if instance}
+        <div class="set-label">{t("Consigli di fonti con ricerca web")}</div>
+        {@render option("ai_sources", t("Consigli di fonti"), t("In «Aggiungi una fonte» ognuno può chiedere all'AI siti e canali su un argomento. Con un servizio cloud ogni ricerca web si paga a parte (circa 10 dollari ogni 1.000) e conta sul tetto giornaliero; con un modello locale non c'è la ricerca web."))}
+        {#if instance.ai_sources.value}
+          {@render option("ai_sources_searches", t("Ricerche web per domanda, al massimo"), t("Più ricerche trovano più fonti, ma costano di più. La stessa domanda entro 24 ore non ne fa altre."))}
+        {/if}
+        <div class="set-label">{t("Edizione come giornale")}</div>
+        {@render option("edition_lead", t("Comincia a scrivere prima dell'orario"), t("I pezzi si scrivono in anticipo, così all'orario l'Edizione è pronta. Un modello locale lento può averne bisogno; un servizio cloud comincia al massimo 15 minuti prima. Quello che manca all'orario si completa dopo."))}
+      {/if}
     {:else if page === "defaults"}
       {#if defaults}
         {@const p = defaults.prefs}
@@ -704,6 +811,9 @@
         <div class="set-group">
           <div class="set-row"><span>{t("Unisci i doppioni")}</span>
             <button type="button" class="switch" role="switch" aria-checked={p.dedupe} aria-label={t("Unisci i doppioni")} onclick={() => saveDefault({ dedupe: !p.dedupe })}></button>
+          </div>
+          <div class="set-row"><span>{t("Tutte le fonti nella card")}</span>
+            <button type="button" class="switch" role="switch" aria-checked={p.dedupe && p.card_sources} aria-label={t("Tutte le fonti nella card")} disabled={!p.dedupe} onclick={() => saveDefault({ card_sources: !p.card_sources })}></button>
           </div>
           <div class="set-row"><span>{t("Nascondi le notizie lette")}</span>
             <button type="button" class="switch" role="switch" aria-checked={p.hide_read} aria-label={t("Nascondi le notizie lette")} onclick={() => saveDefault({ hide_read: !p.hide_read })}></button>

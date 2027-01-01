@@ -308,21 +308,22 @@ def article_rows(conn: sqlite3.Connection, user_id: int, ids: list[int], full: b
     return {r["id"]: r for r in rows}
 
 
-def also_on(conn: sqlite3.Connection, user_id: int, clusters: dict[int, int]) -> dict[int, list[dict]]:
+def also_on(conn: sqlite3.Connection, user_id: int, clusters: dict[int, int]) -> dict[int, list[sqlite3.Row]]:
     """Per ogni notizia unita (cluster → articolo mostrato), le altre fonti che la riportano."""
     if not clusters:
         return {}
     marks = ",".join("?" * len(clusters))
     rows = conn.execute(
-        "SELECT a.id, a.cluster_id, s.id AS sub_id, COALESCE(NULLIF(s.title, ''), NULLIF(f.title, ''), f.url) AS title, a.url"
+        "SELECT a.id, a.cluster_id, a.published_at, s.id AS sub_id, COALESCE(NULLIF(s.title, ''), NULLIF(f.title, ''), f.url) AS title, a.url,"
+        " s.folder_id, s.icon_mode, s.icon_custom, f.icon_url"
         " FROM articles a JOIN feeds f ON f.id = a.feed_id"
         " JOIN subscriptions s ON s.feed_id = a.feed_id AND s.user_id = ?"
-        f" WHERE a.cluster_id IN ({marks}) ORDER BY a.published_at",
+        f" WHERE a.cluster_id IN ({marks}) ORDER BY a.published_at, a.id",
         [user_id, *clusters.keys()],
     ).fetchall()
-    out: dict[int, list[dict]] = {}
+    out: dict[int, list[sqlite3.Row]] = {}
     for r in rows:
         if clusters.get(r["cluster_id"]) == r["id"]:
             continue
-        out.setdefault(r["cluster_id"], []).append({"article_id": r["id"], "source_id": r["sub_id"], "title": r["title"], "url": r["url"]})
+        out.setdefault(r["cluster_id"], []).append(r)
     return out

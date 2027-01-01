@@ -4,10 +4,18 @@ Il browser va su /api/auth/oidc/start, che lo manda al provider; il provider lo 
 /api/auth/oidc/callback con un codice, che il server scambia con i token. Alla fine si apre
 la normale sessione di Galactic Feed (con «Ricordami» e le durate scelte dall'amministratore)
 e si torna all'app. Gli errori tornano all'app come ?oidc_error=… da mostrare nella pagina di accesso.
+
+Dall'app Android (#99) il giro si fa nel browser del telefono, che non ha i cookie dell'app: il
+ritorno è un link galacticfeed:// con un codice monouso, e l'app lo scambia con la sessione su
+/api/auth/oidc/app. Il codice vale solo con il segreto dell'app che ha cominciato (come il PKCE),
+quindi un'altra app che lo intercettasse non se ne farebbe niente.
 """
 
 from __future__ import annotations
 
+import base64
+import hashlib
+import html
 import json
 import logging
 import re
@@ -16,18 +24,23 @@ import sqlite3
 from urllib.parse import quote, urlencode
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
+from pydantic import BaseModel, Field
 
 from .. import oidc
 from ..db import now
 from ..deps import AppContext, User, current_user, get_ctx, get_db, load_session_user
 from .common import start_session
-from ..i18n import tk, tr
+from ..i18n import t, tk, tr
 
 log = logging.getLogger("galactic_feed.oidc")
 router = APIRouter(prefix="/api", tags=["accesso con provider"])
 
 STATE_COOKIE = "gf_oidc"
+APP_LINK = "galacticfeed://login"
+APP_CODE_SECONDS = 120
+LANGS = {"it", "en"}
+CHALLENGE = re.compile(r"[A-Za-z0-9_-]{43}")  # SHA-256 in base64url
 UNUSABLE_PASSWORD = "!oidc"  # gli utenti creati dal provider non hanno una password
 
 
@@ -35,9 +48,33 @@ def _cookie_args(request: Request) -> dict:
     return {"httponly": True, "samesite": "lax", "secure": request.url.scheme == "https", "path": "/api/auth/oidc"}
 
 
-def _back(request: Request, ctx: AppContext, **params) -> RedirectResponse:
+def _to_app(request: Request, **params) -> HTMLResponse:
+    """La pagina che dal browser del telefono riporta nell'app Android.
+
+    Una pagina e non un redirect: il browser può rifiutarsi di aprire un'app senza un tocco, e allora
+    resta il pulsante.
+    """
+    back, open_app = html.escape(t("Torna all'app per continuare.")), html.escape(t("Apri Galactic Feed"))
+    link = html.escape(APP_LINK + "?" + urlencode(params, quote_via=quote))
+    page = (
+        '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+        '<meta name="color-scheme" content="light dark"><meta name="referrer" content="no-referrer">'
+        f'<meta http-equiv="refresh" content="0;url={link}"><title>Galactic Feed</title></head>'
+        '<body style="font:18px/1.5 system-ui,sans-serif;display:grid;place-content:center;min-height:90vh;text-align:center;padding:24px">'
+        f'<p>{back}</p>'
+        f'<p><a href="{link}" style="display:inline-block;padding:14px 28px;border-radius:999px;background:#0f766e;color:#fff;'
+        f'text-decoration:none;font-weight:600">{open_app}</a></p></body></html>'
+    )
+    resp = HTMLResponse(page, headers={"Cache-Control": "no-store"})
+    resp.delete_cookie(STATE_COOKIE, **_cookie_args(request))
+    return resp
+
+
+def _back(request: Request, ctx: AppContext, app: str = "", **params) -> Response:
     """Torna all'app; senza parametri all'inizio, altrimenti con l'esito (?oidc_error=… o ?oidc_linked=1)."""
     params = {k: tr(v) for k, v in params.items()}
+    if app:
+        return _to_app(request, **params)
     url = "/" + ("?" + urlencode(params, quote_via=quote) if params else "")
     resp = RedirectResponse(url, status_code=303)
     resp.delete_cookie(STATE_COOKIE, **_cookie_args(request))
@@ -46,15 +83,23 @@ def _back(request: Request, ctx: AppContext, **params) -> RedirectResponse:
 
 @router.get("/auth/oidc/start")
 async def start(
-    request: Request, remember: bool = False, link: bool = False,
+    request: Request, remember: bool = False, link: bool = False, app: str = "", lang: str = "",
     conn: sqlite3.Connection = Depends(get_db), ctx: AppContext = Depends(get_ctx),
 ):
-    """Manda il browser al provider. Con link=1 collega l'account del provider all'utente collegato."""
+    """Manda il browser al provider. Con link=1 collega l'account del provider all'utente collegato.
+
+    Con app=<sfida> il giro è cominciato dall'app Android: qui non c'è una sessione, quindi chi collega
+    un account lo conferma l'app al ritorno.
+    """
     cfg = oidc.load(conn, ctx.secret)
+    if app and not CHALLENGE.fullmatch(app):
+        raise HTTPException(status_code=422, detail=tk("Accesso non valido o scaduto: riprova dall'inizio."))
+    if app and link:
+        app = "link:" + app
     if not cfg.ready:
         raise HTTPException(status_code=404, detail=tk("L'accesso con il provider non è configurato."))
     link_user = None
-    if link:
+    if link and not app:
         user = load_session_user(request, conn, ctx)
         if user is None:
             return _back(request, ctx, oidc_error=tk("Per collegare un account devi prima entrare."))
@@ -62,15 +107,15 @@ async def start(
     try:
         doc = await oidc.discover(cfg.issuer)
     except oidc.OIDCError as exc:
-        return _back(request, ctx, oidc_error=exc.message)
+        return _back(request, ctx, app, oidc_error=exc.message)
     state, nonce = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
     verifier, challenge = oidc.pkce_pair()
     ts = now()
     with conn:
         conn.execute("DELETE FROM oidc_states WHERE created_at < ?", (ts - oidc.STATE_SECONDS,))
         conn.execute(
-            "INSERT INTO oidc_states (state_hash, verifier, nonce, remember, link_user_id, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-            (oidc.state_hash(state), verifier, nonce, int(remember), link_user, ts),
+            "INSERT INTO oidc_states (state_hash, verifier, nonce, remember, link_user_id, app_challenge, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (oidc.state_hash(state), verifier, nonce, int(remember), link_user, app, ts),
         )
     params = {
         "response_type": "code",
@@ -84,6 +129,9 @@ async def start(
     }
     sep = "&" if "?" in doc["authorization_endpoint"] else "?"
     resp = RedirectResponse(doc["authorization_endpoint"] + sep + urlencode(params), status_code=303)
+    if app and lang in LANGS:
+        # Nel browser del telefono non c'è il cookie dell'app con la lingua: la pagina di ritorno la prende da qui.
+        resp.set_cookie("gf_lang", lang, max_age=oidc.STATE_SECONDS, samesite="lax", path="/api/auth/oidc")
     # Lo state anche in un cookie: il ritorno vale solo nel browser che ha iniziato l'accesso.
     resp.set_cookie(STATE_COOKIE, state, max_age=oidc.STATE_SECONDS, **_cookie_args(request))
     return resp
@@ -180,24 +228,34 @@ def _add_identity(conn: sqlite3.Connection, user_id: int, issuer: str, claims: d
             conn.execute("UPDATE users SET email = ? WHERE id = ? AND email = ''", (str(claims["email"]).lower(), user_id))
 
 
+def _link(conn: sqlite3.Connection, user_id: int, issuer: str, claims: dict) -> None:
+    taken = conn.execute("SELECT user_id FROM user_identities WHERE issuer = ? AND subject = ?", (issuer, str(claims["sub"]))).fetchone()
+    if taken and taken["user_id"] != user_id:
+        raise oidc.OIDCError(tk("Questo account del provider è già collegato a un altro utente."))
+    if not taken:
+        _add_identity(conn, user_id, issuer, claims)
+
+
 @router.get("/auth/oidc/callback")
 async def callback(
     request: Request, code: str = "", state: str = "", error: str = "", error_description: str = "",
     conn: sqlite3.Connection = Depends(get_db), ctx: AppContext = Depends(get_ctx),
 ):
+    # Da dove si era partiti: gli errori tornano nell'app Android se il giro è cominciato lì.
+    row = conn.execute("SELECT * FROM oidc_states WHERE state_hash = ?", (oidc.state_hash(state),)).fetchone() if state else None
+    app = row["app_challenge"] if row else ""
     if error:
-        return _back(request, ctx, oidc_error=tk("Il provider non ha concesso l'accesso: {error}.", error=error_description or error))
+        return _back(request, ctx, app, oidc_error=tk("Il provider non ha concesso l'accesso: {error}.", error=error_description or error))
     cookie = request.cookies.get(STATE_COOKIE, "")
     if not state or not cookie or not secrets.compare_digest(state, cookie):
-        return _back(request, ctx, oidc_error=tk("Accesso non valido o scaduto: riprova dall'inizio."))
+        return _back(request, ctx, app, oidc_error=tk("Accesso non valido o scaduto: riprova dall'inizio."))
     with conn:
-        row = conn.execute("SELECT * FROM oidc_states WHERE state_hash = ?", (oidc.state_hash(state),)).fetchone()
         conn.execute("DELETE FROM oidc_states WHERE state_hash = ?", (oidc.state_hash(state),))
     if row is None or now() - row["created_at"] > oidc.STATE_SECONDS or not code:
-        return _back(request, ctx, oidc_error=tk("Accesso non valido o scaduto: riprova dall'inizio."))
+        return _back(request, ctx, app, oidc_error=tk("Accesso non valido o scaduto: riprova dall'inizio."))
     cfg = oidc.load(conn, ctx.secret)
     if not cfg.ready:
-        return _back(request, ctx, oidc_error=tk("L'accesso con il provider è stato spento."))
+        return _back(request, ctx, app, oidc_error=tk("L'accesso con il provider è stato spento."))
     try:
         doc = await oidc.discover(cfg.issuer)
         tokens = await oidc.exchange_code(doc, cfg, code, row["verifier"], oidc.redirect_uri(ctx.settings.public_url))
@@ -208,30 +266,74 @@ async def callback(
             if extra.get("sub") == claims["sub"]:
                 claims = {**extra, **claims}
         issuer = doc["issuer"]
+        if app.startswith("link:"):
+            identity = {"issuer": issuer, **{k: claims.get(k) for k in ("sub", "email", "email_verified", "preferred_username")}}
+            return _to_app(request, code=_app_code(conn, app.removeprefix("link:"), identity=json.dumps(identity)))
         if row["link_user_id"]:
-            taken = conn.execute(
-                "SELECT user_id FROM user_identities WHERE issuer = ? AND subject = ?", (issuer, str(claims["sub"]))
-            ).fetchone()
-            if taken and taken["user_id"] != row["link_user_id"]:
-                raise oidc.OIDCError(tk("Questo account del provider è già collegato a un altro utente."))
-            if not taken:
-                _add_identity(conn, row["link_user_id"], issuer, claims)
+            _link(conn, row["link_user_id"], issuer, claims)
             return _back(request, ctx, oidc_linked="1")
         user_id = _find_user(conn, cfg, ctx, issuer, claims)
     except oidc.OIDCError as exc:
         log.info("Accesso con il provider non riuscito: %s", exc.message)
-        return _back(request, ctx, oidc_error=exc.message)
+        return _back(request, ctx, app, oidc_error=exc.message)
     user = conn.execute("SELECT disabled FROM users WHERE id = ?", (user_id,)).fetchone()
     if user["disabled"]:
-        return _back(request, ctx, oidc_error=tk("Questo account è disattivato. Chiedi all'amministratore."))
+        return _back(request, ctx, app, oidc_error=tk("Questo account è disattivato. Chiedi all'amministratore."))
     _sync_admin(conn, cfg, user_id, claims)
     with conn:
         conn.execute(
             "UPDATE user_identities SET last_login_at = ? WHERE issuer = ? AND subject = ?", (now(), issuer, str(claims["sub"]))
         )
+    if app:
+        return _to_app(request, code=_app_code(conn, app, user_id=user_id, remember=row["remember"]))
     resp = _back(request, ctx)
     start_session(request, resp, conn, ctx, user_id, remember=bool(row["remember"]), via="oidc")
     return resp
+
+
+def _app_code(conn: sqlite3.Connection, challenge: str, user_id: int | None = None, identity: str = "", remember: int = 0) -> str:
+    code, ts = secrets.token_urlsafe(32), now()
+    with conn:
+        conn.execute("DELETE FROM oidc_app_codes WHERE created_at < ?", (ts - APP_CODE_SECONDS,))
+        conn.execute(
+            "INSERT INTO oidc_app_codes (code_hash, challenge, user_id, identity, remember, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+            (oidc.state_hash(code), challenge, user_id, identity, remember, ts),
+        )
+    return code
+
+
+class AppLogin(BaseModel):
+    code: str = Field(max_length=100)
+    verifier: str = Field(max_length=200)
+
+
+@router.post("/auth/oidc/app")
+def app_login(
+    body: AppLogin, request: Request, response: Response,
+    conn: sqlite3.Connection = Depends(get_db), ctx: AppContext = Depends(get_ctx),
+):
+    """L'app Android scambia il codice tornato dal browser: apre la sessione, o collega l'account a chi è già dentro."""
+    key = oidc.state_hash(body.code)
+    with conn:
+        row = conn.execute("SELECT * FROM oidc_app_codes WHERE code_hash = ?", (key,)).fetchone()
+        conn.execute("DELETE FROM oidc_app_codes WHERE code_hash = ?", (key,))
+    challenge = base64.urlsafe_b64encode(hashlib.sha256(body.verifier.encode()).digest()).decode().rstrip("=")
+    if row is None or now() - row["created_at"] > APP_CODE_SECONDS or not secrets.compare_digest(challenge, row["challenge"]):
+        raise HTTPException(status_code=400, detail=tk("Accesso non valido o scaduto: riprova dall'inizio."))
+    if row["user_id"] is None:
+        user = load_session_user(request, conn, ctx)
+        if user is None:
+            raise HTTPException(status_code=401, detail=tk("Per collegare un account devi prima entrare."))
+        claims = json.loads(row["identity"])
+        try:
+            _link(conn, user.id, claims.pop("issuer"), claims)
+        except oidc.OIDCError as exc:
+            raise HTTPException(status_code=409, detail=exc.message)
+        return {"linked": True}
+    if conn.execute("SELECT disabled FROM users WHERE id = ?", (row["user_id"],)).fetchone()["disabled"]:
+        raise HTTPException(status_code=403, detail=tk("Questo account è disattivato. Chiedi all'amministratore."))
+    start_session(request, response, conn, ctx, row["user_id"], remember=bool(row["remember"]), via="oidc")
+    return {"linked": False}
 
 
 # ---------- Account collegati (Impostazioni personali) ----------

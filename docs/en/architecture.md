@@ -26,7 +26,7 @@ How the code is made. The starting proposal was approved on 31/10/2026; the init
 | `backend/app/feeds/` | discovery, fetcher, parser, youtube, extract (full text), icons, geo (country and language), sanitize, scheduler |
 | `backend/app/reading/` | matching (interests and muted words), presets (ready-made groups), tagging (suggested tags), dedupe (duplicates), query, edition and schedule (Editions) |
 | `backend/app/ai/` | Configuration, providers (Ollama/OpenAI, Anthropic), AI filter, summaries |
-| `backend/app/push/` | Web Push (VAPID, encryption) and notification rules |
+| `backend/app/push/` | Web Push (VAPID, encryption), Firebase signals for the Android app and notification rules |
 | `backend/app/i18n/` | Language of the server texts (errors, notifications, default names): `tk()`, `t()`, `tr()` and `en.py` with the English translations |
 | `backend/app/hooks.py` | Hooks between the parts: new articles, Edition ready |
 | `backend/tests/` | pytest, with fake feeds and sites: no calls to the Internet |
@@ -72,6 +72,7 @@ Feed contents are **shared**: a feed followed by three users is downloaded once.
 - `sessions`: token hash, user, created at, last use, expiry, device
 - `user_identities`: OIDC provider accounts linked to a user (issuer, subject, email, username)
 - `oidc_states`: sign-ins in progress towards the provider (state hash, PKCE verifier, nonce; 10 minutes, once only)
+- `oidc_app_codes`: the codes with which the Android app opens the session after signing in from the phone's browser (2 minutes, once only)
 - `invites`: token hash, type (`invite` or `reset`), note, created by, target user (reset only), expiry, used by, used at
 
 **Sources**
@@ -101,7 +102,10 @@ Feed contents are **shared**: a feed followed by three users is downloaded once.
 - `ai_usage`: requests and tokens per day
 - `ai_matches` (per user): AI outcome per article, «not relevant» included, so each article is rated only once
 - `article_summaries` (shared): three-point summary, one per language
+- `ai_suggestion_cache` (shared): sources suggested by the AI and already checked, for 24 hours; `dismissed_suggestions` (per user): the ones marked «Not interested»
+- `edition_stories` (per Edition): the newspaper stories written by the AI; the ones written ahead have no issue yet
 - `push_subscriptions` (per device) and `push_sent` (items already notified)
+- `app_devices` (phones with the Android app and notifications on, with the token's hash) and `app_queue` (the notifications they haven't collected yet, one day at most)
 
 Rules:
 
@@ -118,9 +122,9 @@ All under `/api`; except `auth`, `invites` and `health` they require signing in.
 
 | Area | Endpoints |
 |---|---|
-| Sign-in | `GET auth/state` · `POST auth/setup` · `POST auth/login` · `POST auth/logout` · `GET auth/oidc/start` · `GET auth/oidc/callback` · `GET`/`DELETE me/identities[/{id}]` · `GET`/`PUT admin/oidc` · `POST admin/oidc/test` |
+| Sign-in | `GET auth/state` · `POST auth/setup` · `POST auth/login` · `POST auth/logout` · `GET auth/oidc/start` · `GET auth/oidc/callback` · `POST auth/oidc/app` · `GET`/`DELETE me/identities[/{id}]` · `GET`/`PUT admin/oidc` · `POST admin/oidc/test` |
 | Invitations | `GET invites/{token}` · `POST invites/{token}/accept` (password reset too) |
-| Profile | `GET`/`PATCH me` · `POST me/password` · `GET me/sessions` · `DELETE me/sessions/{id}` · `PUT`/`DELETE me/avatar` · `GET avatars/{id}` · `GET me/stats?period=settimana` (or `mese`, `anno`, `sempre`) |
+| Profile | `GET`/`PATCH me` · `POST me/password` · `GET me/sessions` · `DELETE me/sessions/{id}` · `PUT`/`DELETE me/avatar` · `GET avatars/{id}` · `PUT`/`DELETE me/font` · `GET me/font/file` · `GET me/stats?period=settimana` (or `mese`, `anno`, `sempre`) |
 | Admin | `GET admin/users` · `PATCH`/`DELETE admin/users/{id}` · `POST admin/users/{id}/reset` · `GET`/`POST admin/invites` · `DELETE admin/invites/{id}` · `GET admin/status` · `GET`/`PATCH admin/settings` (instance settings) · `GET`/`PUT admin/defaults` (preferences of new users) |
 | Folders | `GET`/`POST folders` · `PATCH`/`DELETE folders/{id}` |
 | Sources | `POST sources/discover` · `GET sources/search` · `GET`/`POST sources` · `PATCH`/`DELETE sources/{id}` · `POST sources/{id}/refresh` · `POST sources/refresh` · `PUT sources/{id}/icon` · `POST sources/{id}/icon/refresh` |
@@ -130,8 +134,8 @@ All under `/api`; except `auth`, `invites` and `health` they require signing in.
 | Tags | `GET`/`POST tags` · `PATCH`/`DELETE tags/{id}` · `PUT tags/order` · `POST tags/{id}/merge` · `PUT sources/{id}/tags` · `POST sources/{id}/tags/suggest` |
 | Editions | `GET`/`POST edition-configs` · `PATCH`/`DELETE edition-configs/{id}` · `POST edition-configs/{id}/duplicate` · `PUT edition-configs/order` · `POST edition-configs/preview` · `GET editions/latest[?config=]` · `GET editions/today` (Today's Editions) · `GET`/`DELETE editions/{id}` · `POST editions` (put together now) |
 | Admin (2) | `GET`/`POST admin/presets` · `PATCH`/`DELETE admin/presets/{id}` (ready-made groups) · `GET admin/feeds` · `PATCH admin/feeds/{id}` (feed country) |
-| AI | `GET ai/status` · `GET`/`PUT admin/ai` · `POST admin/ai/test` · `POST articles/{id}/summary` |
-| Notifications | `GET push/key` · `GET`/`POST`/`DELETE push/subscriptions` · `POST push/test` |
+| AI | `GET ai/status` · `GET`/`PUT admin/ai` · `POST admin/ai/test` · `POST articles/{id}/summary` · `POST suggestions` · `GET suggestions/{id}` · `POST suggestions/dismiss` |
+| Notifications | `GET push/key` · `GET`/`POST`/`DELETE push/subscriptions` · `POST push/test` · `POST push/app` · `GET`/`DELETE push/app/{id}` · `POST push/app/check` (the phone, with its token) · `GET`/`PUT admin/fcm` · `POST admin/fcm/test` |
 | Images | `GET img?u=…&s=…` (signed proxy) |
 | System | `GET health` |
 

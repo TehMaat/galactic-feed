@@ -1,9 +1,11 @@
 <script>
+  import { untrack } from "svelte";
   import { t } from "../lib/i18n.svelte.js";
   import { glide } from "../lib/glide.js";
   // «Aggiungi una fonte»: dall'indirizzo di un sito o di un canale ai feed da seguire.
   import Icon from "../components/Icon.svelte";
   import Sheet from "../components/Sheet.svelte";
+  import AiSources from "./AiSources.svelte";
   import { api } from "../lib/api.js";
   import { folderColor, frequency, pathOf, timeAgoLong } from "../lib/format.js";
   import { closeSheet, data, loadAll, toast, ui } from "../lib/store.svelte.js";
@@ -12,6 +14,10 @@
     rss: { label: t("Sito o feed"), ph: t("https://sito.it o l'indirizzo del feed"), hint: t("Incolla l'indirizzo di un sito: il server cerca da solo i feed RSS o Atom disponibili.") },
     youtube: { label: t("Canale YouTube"), ph: t("Link del canale o @nome"), hint: t("Ogni canale YouTube ha un feed pubblico con gli ultimi video: non serve nessun account.") },
   };
+
+  // Consigli dell'AI (#47): solo se l'amministratore li ha accesi.
+  const aiSources = $derived(!!data.interests.ai?.sources);
+  let aiTopic = $state(null);
 
   let type = $state("rss");
   let url = $state("");
@@ -34,6 +40,10 @@
         url = ui.sheetArg.url;
         search();
       }
+      if (ui.sheetArg?.ai && aiSources) {
+        type = "ai";
+        aiTopic = ui.sheetArg.topic || null;
+      } else if (untrack(() => type) === "ai") type = "rss"; // senza untrack ripartirebbe a ogni cambio di scheda
     }
   });
 
@@ -109,11 +119,15 @@
 
 <Sheet name="add" title={t("Aggiungi una fonte")}>
   <div class="form-stack">
-    <div use:glide class="segmented" role="group" aria-label={t("Tipo di fonte")}>
+    <div use:glide class="segmented" style="--cols:{aiSources ? 3 : 2}" role="group" aria-label={t("Tipo di fonte")}>
       {#each Object.entries(TYPES) as [k, ty]}
         <button type="button" aria-pressed={type === k} onclick={() => setType(k)}>{ty.label}</button>
       {/each}
+      {#if aiSources}<button type="button" aria-pressed={type === "ai"} onclick={() => { aiTopic = null; setType("ai"); }}>{t("Chiedi all'AI")}</button>{/if}
     </div>
+    {#if type === "ai"}
+      <AiSources start={aiTopic} />
+    {:else}
     <form class="form-stack" onsubmit={search}>
       <div class="field">
         <label for="add-url">{t("Indirizzo")}</label>
@@ -158,6 +172,7 @@
       <button type="button" class="btn-primary" onclick={add} disabled={adding || found[choice]?.already_followed}>
         <Icon name="plus" />{adding ? t("Aggiungo…") : t("Aggiungi fonte")}
       </button>
+    {/if}
     {/if}
   </div>
 </Sheet>

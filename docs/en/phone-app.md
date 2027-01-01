@@ -23,24 +23,9 @@ On iPhone and iPad notifications arrive only in the app added to the Home screen
 
 Menu ⋮, then **Install app** or **Add to Home screen**.
 
-### Android app (test)
+### Android app
 
-There is also a real Android app, an APK built with Capacitor (#99). It's still a **test**: it serves to find out whether the shell works well on phones, and for now it has no notifications (for those the PWA remains).
-
-1. Download the APK: for now it's the «galactic-feed-apk» artifact of the pull request's [Android app](https://github.com/TehMaat/galactic-feed/actions/workflows/android.yml) workflow. Later it will be in the [releases](https://github.com/TehMaat/galactic-feed/releases).
-2. Open it from the phone and allow installation from this source when Android asks.
-3. At the first start write the server's address, the same one you open in the browser (for example `https://news.example.org`), and sign in with your account.
-
-The app loads the interface from the server: when you update the Docker image it updates too, without a new APK. It also draws under the status bar, with light or dark icons depending on the theme, and with **Colore del sistema** (System color, Impostazioni → Aspetto) it uses the phone's Material You color (Android 12 and later). If the server doesn't answer it shows **Signal lost** (#141), with the server's address, **Retry** and **Change server**: it also retries by itself, after 5, 10, 20 and then every 30 seconds, and right away when the network comes back. In **Impostazioni → Informazioni** (Settings → About) you find the app version, the server in use and **Cambia server**.
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../img/screenshot/it/app-segnale-perso-telefono-dark.webp">
-    <img src="../img/screenshot/it/app-segnale-perso-telefono-light.webp" width="260" alt="The Android app's Signal lost page, with the server's address and the Retry and Change server buttons">
-  </picture>
-</p>
-
-A new APK installs over the old one, keeping server and sign-in, only if it is signed with the same key. If Android says «App not installed», the installed APK has a different signature (for example a test one with the debug key): remove the old one and install the new one.
+There is also a real Android app, an APK to install: it has native notifications, the Material You color and sign-in with the provider in the phone's browser. How to install it and what changes compared with the PWA is in [Android app](android-app.md).
 
 ## Computer (Chrome, Edge)
 

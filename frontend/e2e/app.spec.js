@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { expect, test } from "@playwright/test";
 import fs from "node:fs";
 import os from "node:os";
@@ -575,9 +576,9 @@ test("Edizione: si accende dalle Impostazioni e si compone", async ({ page }) =>
   await edSheet.getByLabel("Nome").blur();
   await expect(page.locator(".toast")).toContainText("Nome aggiornato");
   await edSheet.getByRole("group", { name: "Ricorrenza" }).getByRole("button", { name: "Ogni settimana" }).click();
-  await expect(edSheet.locator(".hint").first()).toContainText("lunedì alle 07:30");
+  await expect(edSheet.locator(".field", { hasText: "Quando esce" }).locator(".hint")).toContainText("lunedì alle 07:30");
   await edSheet.getByRole("group", { name: "Giorni della settimana" }).getByRole("button", { name: "venerdì" }).click();
-  await expect(edSheet.locator(".hint").first()).toContainText("lunedì e venerdì alle 07:30");
+  await expect(edSheet.locator(".field", { hasText: "Quando esce" }).locator(".hint")).toContainText("lunedì e venerdì alle 07:30");
   await edSheet.getByRole("button", { name: "Spazio", exact: true }).click();
   await expect(edSheet.locator(".preview")).toContainText("con queste regole");
   await edSheet.getByRole("button", { name: "Componi adesso" }).click();
@@ -965,6 +966,87 @@ test("accesso con un provider OIDC configurato dal pannello", async ({ page, bro
   await tab(other, "Impostazioni");
   await expect(other.locator(`${SETTINGS} .who`)).toContainText("Olivia Bianchi");
   await ctx.close();
+
+  // Nell'app Android (#99) il giro si fa nel browser del telefono, e l'app apre la sessione con il codice.
+  const phone = await androidApp(browser);
+  await phone.goto("/");
+  await phone.getByRole("link", { name: "Entra con Prova" }).click();
+  await expect.poll(() => phone.evaluate(() => window.gfShell.opened)).toContain("/api/auth/oidc/start?");
+  const start = await phone.evaluate(() => window.gfShell.opened);
+  const chrome = await browser.newContext({ locale: "it-IT" });
+  const back = await (await chrome.request.get(`http://127.0.0.1:8097${start}`)).text();
+  await chrome.close();
+  expect(back).toContain("Torna all");
+  const query = back.match(/galacticfeed:\/\/login\?([^"]+)/)[1].replaceAll("&amp;", "&");
+  await phone.evaluate((q) => {
+    window.gfShell.result = q;
+    window.dispatchEvent(new Event("galacticlogin"));
+  }, query);
+  await expect(phone.locator(".appbar")).toBeVisible();
+  await tab(phone, "Impostazioni");
+  await expect(phone.locator(`${SETTINGS} .who`)).toContainText("Olivia Bianchi");
+  await phone.context().close();
+});
+
+/** L'app Android, senza l'app: la pagina con i plugin nativi finti e quello che hanno ricevuto in window.gfShell. */
+async function androidApp(browser) {
+  const ctx = await browser.newContext({ viewport: PHONE, locale: "it-IT" });
+  await ctx.addInitScript(() => {
+    const shell = (window.gfShell = { allowed: false, on: false, device: 0, checks: 0 });
+    const state = async () => ({ on: shell.on, allowed: shell.allowed, device: shell.device });
+    window.Capacitor = {
+      isNativePlatform: () => true,
+      Plugins: {
+        GalacticLogin: {
+          open: async ({ path }) => void (shell.opened = path),
+          take: async () => {
+            const query = shell.result;
+            shell.result = undefined;
+            return { query };
+          },
+        },
+        GalacticPush: {
+          status: state,
+          allow: state,
+          enable: async ({ device, token }) => void Object.assign(shell, { on: true, device, token }),
+          disable: async () => void Object.assign(shell, { on: false, device: 0, token: "" }),
+          check: async () => void shell.checks++,
+          read: async () => {},
+        },
+      },
+    };
+  });
+  return ctx.newPage();
+}
+
+test("app Android: notifiche spente di default, permesso, prova e spegnimento (#99)", async ({ browser }) => {
+  const page = await androidApp(browser);
+  await login(page, PHONE);
+  await tab(page, "Impostazioni");
+  await section(page, "Notifiche");
+  const settings = page.locator(SETTINGS);
+  const sw = settings.getByRole("switch", { name: "Notifiche su questo dispositivo" });
+  await expect(sw).toHaveAttribute("aria-checked", "false");
+  // Senza il permesso di Android restano spente, e si dice dove darlo.
+  await sw.click();
+  await expect(settings).toContainText("permettile nelle impostazioni di Android");
+  await expect(sw).toHaveAttribute("aria-checked", "false");
+
+  await page.evaluate(() => (window.gfShell.allowed = true));
+  await sw.click();
+  await expect(sw).toHaveAttribute("aria-checked", "true");
+  await settings.getByRole("button", { name: "Invia una notifica di prova" }).click();
+  await expect.poll(() => page.evaluate(() => window.gfShell.checks)).toBe(1);
+  // Quello che poi fa il telefono da solo: chiede le sue notifiche con il token.
+  const token = await page.evaluate(() => window.gfShell.token);
+  const check = () => page.request.post("http://127.0.0.1:8097/api/push/app/check", { data: { after: 0 }, headers: { Authorization: `Bearer ${token}` } });
+  const res = await (await check()).json();
+  expect(res.notifications.map((n) => n.body)).toEqual(["Le notifiche funzionano su questo dispositivo."]);
+
+  await sw.click();
+  await expect(sw).toHaveAttribute("aria-checked", "false");
+  await expect.poll(async () => (await check()).status()).toBe(401);
+  await page.context().close();
 });
 
 test("lettura: gli articoli senza testo completo si nascondono dalle Impostazioni", async ({ page }) => {
@@ -1399,4 +1481,220 @@ test("lingua: si sceglie in Impostazioni → Aspetto e vale anche per il server 
   await page.locator(".page-nav").getByRole("button", { name: "Look" }).click();
   await page.getByRole("group", { name: "Language" }).getByRole("button", { name: "Italiano" }).click();
   await expect(page.locator(".page-nav").getByRole("button", { name: "Aspetto" })).toBeVisible();
+});
+
+test("notizia su più fonti: una card con tutte le icone e la scelta di quale leggere (#71)", async ({ page }) => {
+  await login(page, PHONE);
+  await expect(page.locator(".preset-row")).toBeVisible();
+  const patch = (prefs) => page.evaluate((p) => fetch("/api/me", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prefs: p }) }).then((r) => r.json()), prefs);
+  const added = await page.evaluate(async () => {
+    const r = await fetch("/api/sources", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: "http://127.0.0.1:8098/gazzetta.xml" }) });
+    return (await r.json()).source;
+  });
+  const title = "Come si misura la distanza di una galassia lontana";
+  await expect.poll(() => page.evaluate(async (t) => (await (await fetch("/api/articles")).json()).items.find((a) => a.title === t)?.also_on.length, title)).toBe(1);
+
+  await page.goto("/");
+  await preset(page, "Tutte");
+  const card = page.locator("section[aria-label='Oggi'] .card").filter({ hasText: title });
+  await expect(card).toHaveCount(1);
+  const pill = card.locator(".src-pill");
+  await expect(pill).toHaveAttribute("title", "Orbita, Gazzetta Orbitale");
+  await expect(pill.locator(".mono-av")).toHaveCount(2);
+  await expect(pill).not.toContainText("Orbita");
+
+  // Nell'articolo si passa da una fonte all'altra e «Indietro» torna all'elenco.
+  await card.click();
+  const sources = page.getByRole("group", { name: "Scegli da quale fonte leggere" });
+  await expect(sources.getByRole("button", { name: "Orbita", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await sources.getByRole("button", { name: "Gazzetta Orbitale" }).click();
+  await expect(sources.getByRole("button", { name: "Gazzetta Orbitale" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".reader-cover .src-pill")).toContainText("Gazzetta Orbitale");
+  await expect(card).toHaveClass(/is-current/);
+  await page.locator(".reader").getByRole("button", { name: "Indietro" }).click();
+  await expect(page.locator(".reader")).not.toHaveClass(/is-open/);
+
+  // Si spegne in Interessi → Regole: torna una fonte sola, con il nome.
+  await tab(page, "Interessi");
+  const toggle = page.getByRole("switch", { name: "Tutte le fonti nella card" });
+  await expect(toggle).toHaveAttribute("aria-checked", "true");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-checked", "false");
+  await tab(page, "Oggi");
+  await expect(pill).toContainText("Orbita");
+  await patch({ card_sources: true });
+  await page.evaluate((id) => fetch(`/api/sources/${id}`, { method: "DELETE" }), added.id);
+});
+
+test("font: si carica il proprio e si sceglie dove usarlo (#98)", async ({ page }) => {
+  await login(page, { width: 1280, height: 800 });
+  await tab(page, "Impostazioni");
+  const settings = page.locator(SETTINGS);
+  const fontOf = (name) => page.evaluate((n) => getComputedStyle(document.documentElement).getPropertyValue(n), name);
+  // Un file che non è un font si ferma nel browser.
+  await settings.getByLabel("Carica un font").setInputFiles({ name: "finto.ttf", mimeType: "font/ttf", buffer: Buffer.from("non sono un font") });
+  await expect(page.locator(".toast")).toContainText("Il browser non riesce a leggere questo file");
+  await settings.getByLabel("Carica un font").setInputFiles("node_modules/@fontsource/unbounded/files/unbounded-latin-400-normal.woff2");
+  await expect(page.locator(".toast")).toContainText("Font caricato");
+  await expect(settings.locator(".own-font-sample")).toContainText("unbounded-latin-400-normal");
+  await expect.poll(() => page.evaluate(() => [...document.fonts].find((f) => f.family.includes("Galactic User"))?.status)).toBe("loaded");
+  expect(await fontOf("--font-ui")).toContain("Galactic User");
+  expect(await fontOf("--font-read")).toContain("Galactic User");
+
+  // Interfaccia e articoli si accendono e spengono da soli; la scelta c'è già prima che parta l'app.
+  await settings.getByRole("switch", { name: "Usalo nell'interfaccia" }).click();
+  await expect.poll(() => fontOf("--font-ui")).not.toContain("Galactic User");
+  expect(await fontOf("--font-read")).toContain("Galactic User");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-user-read", "");
+  await expect(page.locator("html")).not.toHaveAttribute("data-user-ui", "");
+  await expect(settings.locator(".own-font-sample")).toBeVisible();
+
+  await settings.locator(".own-font").getByRole("button", { name: "Togli" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Togli" }).click();
+  await expect(settings.locator(".own-font-sample")).toHaveCount(0);
+  expect(await fontOf("--font-read")).not.toContain("Galactic User");
+
+  // L'amministratore spegne la funzione per tutti.
+  await tab(page, "Amministrazione");
+  await page.locator("section[aria-label='Amministrazione']").getByRole("button", { name: /^Utenti e inviti/ }).first().click();
+  const admin = page.locator(ADMIN).getByRole("switch", { name: "Font personali" });
+  await admin.click();
+  await expect(admin).toHaveAttribute("aria-checked", "false");
+  await tab(page, "Impostazioni");
+  await expect(settings.locator(".own-font")).toHaveCount(0);
+  await page.evaluate(() => fetch("/api/admin/settings", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ custom_fonts: null }) }));
+});
+
+test("consigli di fonti con l'AI: interruttore, avanzamento, segui e scarta (#47)", async ({ page }) => {
+  await login(page, { width: 1280, height: 800 });
+  const call = (method, path, body) => page.evaluate(([m, p, b]) => fetch(p, { method: m, headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then((r) => r.status), [method, path, body]);
+  await expect(page.locator(".preset-row").first()).toBeVisible();
+  const before = await page.evaluate(() => fetch("/api/admin/ai").then((r) => r.json()));
+  expect(await call("PUT", "/api/admin/ai", { provider: "ollama", base_url: `http://127.0.0.1:8098/v1`, model: "finto" })).toBe(200);
+
+  // Spenta di default: in «Aggiungi una fonte» non c'è.
+  await page.reload();
+  await tab(page, "Fonti");
+  await page.locator("section[aria-label='Fonti']").getByRole("button", { name: "Aggiungi", exact: true }).click();
+  const sheet = page.getByRole("dialog", { name: "Aggiungi una fonte" });
+  await expect(sheet.getByRole("button", { name: "Canale YouTube" })).toBeVisible();
+  await expect(sheet.getByRole("button", { name: "Chiedi all'AI" })).toHaveCount(0);
+  await sheet.getByRole("button", { name: "Chiudi" }).click();
+
+  // L'amministratore la accende.
+  await tab(page, "Amministrazione");
+  await page.locator("section[aria-label='Amministrazione']").getByRole("button", { name: /^AI/ }).first().click();
+  const toggle = page.locator(ADMIN).getByRole("switch", { name: "Consigli di fonti" });
+  await expect(toggle).toHaveAttribute("aria-checked", "false");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-checked", "true");
+
+  // Il server rifiuta sempre la rete locale, dove sta il sito finto: qui le sue risposte sono preparate.
+  const tip = (title, url) => ({ url, title, kind: "rss", domain: "example.org", per_week: 28, full_text: true, last_published: null, language: "it", reason: `Perché seguire ${title}.`, icon: null });
+  let polls = 0;
+  await page.route("**/api/suggestions**", (route) => {
+    const url = route.request().url();
+    if (url.endsWith("/dismiss")) return route.fulfill({ json: { ok: true } });
+    if (route.request().method() === "POST") return route.fulfill({ status: 202, json: { id: "prova", status: "searching", checked: 0, total: 0, error: null, suggestions: [] } });
+    polls += 1;
+    if (polls === 1) return route.fulfill({ json: { id: "prova", status: "checking", checked: 3, total: 12, error: null, suggestions: [] } });
+    return route.fulfill({ json: { id: "prova", status: "done", checked: 12, total: 12, error: null, suggestions: [tip("Astri di Prova", `http://127.0.0.1:8098/astri.xml`), tip("Da Scartare", "https://example.org/no.xml")] } });
+  });
+  await tab(page, "Fonti");
+  await page.locator("section[aria-label='Fonti']").getByRole("button", { name: "Aggiungi", exact: true }).click();
+  await sheet.getByRole("button", { name: "Chiedi all'AI" }).click();
+  await expect(sheet).toContainText("Senza ricerca web");
+  await sheet.getByRole("button", { name: "Scienza", exact: true }).click();
+  await expect(sheet).toContainText("Controllo i siti trovati: 3 su 12");
+  await expect(sheet).toContainText("2 fonti su Scienza");
+  await expect(sheet.getByRole("listitem").first()).toContainText("Perché seguire Astri di Prova.");
+  await sheet.getByRole("button", { name: "Da Scartare: non mi interessa" }).click();
+  await expect(sheet.getByRole("listitem")).toHaveCount(1);
+  await sheet.getByRole("button", { name: "Segui Astri di Prova" }).click();
+  await expect(page.locator(".toast")).toContainText("aggiunta alle tue fonti");
+  await sheet.getByRole("button", { name: "Chiudi" }).click();
+  // La fonte ha il tag della categoria.
+  await expect(page.locator(".src-row", { hasText: "Astri di Prova" })).toContainText("Scienza");
+
+  const id = await page.evaluate(() => fetch("/api/sources").then((r) => r.json()).then((r) => r.sources.find((s) => s.title === "Astri di Prova").id));
+  await call("DELETE", `/api/sources/${id}`);
+  await call("PATCH", "/api/admin/settings", { ai_sources: null });
+  await call("PUT", "/api/admin/ai", { provider: before.provider, base_url: before.base_url, model: before.model });
+});
+
+test("Edizione come giornale: si sceglie, si legge senza AI e poi con i pezzi scritti dall'AI (#92)", async ({ page }) => {
+  await login(page, { width: 1280, height: 800 });
+  await expect(page.locator(".preset-row").first()).toBeVisible();
+  const call = (method, path, body) => page.evaluate(([m, p, b]) => fetch(p, { method: m, headers: { "Content-Type": "application/json" }, body: b && JSON.stringify(b) }).then((r) => r.json()), [method, path, body]);
+  const before = await call("GET", "/api/admin/ai");
+  await call("PUT", "/api/admin/ai", { provider: "" });
+  const { folders } = await call("GET", "/api/folders");
+  const made = await call("POST", "/api/edition-configs", { name: "Il Foglio di Prova", period: "month", rules: { folders: ["none", ...folders.map((f) => String(f.id))] } });
+  const config = made.configs.find((c) => c.name === "Il Foglio di Prova").id;
+  await page.reload();
+
+  // Di default è un elenco; nella scheda si passa a «Giornale».
+  await tab(page, "Impostazioni");
+  await section(page, "Edizioni");
+  await page.locator(SETTINGS).locator(".preset-name", { hasText: "Il Foglio di Prova" }).click();
+  const sheet = page.locator(".sheet.is-open");
+  const how = sheet.getByRole("group", { name: "Come si legge" });
+  await expect(how.getByRole("button", { name: "Elenco" })).toHaveAttribute("aria-pressed", "true");
+  await how.getByRole("button", { name: "Giornale" }).click();
+  await expect(how.getByRole("button", { name: "Giornale" })).toHaveAttribute("aria-pressed", "true");
+  await expect(sheet).toContainText("Una pagina di giornale con i sommari delle fonti");
+  await sheet.getByRole("button", { name: "Componi adesso" }).click();
+
+  // Senza AI: la pagina c'è, con i sommari.
+  const np = page.locator(".reader .np");
+  await expect(np.getByRole("heading", { name: "Il Foglio di Prova" })).toBeVisible();
+  await expect(np).toContainText("I testi sono i sommari delle fonti");
+  await expect(np.locator(".np-lead .np-title")).not.toContainText("Pezzo:");
+
+  // Con l'AI i pezzi arrivano da soli.
+  await call("PUT", "/api/admin/ai", { provider: "ollama", base_url: "http://127.0.0.1:8098/v1", model: "finto" });
+  await call("PATCH", `/api/edition-configs/${config}`, { layout: "paper" });
+  await page.reload();
+  await expect(np.locator(".np-lead .np-title")).toContainText("Pezzo:", { timeout: 25_000 });
+  await expect(np.locator(".np-lead")).toContainText("Il seguito domani.");
+  // Dalla fonte si apre l'articolo, e «Indietro» torna al giornale.
+  await np.locator(".np-lead .np-sources button").first().click();
+  await expect(page.locator(".reader .reader-title")).toBeVisible();
+
+  await call("DELETE", `/api/edition-configs/${config}`);
+  await call("PUT", "/api/admin/ai", { provider: before.provider, base_url: before.base_url, model: before.model });
+});
+
+test("amministrazione: notifiche immediate, spente finché non ci sono i file di Firebase (#101)", async ({ page }) => {
+  await login(page, { width: 1280, height: 900 });
+  await tab(page, "Amministrazione");
+  const admin = page.locator(ADMIN);
+  await admin.getByRole("button", { name: /^Notifiche immediate/ }).first().click();
+  const sw = admin.getByRole("switch", { name: "Notifiche immediate" });
+  await expect(sw).toHaveAttribute("aria-checked", "false");
+  await expect(sw).toBeDisabled();
+
+  const { privateKey } = crypto.generateKeyPairSync("rsa", { modulusLength: 2048, privateKeyEncoding: { type: "pkcs8", format: "pem" }, publicKeyEncoding: { type: "spki", format: "pem" } });
+  const upload = (label, name, data) => admin.getByLabel(label).setInputFiles({ name, mimeType: "application/json", buffer: Buffer.from(JSON.stringify(data)) });
+  await upload("google-services.json", "sbagliato.json", { ciao: 1 });
+  await expect(admin.locator(".form-error")).toContainText("non è un google-services.json valido");
+  await upload("google-services.json", "google-services.json", {
+    project_info: { project_number: "123456789012", project_id: "galactic-prova" },
+    client: [{ client_info: { mobilesdk_app_id: "1:123456789012:android:abc", android_client_info: { package_name: "io.github.tehmaat.galacticfeed" } }, api_key: [{ current_key: "finta" }] }],
+  });
+  await expect(admin).toContainText("galactic-prova");
+  await expect(sw).toBeDisabled();
+  await upload("Chiave dell'account di servizio", "chiave.json", { type: "service_account", project_id: "galactic-prova", client_email: "invio@galactic-prova.example.org", private_key: privateKey });
+  await expect(admin).toContainText("invio@galactic-prova.example.org");
+
+  await sw.click();
+  await expect(sw).toHaveAttribute("aria-checked", "true");
+  await expect(admin.getByRole("button", { name: "Prova la configurazione" })).toBeVisible();
+  // Tolta la chiave si spegne da sola.
+  await admin.getByRole("button", { name: "Togli Chiave dell'account di servizio" }).click();
+  await expect(sw).toHaveAttribute("aria-checked", "false");
+  await expect(sw).toBeDisabled();
+  await admin.getByRole("button", { name: "Togli google-services.json" }).click();
+  await expect(admin.getByLabel("google-services.json")).toBeAttached();
 });

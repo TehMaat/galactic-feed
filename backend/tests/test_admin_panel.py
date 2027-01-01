@@ -41,7 +41,7 @@ def test_settings_list_every_instance_option(admin):
     s = admin.get("/api/admin/settings").json()["settings"]
     assert set(s) == {
         "remember_days", "session_hours", "invite_hours", "retention_days",
-        "default_interval", "block_private_networks", "timezone",
+        "default_interval", "block_private_networks", "timezone", "custom_fonts", "ai_sources", "ai_sources_searches", "edition_lead",
     }
     assert s["retention_days"] == {
         "value": 90, "origin": "default", "group": "sources", "kind": "int", "default": 90,

@@ -41,6 +41,10 @@ const pages = {
     ["Le PWA su iPhone: cosa possono fare davvero e cosa no", "Notifiche, badge, offline.", 1.5],
     ["Docker in un mini PC da 150 euro: il mio stack", "Foto, password e backup.", 3, "Docker"],
   ]),
+  // La stessa notizia di Orbita, un'ora dopo (#71).
+  "/gazzetta.xml": rss("Gazzetta Orbitale", [["Come si misura la distanza di una galassia lontana", "La Gazzetta la racconta così.", 4]]),
+  // Una fonte consigliata dall'AI (#47).
+  "/astri.xml": rss("Astri di Prova", [["La cometa di gennaio si vede a occhio nudo", "Basta un cielo buio.", 2]]),
   // Un sito che nel feed dà solo l'estratto e non lascia leggere le pagine (#32): rispondono 404.
   "/chiuso.xml": rss("Chiuso", [
     ["Riservato agli abbonati: il bilancio dello spazioporto", "Solo per chi è abbonato.", 2],
@@ -63,6 +67,12 @@ function fakeAi(body) {
     return { articoli };
   }
   if (system.startsWith("Riassumi")) return { punti: ["Si misura con la parallasse.", "Poi con le Cefeidi.", "Infine con il redshift."] };
+  if (system.startsWith("Scrivi un pezzo")) {
+    return { titolo: `Pezzo: ${prompt.match(/Titolo: (.*)/)[1]}`, paragrafi: ["Le fonti raccontano lo stesso fatto.", "Il seguito domani."], differenze: "" };
+  }
+  if (system.startsWith("Scrivi la colonna")) {
+    return { notizie: prompt.split("\n").filter((l) => /^\[\d+\]/.test(l)).map((l) => ({ n: parseInt(l.slice(1)), titolo: `Breve: ${l.slice(l.indexOf("]") + 2)}`, testo: "Una frase sola." })) };
+  }
   return { risposta: "ok" };
 }
 

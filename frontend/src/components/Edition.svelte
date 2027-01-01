@@ -4,8 +4,9 @@
   import { paintStars } from "../lib/art.js";
   import { folderColor, nextRun } from "../lib/format.js";
   import { locale, t, tk, tn } from "../lib/i18n.svelte.js";
-  import { deleteEditionIssue, editEditionConfig, edition, foldersById, openArticle, session, ui } from "../lib/store.svelte.js";
+  import { deleteEditionIssue, editEditionConfig, edition, foldersById, loadEditionIssue, openArticle, session, ui } from "../lib/store.svelte.js";
   import Icon from "./Icon.svelte";
+  import Newspaper from "./Newspaper.svelte";
   import SourceMeta from "./SourceMeta.svelte";
   import Thumb from "./Thumb.svelte";
 
@@ -16,6 +17,15 @@
 
   $effect(() => {
     if (stars && ed) paintStars(stars, ed.number + 200);
+  });
+
+  // Mentre l'AI scrive i pezzi del giornale (#92) l'uscita si aggiorna da sola.
+  const waiting = $derived(ed?.paper?.writing ? ed.id : null);
+  $effect(() => {
+    if (!waiting) return;
+    const id = waiting;
+    const timer = setInterval(() => !document.hidden && loadEditionIssue(id), 10_000);
+    return () => clearInterval(timer);
   });
 
   function greeting(iso) {
@@ -45,6 +55,9 @@
 </script>
 
 {#if ed}
+  {#if ed.paper}
+    <Newspaper {ed} />
+  {:else}
   <section class="masthead" aria-label={t("Edizione")}>
     <canvas class="stars" bind:this={stars} aria-hidden="true"></canvas>
     <p class="mast-kicker">{kicker}</p>
@@ -91,6 +104,7 @@
       {/each}
     </div>
   {/each}
+  {/if}
 
   <div class="edition-end">
     <Icon name="check" />

@@ -11,4 +11,7 @@
     <string name="server_error_auto_many" formatted="false">Retrying by itself in %s seconds</string>
     <string name="server_error_auto_now">Retrying…</string>
     <string name="server_change">Change server</string>
+    <!-- Notification channels (#99). -->
+    <string name="channel_news">News for you</string>
+    <string name="channel_edition">Editions</string>
 </resources>

@@ -99,6 +99,9 @@ class Scheduler:
         made = await asyncio.to_thread(edition.run_due, self.ctx)
         for user_id, edition_id in made:
             await self.ctx.hooks.emit_edition_ready(user_id, edition_id)
+        # Pezzi dell'Edizione come giornale (#92): in sottofondo, un modello locale può metterci molto.
+        if self.ctx.stories:
+            self.ctx.stories.kick()
         if now() - self._last_cleanup > CLEANUP_EVERY:
             self._last_cleanup = now()
             await asyncio.to_thread(cleanup, self.ctx)

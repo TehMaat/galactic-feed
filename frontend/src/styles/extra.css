@@ -71,6 +71,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .stats .also { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 12em; }
 .empty .pill-btn, .empty .btn-secondary { margin-top: 6px; }
 .btn-secondary.small { height: 40px; padding: 0 18px; font-size: 15px; }
+.set-row > .btn-secondary.small { flex: none; width: auto; }
 .btn-secondary.danger, .link-row.danger { color: var(--danger); }
 
 /* ---------- Fonti ---------- */

@@ -133,7 +133,7 @@ def _cursor(raw: str | None) -> tuple[int, int] | None:
         raise HTTPException(status_code=422, detail=tk("Cursore non valido."))
 
 
-def item_payload(row: sqlite3.Row, secret: bytes, others: list[dict] | None = None) -> dict:
+def item_payload(row: sqlite3.Row, secret: bytes, others: list[sqlite3.Row] | None = None) -> dict:
     source_title = row["sub_title"] or row["feed_title"] or ""
     minutes = None if row["video_id"] else max(1, math.ceil((row["word_count"] or 0) / WORDS_PER_MINUTE))
     return {
@@ -160,7 +160,19 @@ def item_payload(row: sqlite3.Row, secret: bytes, others: list[dict] | None = No
         # Il gruppo di parole («Motori») che ha fatto corrispondere l'articolo, se c'è.
         "match": {"keyword": row["keyword"], "level": row["level"], "group": row["group_name"]} if row["level"] else None,
         "muted": bool(row["muted"]),
-        "also_on": others or [],
+        # Le altre fonti della stessa notizia: per le icone nella card e per scegliere quale leggere (#71).
+        "also_on": [
+            {
+                "article_id": o["id"],
+                "source_id": o["sub_id"],
+                "title": o["title"],
+                "url": o["url"],
+                "published_at": iso(o["published_at"]),
+                "folder_id": o["folder_id"],
+                "icon": source_icon(secret, o["icon_mode"], o["icon_custom"], o["icon_url"]),
+            }
+            for o in others or []
+        ],
     }
 
 

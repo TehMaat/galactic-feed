@@ -14,7 +14,6 @@ from ..reading import query
 from ..reading.matching import recompute_user
 from ..reading.query import ArticleFilter
 from ..reading.text import normalize
-from ..ai import config as ai_config
 from .ai import status_payload
 from .common import prefs_with_defaults
 from .groups import groups_payload
@@ -35,7 +34,7 @@ def clean_word(value: str) -> str:
     return value
 
 
-def _payload(conn: sqlite3.Connection, user: User, secret: bytes) -> dict:
+def _payload(conn: sqlite3.Connection, user: User, ctx: AppContext) -> dict:
     keywords = conn.execute(
         "SELECT id, keyword, level FROM interests WHERE user_id = ? ORDER BY created_at, id", (user.id,)
     ).fetchall()
@@ -44,7 +43,7 @@ def _payload(conn: sqlite3.Connection, user: User, secret: bytes) -> dict:
         "keywords": [dict(r) for r in keywords],
         "muted": [dict(r) for r in muted],
         "rules": {"dedupe": prefs_with_defaults(user.prefs)["dedupe"]},
-        "ai": status_payload(ai_config.load(conn, secret)),
+        "ai": status_payload(conn, ctx),
         # Gruppi di parole (vedi api/groups.py): quelli dell'utente e quelli pronti ancora da prendere.
         **groups_payload(conn, user.id),
     }
@@ -52,7 +51,7 @@ def _payload(conn: sqlite3.Connection, user: User, secret: bytes) -> dict:
 
 @router.get("")
 def interests(user: User = Depends(current_user), conn: sqlite3.Connection = Depends(get_db), ctx: AppContext = Depends(get_ctx)):
-    return _payload(conn, user, ctx.secret)
+    return _payload(conn, user, ctx)
 
 
 class NewKeyword(BaseModel):
@@ -75,7 +74,7 @@ def add_keyword(body: NewKeyword, user: User = Depends(current_user), conn: sqli
     except sqlite3.IntegrityError:
         raise HTTPException(status_code=409, detail=tk("Questo interesse c'è già."))
     recompute_user(conn, user.id)
-    return _payload(conn, user, ctx.secret)
+    return _payload(conn, user, ctx)
 
 
 class KeywordPatch(BaseModel):
@@ -91,7 +90,7 @@ def update_keyword(
     if cur.rowcount == 0:
         raise HTTPException(status_code=404, detail=tk("Interesse non trovato."))
     recompute_user(conn, user.id)
-    return _payload(conn, user, ctx.secret)
+    return _payload(conn, user, ctx)
 
 
 @router.delete("/keywords/{keyword_id}")
@@ -101,7 +100,7 @@ def delete_keyword(keyword_id: int, user: User = Depends(current_user), conn: sq
     if cur.rowcount == 0:
         raise HTTPException(status_code=404, detail=tk("Interesse non trovato."))
     recompute_user(conn, user.id)
-    return _payload(conn, user, ctx.secret)
+    return _payload(conn, user, ctx)
 
 
 class NewMuted(BaseModel):
@@ -122,7 +121,7 @@ def add_muted(body: NewMuted, user: User = Depends(current_user), conn: sqlite3.
     except sqlite3.IntegrityError:
         raise HTTPException(status_code=409, detail=tk("Questa parola è già silenziata."))
     recompute_user(conn, user.id)
-    return _payload(conn, user, ctx.secret)
+    return _payload(conn, user, ctx)
 
 
 @router.delete("/muted/{word_id}")
@@ -132,7 +131,7 @@ def delete_muted(word_id: int, user: User = Depends(current_user), conn: sqlite3
     if cur.rowcount == 0:
         raise HTTPException(status_code=404, detail=tk("Parola non trovata."))
     recompute_user(conn, user.id)
-    return _payload(conn, user, ctx.secret)
+    return _payload(conn, user, ctx)
 
 
 @router.get("/preview")

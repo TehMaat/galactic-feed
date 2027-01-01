@@ -6,8 +6,10 @@ import { disablePush, setBadge } from "./push.js";
 import { clearAll, enqueue, flushQueue, hasPending, overlay, prepareForUser, refreshCopy, syncSaved } from "./offline.js";
 import { accentVars, applyCustomAccent } from "./color.js";
 import { neighbour } from "./keys.js";
-import { hasNativeAccent, syncSystemBars } from "./native.js";
+import { hasNativeAccent, isNativeApp, onProviderLogin, openProviderLogin, syncSystemBars, takeProviderLogin } from "./native.js";
 import { editionCard, navigate, readerPanel, tabMotion } from "./motion.js";
+import { storyIn } from "./stories.js";
+import { MAX_FONT_BYTES, applyUserFont, readableFont, userFontChoice } from "./userfont.js";
 import { isWide } from "./scroll.js";
 
 // Le Impostazioni e l'Amministrazione sono pagine come le altre sezioni (non finestre sopra l'app).
@@ -31,6 +33,8 @@ export const session = $state({
   inviteError: "",
   // Accesso con il provider OIDC (#22): { enabled, label, password_login }.
   oidc: { enabled: false, label: "", password_login: true },
+  // Funzioni che l'amministratore accende o spegne per tutti.
+  features: { custom_fonts: true },
   oidcError: "", // errore tornato dal provider (?oidc_error=…)
 });
 
@@ -265,6 +269,10 @@ export async function boot() {
     session.oidcError = params.get("oidc_error") || "";
     history.replaceState({ gf: true }, "", location.pathname);
   }
+  // Lo stesso ritorno nell'app Android (#99): dal browser del telefono, con l'app chiusa o già aperta.
+  onProviderLogin(async () => providerReturned(await takeProviderLogin(api)));
+  const back = await takeProviderLogin(api);
+  if (back?.error) session.oidcError = back.error;
 
   const loc = readLocation();
   const link = loc.path.match(/^\/(invito|reimposta)\/([\w-]+)$/);
@@ -284,7 +292,27 @@ export async function boot() {
   ui.edition = loc.edition;
   await checkSession();
   if (session.phase === "ready" && session.oidcError) toast(session.oidcError);
-  else if (session.phase === "ready" && oidcLinked) toast(t("Account del provider collegato: ora puoi entrare anche con quello"));
+  else if (session.phase === "ready" && (oidcLinked || back?.linked)) toast(t("Account del provider collegato: ora puoi entrare anche con quello"));
+}
+
+function providerReturned(result) {
+  if (!result) return;
+  if (result.error) {
+    session.oidcError = result.error;
+    if (session.phase === "ready") toast(result.error);
+  } else if (result.linked) {
+    toast(t("Account del provider collegato: ora puoi entrare anche con quello"));
+    window.dispatchEvent(new Event("gf-identities"));
+  } else location.replace("/");
+}
+
+/** Un link verso il provider: nell'app Android, se l'amministratore lo vuole, si apre nel browser del telefono. */
+export async function followProvider(event, options) {
+  if (!isNativeApp || !session.oidc?.app_browser) return;
+  const href = event.currentTarget.href;
+  event.preventDefault();
+  session.oidcError = "";
+  if (!(await openProviderLogin({ ...options, lang: i18n.lang }))) location.assign(href);
 }
 
 export async function checkSession() {
@@ -292,6 +320,7 @@ export async function checkSession() {
     const st = await api("/auth/state", { quiet401: true });
     session.version = st.version;
     if (st.oidc) session.oidc = st.oidc;
+    if (st.features) session.features = st.features;
     if (st.setup_needed) session.phase = "setup";
     else if (st.user) enter(st.user);
     else session.phase = "login";
@@ -346,6 +375,7 @@ export async function logout() {
     /* si esce comunque */
   }
   await clearAll();
+  applyUserFont(null);
   session.user = null;
   session.phase = "login";
   data.loaded = false;
@@ -368,6 +398,7 @@ export function applyPrefs(prefs) {
   if (!prefs) return;
   applyTheme(prefs.theme, prefs.dark_style, prefs.light_style);
   applyLook({ accent: prefs.accent, font: prefs.font });
+  refreshUserFont();
   const custom = prefs.accent === "custom" ? accentVars(prefs.accent_custom) : null;
   applyCustomAccent(custom);
   remember("gf-accent-vars", JSON.stringify(custom || {}));
@@ -751,6 +782,30 @@ export async function saveProfile(changes) {
   }
 }
 
+/** Applica il font caricato (#98) secondo le preferenze e l'interruttore dell'amministratore. */
+export function refreshUserFont() {
+  applyUserFont(userFontChoice(session.user, session.features.custom_fonts));
+}
+
+/** Carica un file di font, oppure lo toglie con null. */
+export async function setUserFont(file) {
+  try {
+    if (file && file.size > MAX_FONT_BYTES) throw new Error(t("Il font è troppo grande: al massimo 2 MB."));
+    if (file && !(await readableFont(file))) throw new Error(t("Il browser non riesce a leggere questo file: usa un font .woff2, .ttf o .otf."));
+    let form;
+    if (file) {
+      form = new FormData();
+      form.append("file", file);
+    }
+    session.user = (await api("/me/font", { method: file ? "PUT" : "DELETE", form })).user;
+    refreshUserFont();
+    return true;
+  } catch (err) {
+    toast(err.message);
+    return false;
+  }
+}
+
 /** Foto del profilo (data: URL già ridotta), oppure null per tornare alle iniziali. */
 export async function setAvatar(dataUrl) {
   try {
@@ -808,7 +863,7 @@ export function closeEdition() {
   writeLocation(false);
 }
 
-async function loadEditionIssue(id) {
+export async function loadEditionIssue(id) {
   if (edition.data?.id !== id) edition.data = null;
   edition.loading = true;
   edition.error = "";
@@ -970,11 +1025,13 @@ function currentList() {
 /** Apre l'articolo dopo (1) o prima (-1) di quello aperto; in fondo carica la pagina successiva. */
 export async function stepArticle(step) {
   let list = currentList();
-  let id = neighbour(list.items, ui.reader, step);
+  // Con un'altra versione della notizia aperta (#71) si parte dalla sua card.
+  const from = storyIn(list.items, ui.reader)?.id ?? ui.reader;
+  let id = neighbour(list.items, from, step);
   if (id === null && step > 0 && list.more && list.items.length) {
     await list.more();
     list = currentList();
-    id = neighbour(list.items, ui.reader, step);
+    id = neighbour(list.items, from, step);
   }
   if (id === null) return false;
   openArticle(id);

@@ -5,7 +5,7 @@
   import Icon from "../components/Icon.svelte";
   import { api } from "../lib/api.js";
   import { paintStars } from "../lib/art.js";
-  import { checkSession, enter, session } from "../lib/store.svelte.js";
+  import { checkSession, enter, followProvider, session } from "../lib/store.svelte.js";
 
   let stars = $state();
   let busy = $state(false);
@@ -94,7 +94,7 @@
     {/if}
     {#if oidcOn}
       <div class="panel form-stack">
-        <a class="btn-primary oidc-btn" href={oidcHref}><Icon name="key" />{session.oidc.label}</a>
+        <a class="btn-primary oidc-btn" href={oidcHref} onclick={(e) => followProvider(e, { remember: f.remember })}><Icon name="key" />{session.oidc.label}</a>
         {#if !passwordOn}
           <label class="check">
             <input type="checkbox" bind:checked={f.remember} />

@@ -120,7 +120,7 @@ and fails if:
 - a diagram changed without regenerating its images, or an image no longer has its source;
 - data that looks real appears: IP addresses outside the documentation ones (`192.0.2.x`, `198.51.100.x`, `203.0.113.x`; `127.0.0.1` and the Docker networks `172.16.0.0/12` are allowed too), emails not `@example.org`, home-network hosts (`.lan`, `.local`, `.home`…);
 - the «Full Vibe Coded» badge is missing in one of the two READMEs or of the two docs indexes;
-- the recommended series written in the docs (`galactic-feed:0.31`, «`0.31` (recommended)») isn't the one in `VERSION`.
+- the recommended series written in the docs (`galactic-feed:0.37`, «`0.37` (recommended)») isn't the one in `VERSION`.
 
 The shared standard's check (`python3 .github/standard/lingue.py`, in the Standard workflow) also verifies that README and docs exist in both languages.
 
@@ -180,11 +180,18 @@ The same workflow checks that the shared files weren't changed here, keeps the i
 
 ## Android app
 
-The Android shell (#99) is in [`app-android/`](../../app-android/): a [Capacitor](https://capacitorjs.com/) project that doesn't contain the interface. At the first start it shows `app-android/www/index.html` to choose the server, then loads the interface from there, so the app updates with the Docker image. The native part is in `app-android/android/app/src/main/java/`: `MainActivity` builds the configuration with the saved server, the `GalacticServer` plugin reads it, saves it and removes it.
+The Android shell (#99) is in [`app-android/`](../../app-android/): a [Capacitor](https://capacitorjs.com/) project that doesn't contain the interface. At the first start it shows `app-android/www/index.html` to choose the server, then loads the interface from there, so the app updates with the Docker image. The native part is in `app-android/android/app/src/main/java/`: `MainActivity` builds the configuration with the saved server, and the plugins give the page what the browser doesn't have:
+
+| Plugin | What it does |
+|---|---|
+| `GalacticServer` | Reads, saves and removes the server's address |
+| `GalacticColors` | The Material You color |
+| `GalacticPush` | Notifications: permission, check every 15 minutes with Android's `JobScheduler` (`PushJob`, `PushCheck`), channels, Firebase signals (`Fcm`, `WakeService`) |
+| `GalacticLogin` | Signing in with the provider in the phone's browser, and the return with `galacticfeed://login` |
 
 The frontend knows it's inside the app from `window.Capacitor` ([`frontend/src/lib/native.js`](../../frontend/src/lib/native.js)): outside the app nothing changes.
 
-The [Android app](../../.github/workflows/android.yml) workflow builds the APK on every pull request that touches `app-android/` or `VERSION` and attaches it as an artifact. Locally you need Node, JDK 21 and the Android SDK:
+The [Android app](../../.github/workflows/android.yml) workflow builds the APK on every pull request that touches `app-android/` or `VERSION` and attaches it as an artifact. At every release it builds it again, signed, and attaches it to the release; without the key in the secrets the release comes out without an APK. Locally you need Node, JDK 21 and the Android SDK:
 
 ```bash
 cd app-android && npm ci && npx cap sync android
@@ -196,7 +203,7 @@ cd app-android/android && ./gradlew assembleDebug
 
 ### Signing the APK
 
-Android updates an app only if the new APK has the same signature. Without secrets the workflow uses the **fixed debug key** `app-android/android/app/debug.keystore`, in the repository: test APKs install one over the other. It's public, so anyone can sign an APK that installs over it: it's fine only for testing on your own phone. To distribute the app you need a real key in the repository's secrets (**Settings → Secrets and variables → Actions**): with it the workflow builds the release APK. Moving from the debug key to the real one, the app must be removed and reinstalled once.
+Android updates an app only if the new APK has the same signature. Without secrets the workflow uses the **fixed debug key** `app-android/android/app/debug.keystore`, in the repository: test APKs install one over the other. It's public, so anyone can sign an APK that installs over it: it's fine only for testing on your own phone. It never goes into releases. To distribute the app you need a real key in the repository's secrets (**Settings → Secrets and variables → Actions**): with it the workflow builds the release APK. Moving from the debug key to the real one, the app must be removed and reinstalled once.
 
 The key is created only once, on your own computer, and must be kept safe: if it's lost, whoever has the app must remove it and reinstall it.
 
@@ -213,6 +220,8 @@ base64 -w0 galactic-feed.jks
 | `ANDROID_KEYSTORE_BASE64` | The `.jks` file in base64 (the command above) |
 | `ANDROID_KEYSTORE_PASSWORD` | The password chosen with `keytool` |
 | `ANDROID_KEY_ALIAS` | The alias, `galactic-feed` in the example |
+
+The APK contains no Firebase project: `google-services.json` isn't needed, the data comes from the server of whoever uses the app.
 
 The APK takes its version from `VERSION` (`versionName`, and `versionCode` = MAJOR×10000 + MINOR×100 + PATCH); `scripts/release.py bump` also updates `app-android/package.json`.
 
@@ -241,7 +250,7 @@ The catalogue contains real outlets because they are the data that makes the sea
 
 The images are on GitHub Container Registry: `ghcr.io/tehmaat/galactic-feed`.
 
-- `0.31` and `0.31.0`: the published versions (see [Upgrading and backup](upgrade-and-backup.md#versions-and-series));
+- `0.37` and `0.37.0`: the published versions (see [Upgrading and backup](upgrade-and-backup.md#versions-and-series));
 - `latest`: the latest version of the main branch;
 - `sha-xxxxxxx`: a specific commit.
 

@@ -12,6 +12,7 @@ export const CACHE = {
   images: "gf-img-offline", // immagini degli articoli disponibili offline
   imagesRecent: "gf-img", // immagini viste di recente (elenchi, copertine), a scadenza
   icons: "gf-icons", // icone delle fonti, tenute a lungo per vederle anche offline
+  font: "gf-font-file", // font caricato dall'utente (#98)
   api: "gf-api", // stato dell'account, fonti, cartelle, interessi, contatori
   lists: "gf-lists", // elenchi di articoli (Notiziario, Salvati)
 };

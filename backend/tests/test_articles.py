@@ -215,6 +215,29 @@ def test_duplicates_are_merged(admin, app):
     assert len(all_items) == 3 and all(a["read"] for a in all_items)
 
 
+def test_merged_story_lists_every_source_to_read(admin, app):
+    """Con i doppioni uniti la card ha le icone di tutte le fonti e da ogni versione si passa alle altre (#71)."""
+    title = "Artemis III: la NASA rinvia lo sbarco sulla Luna al 2027"
+    first = feed(app, admin, "https://orbita.example/feed", [entry(title, hours_ago=3)], title="Orbita")[0]
+    second = feed(app, admin, "https://altra.example/feed", [entry(title, url="https://altra.example/nasa", hours_ago=1)], title="Altra")[0]
+    item = _list(admin)["items"][0]
+    assert item["id"] == first
+    other = item["also_on"][0]
+    assert (other["article_id"], other["title"], other["icon"]) == (second, "Altra", None)
+    assert other["published_at"] > item["published_at"]
+    assert other["source_id"] != item["source"]["id"] and "folder_id" in other
+    # L'altra versione si apre e rimanda alla prima.
+    detail = admin.get(f"/api/articles/{second}").json()["article"]
+    assert [o["article_id"] for o in detail["also_on"]] == [first]
+
+
+def test_card_sources_pref(admin):
+    assert admin.get("/api/me").json()["user"]["prefs"]["card_sources"] is True
+    assert admin.patch("/api/me", json={"prefs": {"card_sources": False}}).json()["user"]["prefs"]["card_sources"] is False
+    assert admin.patch("/api/me", json={"prefs": {"card_sources": "forse"}}).status_code == 422
+    assert "card_sources" in admin.get("/api/admin/defaults").json()["prefs"]
+
+
 def test_article_detail(admin, app):
     ids = feed(app, admin, "https://orbita.example/feed", [
         entry("Con immagine", content='<p>Testo</p><img src="https://cdn.example/a.jpg?x=1&amp;y=2" alt="">',

@@ -76,12 +76,20 @@ OPTIONS: dict[str, Option] = {
     "session_hours": Option("int", 12, "access", "SESSION_HOURS", "ore", (1, 4, 12, 24, 72)),
     # Validità dei link d'invito e di quelli per una nuova password.
     "invite_hours": Option("int", 48, "users", "INVITE_HOURS", "ore", (24, 48, 72, 168)),
+    # Ogni utente può caricare un suo file di font (#98).
+    "custom_fonts": Option("bool", True, "users"),
     # Articoli non salvati più vecchi di così vengono cancellati.
     "retention_days": Option("int", 90, "sources", "RETENTION_DAYS", "giorni", (14, 30, 60, 90, 180, 365, 730)),
     # Intervallo proposto per le fonti nuove (anche quelle importate da OPML).
     "default_interval": Option("int", 30, "sources", None, "minuti", (15, 30, 60, 180, 360, 720, 1440)),
     # Vieta le fonti sulla rete locale (indirizzi privati).
     "block_private_networks": Option("bool", True, "sources", "BLOCK_PRIVATE_NETWORKS"),
+    # Consigli di fonti con l'AI (#47): spenti finché l'amministratore non li accende, perché ogni ricerca si paga.
+    "ai_sources": Option("bool", False, "ai"),
+    # Ricerche web che il modello può fare per ogni domanda.
+    "ai_sources_searches": Option("int", 5, "ai", None, "ricerche", (1, 3, 5, 8, 10)),
+    # Edizione come giornale (#92): quanto prima dell'orario l'AI comincia a scrivere i pezzi.
+    "edition_lead": Option("int", 60, "ai", None, "minuti", (0, 15, 30, 60, 120, 180)),
     # Fuso orario dell'istanza: orari dell'Edizione.
     "timezone": Option("timezone", "Europe/Rome", "system", "TZ"),
 }
@@ -95,7 +103,7 @@ ENV_ONLY = {
 }
 
 # Preferenze che l'amministratore può impostare per i nuovi utenti.
-DEFAULT_PREFS = ("theme", "dark_style", "light_style", "accent", "font", "font_read", "text_size", "reader_layout", "dedupe", "hide_partial", "hide_read", "edition", "edition_times", "summaries")
+DEFAULT_PREFS = ("theme", "dark_style", "light_style", "accent", "font", "font_read", "text_size", "reader_layout", "dedupe", "card_sources", "hide_partial", "hide_read", "edition", "edition_times", "summaries")
 
 
 def _env_value(settings: Settings, key: str) -> Any:

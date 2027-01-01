@@ -127,6 +127,12 @@ registerRoute(
   },
 );
 
+// Il font caricato dall'utente (#98): l'indirizzo cambia a ogni file nuovo, quindi basta l'ultimo.
+registerRoute(
+  ({ url, request }) => sameOrigin(url) && request.method === "GET" && url.pathname === "/api/me/font/file",
+  new CacheFirst({ cacheName: CACHE.font, plugins: [onlyOk, new ExpirationPlugin({ maxEntries: 1 })] }),
+);
+
 // ---------- Account, fonti, contatori ed elenchi ----------
 // Prima la rete; senza rete (o se non risponde in pochi secondi) l'ultima risposta avuta.
 

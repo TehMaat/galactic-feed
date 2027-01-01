@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 from app import instance
 from app.config import Settings
 from app.feeds import net
+from app.feeds.discovery import discover
 from app.feeds.net import FetchError, make_client
 from app.feeds.parser import parse_feed
 from app.main import create_app
@@ -104,6 +105,33 @@ def test_private_redirect_target_is_refused(monkeypatch):
 
     with pytest.raises(FetchError):
         asyncio.run(go())
+
+
+def test_the_site_name_survives_the_check(monkeypatch):
+    """Link relativi, redirect e indirizzo finale usano il nome del sito, non l'IP controllato."""
+    _resolver(monkeypatch, {"sito.example.org": ["8.8.8.8"]})
+    seen: list = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append((request.url.host, request.headers["host"], request.extensions.get("sni_hostname")))
+        if request.url.path == "/":
+            return httpx.Response(200, headers={"content-type": "text/html"}, text='<link rel="alternate" type="application/rss+xml" href="/feed.xml">')
+        if request.url.path == "/vecchio":
+            return httpx.Response(301, headers={"location": "/feed.xml"})
+        return httpx.Response(200, headers={"content-type": "application/rss+xml"}, content=FEED)
+
+    client = make_client(Settings(), block_private=lambda: True, transport=httpx.MockTransport(handler))
+
+    async def go():
+        async with client:
+            found = await discover(client, "https://sito.example.org/")
+            return found, await net.fetch(client, "https://sito.example.org/vecchio")
+
+    found, got = asyncio.run(go())
+    assert [c.url for c in found] == ["https://sito.example.org/feed.xml"]
+    assert got.url == got.permanent_redirect == "https://sito.example.org/feed.xml"
+    # Il collegamento resta sempre sull'indirizzo controllato.
+    assert set(seen) == {("8.8.8.8", "sito.example.org", "sito.example.org")}
 
 
 def test_no_check_when_blocking_is_off(monkeypatch):

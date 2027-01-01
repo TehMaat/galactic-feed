@@ -6,6 +6,72 @@ To upgrade, pull the new image: database changes apply by themselves at start. B
 
 ## [Unreleased]
 
+## [0.37.0] - 2026-12-31
+
+### New
+
+- **Android app: immediate notifications**, with your own free Firebase project. Add its two files in **Administration → Immediate notifications** and turn the switch on: the server wakes the phones with an empty signal, so Google never sees what a notification says. Off by default; the check every 15 minutes stays as a fallback. The same APK works with any server (#101).
+
+### Upgrade notes
+- The example `docker-compose.yml` now uses `:0.37`: if you have `:0.36`, change the number to get the new features (with `:0.36` you only get the fixes of 0.36).
+
+## [0.36.0] - 2026-12-31
+
+### New
+
+- **Android app: notifications.** Turn them on in **Settings → Notifications** inside the app: the phone checks your server about every 15 minutes, even with the app closed, with separate Android channels for news and Editions. Off by default (#99).
+- **Android app: sign in from the phone's browser** when you use an OIDC provider, with the logins and passkeys you already have there. Administrators can turn it off in **Administration → Sign-in with OIDC** (#99).
+- **The APK is attached to releases** when the project's signing key is set up; see the new «Android app» page in the docs (#99).
+
+### Upgrade notes
+
+- If you installed a test APK of the Android app, remove it once before installing the one from a release: the signature is different.
+- The example `docker-compose.yml` now uses `:0.36`: if you have `:0.35`, change the number to get the new features (with `:0.35` you only get the fixes of 0.35).
+
+## [0.35.0] - 2026-12-31
+
+### New
+
+- **Edition as a newspaper**: in an Edition's sheet, **How it reads → Newspaper** turns it into a page with a masthead, a lead story, sections and «In brief». With AI set up, each story combines what all your sources report and says where they don't agree; without AI it shows the sources' summaries. Editions stay a list until you change them (#92).
+- Stories are written ahead of the scheduled time (60 minutes by default, set in **Administration → AI**), and whatever a slow local model hasn't finished is completed after the Edition is out (#92).
+
+### Upgrade notes
+- The example `docker-compose.yml` now uses `:0.35`: if you have `:0.34`, change the number to get the new features (with `:0.34` you only get the fixes of 0.34).
+
+## [0.34.0] - 2026-12-31
+
+### New
+
+- **Source suggestions with AI**: in **Add a source → Ask AI**, pick a category or write a topic and get sites and YouTube channels to follow. With Anthropic or OpenAI the AI searches the web; a local model (Ollama) suggests the sites it knows. The server opens every suggestion and only shows the ones that have a feed, are active and cover the topic. Off by default: the administrator turns it on in **Administration → AI**, and chooses how many web searches each question may run (#47).
+
+### Fixed
+
+- With private addresses blocked (the default since 0.29.0), a source found through a relative link or a redirect was saved with the site's IP address instead of its name, and often stopped working (#163).
+
+### Upgrade notes
+
+- If a source shows a number like `203.0.113.7` in its address instead of the site's name, remove it and add it again: it was saved by the problem fixed above.
+- The example `docker-compose.yml` now uses `:0.34`: if you have `:0.33`, change the number to get the new features (with `:0.33` you only get the fixes of 0.33).
+
+## [0.33.0] - 2026-12-31
+
+### New
+
+- **Your own font** (#98): in Settings → Look you can upload a `.woff2`, `.ttf` or `.otf` file (2 MB at most) and use it in the interface, in articles or in both, with two switches. Only you see it, on all your devices and offline too. The administrator can turn the feature off for everyone in Administration → Users and invitations (on by default).
+
+### Upgrade notes
+
+- Uploaded fonts are saved in `/data/fonts`, so they are part of the usual backup of `/data`.
+- The example `docker-compose.yml` now uses `:0.33`: if you have `:0.32`, change the number to get the new features (with `:0.32` you only get the fixes of 0.32).
+
+## [0.32.0] - 2026-12-31
+
+### New
+- **One card for the same story** (#71): when several of your sources report the same news, the card shows the icons of all of them instead of one source's icon and name. Open it and choose at the top which source to read. On by default; turn it off in **Interests → Rules → All sources on the card**. Administrators can set the default for new users.
+
+### Upgrade notes
+- The example `docker-compose.yml` now uses `:0.32`: if you have `:0.31`, change the number to get the new features (with `:0.31` you only get the fixes of 0.31).
+
 ## [0.31.0] - 2026-12-31
 
 ### New

@@ -19,6 +19,7 @@
   const NTH = [[1, t("Il primo")], [2, t("Il secondo")], [3, t("Il terzo")], [4, t("Il quarto")], [-1, t("L'ultimo")]];
   const PERIODS = [["auto", t("Dall'uscita precedente")], ["day", t("Ultimo giorno")], ["week", t("Ultima settimana")], ["month", t("Ultimo mese")]];
   const SORTS = [["important", t("Le più importanti")], ["recent", t("Le più recenti")]];
+  const LAYOUTS = [["list", t("Elenco")], ["paper", t("Giornale")]];
   const SIZES = [5, 10, 20, 30, 50, 80, 100];
 
   $effect(() => {
@@ -34,6 +35,7 @@
     const own = [...new Set(data.sources.map((s) => s.country).filter(Boolean))];
     return [...own, ...COUNTRIES.filter((c) => !own.includes(c))];
   });
+  const ai = $derived(data.interests.ai);
   const groups = $derived(data.interests.groups || []);
 
   async function save(changes, message) {
@@ -168,6 +170,19 @@
           <button type="button" class="switch" role="switch" aria-checked={config.notify} aria-label={t("Notifica quando è pronta")} disabled={busy}
             onclick={() => save({ notify: !config.notify })}></button>
         </div>
+      </div>
+
+      <div class="field">
+        <span class="label">{t("Come si legge")}</span>
+        <div use:glide class="segmented" style="--cols:2" role="group" aria-label={t("Come si legge")}>
+          {#each LAYOUTS as [k, l]}
+            <button type="button" aria-pressed={config.layout === k} disabled={busy} onclick={() => config.layout !== k && save({ layout: k })}>{l}</button>
+          {/each}
+        </div>
+        <p class="hint">{#if config.layout === "list"}{t("Una card per notizia: si apre l'articolo della fonte.")}{:else}{ai?.enabled
+            ? t("Una pagina di giornale: l'AI racconta ogni notizia unendo quello che scrivono le tue fonti.")
+            : t("Una pagina di giornale con i sommari delle fonti. Se l'amministratore configura l'AI, ogni pezzo unisce quello che scrivono tutte.")}
+          {#if ai?.enabled && ai.kind === "cloud"}{t("I testi degli articoli vengono inviati a {label}.", { label: ai.label })}{/if}{/if}</p>
       </div>
 
       <div class="field">

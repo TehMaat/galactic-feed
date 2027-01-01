@@ -4,7 +4,7 @@
   import { api } from "../lib/api.js";
   import { explainDedupe } from "../lib/help.js";
   import { t, tk, tn } from "../lib/i18n.svelte.js";
-  import { ask, data, loadCounts, loadStream, savePrefs, session, toast } from "../lib/store.svelte.js";
+  import { ask, data, loadCounts, loadStream, openSheet, savePrefs, session, toast } from "../lib/store.svelte.js";
 
   let { active } = $props();
   let newKeyword = $state("");
@@ -251,6 +251,9 @@
               {/each}
             </div>
           </div>
+          {#if data.interests.ai?.sources && g.mode === "interest" && g.words.length}
+            <button type="button" class="wg-ai" onclick={() => openSheet("add", { ai: true, topic: `g${g.id}` })}><Icon name="spark" />{t("Trova fonti su {name} con l'AI", { name: g.name })}</button>
+          {/if}
           {#if openGroup === g.key}
             <div class="wg-body">
               <div class="tags">
@@ -305,6 +308,11 @@
     <div class="rule">
       <div><div class="rule-title">{t("Unisci i doppioni")} <button type="button" class="info-btn" aria-label={t("Come funzionano i doppioni")} onclick={explainDedupe}><Icon name="info" /></button></div><div class="rule-sub">{t("La stessa notizia da più fonti compare una volta sola.")}</div></div>
       <button type="button" class="switch" role="switch" aria-checked={!!session.user?.prefs?.dedupe} aria-label={t("Unisci i doppioni")} onclick={toggleDedupe}></button>
+    </div>
+    <div class="rule">
+      <div><div class="rule-title">{t("Tutte le fonti nella card")}</div><div class="rule-sub">{t("Con i doppioni uniti, la card mostra le icone di tutte le fonti e nell'articolo scegli quale leggere.")}</div></div>
+      <button type="button" class="switch" role="switch" aria-checked={!!session.user?.prefs?.dedupe && !!session.user?.prefs?.card_sources} aria-label={t("Tutte le fonti nella card")} disabled={!session.user?.prefs?.dedupe}
+        onclick={() => savePrefs({ card_sources: !session.user.prefs.card_sources })}></button>
     </div>
     <div class="rule" class:is-later={!aiOn}>
       <div><div class="rule-title">{t("Riassunto automatico")}</div><div class="rule-sub">{t("Tre punti in cima agli articoli lunghi, scritti dall'AI.")}{#if !aiOn} {t("Serve l'AI configurata.")}{/if}</div></div>

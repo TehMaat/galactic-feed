@@ -16,7 +16,7 @@
   import { APP_VERSION, applyUpdate, checkForUpdate, pwa } from "../lib/pwa.svelte.js";
   import { changeServer, isNativeApp, nativeServer } from "../lib/native.js";
   import { ACCENTS, DARK_STYLES, LIGHT_STYLES, FONTS, SIZES, countryName, timeAgoLong } from "../lib/format.js";
-  import { allPresets, ask, data, editionConfigs, loadEditionConfigs, logout, openPage, openSheet, savePrefs, session, setEditionConfigs, setFilter, switchTab, systemAccentState, toast, ui } from "../lib/store.svelte.js";
+  import { allPresets, ask, data, editionConfigs, followProvider, loadEditionConfigs, logout, openPage, openSheet, savePrefs, session, setEditionConfigs, setFilter, setUserFont, switchTab, systemAccentState, toast, ui } from "../lib/store.svelte.js";
 
   let { active } = $props();
   let page = $state("main"); // main · password · sessions · identities
@@ -137,6 +137,7 @@
   let pushOn = $state(false);
   let pushBusy = $state(false);
   let pushError = $state("");
+  let pushInstant = $state(false); // app Android con Firebase (#101)
   const notifyFolders = $derived(me?.prefs?.notify_folders || []);
   const categories = $derived([
     ...data.folders.map((f) => ({ key: String(f.id), name: f.name, color: folderColor(f.color) })),
@@ -146,7 +147,11 @@
     pushError ||
       (pushOn
         ? notifyFolders.length
-          ? t("Ti avviso quando arriva una notizia per te in queste categorie, al massimo una volta ogni 10 minuti. Sull'icona dell'app compare il numero di non letti.")
+          ? isNativeApp
+            ? pushInstant
+              ? t("Arrivano subito. Suono e stile si scelgono nelle impostazioni di Android, separati per notizie ed Edizioni.")
+              : t("Il telefono controlla ogni 15 minuti circa, anche con l'app chiusa: Android può rimandare per risparmiare batteria. Suono e stile si scelgono nelle impostazioni di Android, separati per notizie ed Edizioni.")
+            : t("Ti avviso quando arriva una notizia per te in queste categorie, al massimo una volta ogni 10 minuti. Sull'icona dell'app compare il numero di non letti.")
           : t("Scegli almeno una categoria importante: ti avviso quando arriva una notizia per te.")
         : isIos() && !isStandalone()
           ? t("Su iPhone le notifiche arrivano solo se l'app è aggiunta alla schermata Home (iOS 16.4 o successivo).")
@@ -158,6 +163,7 @@
       syncPush().then((s) => {
         pushOn = s.on;
         pushError = s.error;
+        pushInstant = !!s.instant;
       });
   });
 
@@ -255,6 +261,20 @@
   };
   // Ogni scelta di font è scritta nel suo font, così si vede subito com'è (FONTS in format.js).
   const font = $derived(me?.prefs?.font || "galactic");
+  // Font caricato dall'utente (#98).
+  const ownFont = $derived(me?.font_file || null);
+  let fontBusy = $state(false);
+  async function pickFont(e) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    fontBusy = true;
+    if (await setUserFont(file)) toast(t("Font caricato"));
+    fontBusy = false;
+  }
+  async function dropFont() {
+    if (await ask(t("Togliere il font «{name}»?", { name: ownFont.name }), { action: t("Togli") })) await setUserFont(null);
+  }
   const startPreset = $derived(me?.prefs?.start_preset || "perte");
   let customTimer;
   // Colore personalizzato (#74): si vede subito, si salva quando smetti di muovere il selettore.
@@ -309,6 +329,12 @@
       toast(err.message);
     }
   }
+
+  // Collegato dall'app Android: l'esito arriva dal browser del telefono, senza ricaricare la pagina.
+  $effect(() => {
+    window.addEventListener("gf-identities", loadIdentities);
+    return () => window.removeEventListener("gf-identities", loadIdentities);
+  });
 
   async function unlinkIdentity(i) {
     if (!(await ask(t("Non potrai più entrare con quello finché non lo ricolleghi."), { title: t("Scollegare questo account del provider?"), action: t("Scollega") }))) return;
@@ -505,6 +531,27 @@
             {/each}
           </div>
         </div>
+        {#if session.features.custom_fonts}
+          <div class="set-block own-font">
+            <span class="label">{t("Il tuo font")}</span>
+            {#if ownFont}<p class="own-font-sample" style="font-family:'Galactic User',var(--font-system)"><b>{ownFont.name}</b> {t("Quel vago esopianeta gira a zig-zag fra cento lune: 0123456789")}</p>{/if}
+            <div class="own-font-actions">
+              <label class="btn-secondary small file-btn" class:is-busy={fontBusy}><Icon name="upload" />{ownFont ? t("Cambia font") : t("Carica un font")}
+                <input type="file" accept=".woff2,.ttf,.otf,font/woff2,font/ttf,font/otf" disabled={fontBusy} onchange={pickFont} />
+              </label>
+              {#if ownFont}<button type="button" class="btn-secondary small danger" onclick={dropFont}><Icon name="trash" />{t("Togli")}</button>{/if}
+            </div>
+            {#if !ownFont}<span class="own-font-note">{t("Un file .woff2, .ttf o .otf, al massimo 2 MB. Lo vedi solo tu.")}</span>{/if}
+          </div>
+          {#if ownFont}
+            <div class="set-row"><span>{t("Usalo nell'interfaccia")}</span>
+              <button type="button" class="switch" role="switch" aria-checked={!!me.prefs.custom_font_ui} aria-label={t("Usalo nell'interfaccia")} onclick={() => savePrefs({ custom_font_ui: !me.prefs.custom_font_ui })}></button>
+            </div>
+            <div class="set-row"><span>{t("Usalo negli articoli")}</span>
+              <button type="button" class="switch" role="switch" aria-checked={!!me.prefs.custom_font_read} aria-label={t("Usalo negli articoli")} onclick={() => savePrefs({ custom_font_read: !me.prefs.custom_font_read })}></button>
+            </div>
+          {/if}
+        {/if}
         <div class="set-row"><span>{t("Dimensione del testo")}</span>
           <div use:glide class="segmented" style="--cols:3" role="group" aria-label={t("Dimensione del testo")}>
             {#each SIZES as [v, l]}
@@ -618,7 +665,7 @@
           <p class="set-note top">{t("Nessun account del provider collegato.")}</p>
         {/if}
         <div class="set-group mt">
-          <a class="link-row" href="/api/auth/oidc/start?link=1&remember=1"><Icon name="plus" />{t("Collega un account")}</a>
+          <a class="link-row" href="/api/auth/oidc/start?link=1&remember=1" onclick={(e) => followProvider(e, { link: true })}><Icon name="plus" />{t("Collega un account")}</a>
         </div>
         <p class="set-note">{t("Dopo averlo collegato puoi entrare con «{label}» oltre che con la password. Ti porta alla pagina del provider e poi torna qui.", { label: session.oidc.label })}</p>
       {:else}

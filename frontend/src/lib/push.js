@@ -4,6 +4,7 @@
 
 import { api } from "./api.js";
 import { t, tk } from "./i18n.svelte.js";
+import { checkNativePush, clearNativeNotifications, disableNativePush, enableNativePush, isNativeApp, nativePushStatus, nativePushSupported } from "./native.js";
 
 export function pushSupported() {
   return typeof window !== "undefined" && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
@@ -65,8 +66,19 @@ async function subscribeAndRegister() {
 
 const BLOCKED = tk("Le notifiche sono bloccate: permettile nelle impostazioni del browser o del sistema.");
 
+const BLOCKED_APP = tk("Le notifiche sono bloccate: permettile nelle impostazioni di Android, in App → Galactic Feed → Notifiche.");
+const OLD_APP = tk("Questa versione dell'app Android non ha le notifiche: installa l'APK più recente.");
+
 /** Chiede il permesso e iscrive il dispositivo. Restituisce un messaggio d'errore o "". */
 export async function enablePush() {
+  if (isNativeApp) {
+    if (!nativePushSupported()) return t(OLD_APP);
+    try {
+      return (await enableNativePush(api)) ? "" : t(BLOCKED_APP);
+    } catch (err) {
+      return err.message || t("Iscrizione alle notifiche non riuscita.");
+    }
+  }
   if (!pushSupported()) {
     return isIos() && !isStandalone()
       ? t("Su iPhone le notifiche arrivano solo nell'app aggiunta alla schermata Home: aprila da lì e riprova.")
@@ -88,6 +100,18 @@ export async function enablePush() {
  * qualche invio fallito). Restituisce { on, error }.
  */
 export async function syncPush() {
+  if (isNativeApp) {
+    if (!nativePushSupported()) return { on: false, error: "" };
+    const { on, allowed, device, instant } = await nativePushStatus();
+    if (!on) return { on: false, error: "" };
+    try {
+      // Il server può averlo dimenticato (dati ricreati, troppi dispositivi): si registra di nuovo.
+      if (allowed && !(await api(`/push/app/${device}`)).known) await enableNativePush(api);
+    } catch {
+      /* senza rete resta com'è */
+    }
+    return { on: true, error: allowed ? "" : t(BLOCKED_APP), instant: Boolean(instant) };
+  }
   const sub = await currentSubscription();
   if (!sub) return { on: false, error: "" };
   if (Notification.permission !== "granted") return { on: false, error: t(BLOCKED) };
@@ -101,6 +125,17 @@ export async function syncPush() {
 
 /** Manda la notifica di prova a questo dispositivo. Restituisce un messaggio d'errore o "". */
 export async function testPush() {
+  if (isNativeApp) {
+    try {
+      const { allowed, device } = await nativePushStatus();
+      if (!allowed) return t(BLOCKED_APP);
+      await api("/push/test", { method: "POST", body: { device } });
+      await checkNativePush();
+      return "";
+    } catch (err) {
+      return err.message || t("Invio della notifica di prova non riuscito.");
+    }
+  }
   if (pushSupported() && Notification.permission !== "granted") return t(BLOCKED);
   const sub = await currentSubscription();
   if (!sub) return t("Questo dispositivo non è iscritto: spegni e riaccendi le notifiche.");
@@ -113,6 +148,10 @@ export async function testPush() {
 }
 
 export async function disablePush() {
+  if (isNativeApp) {
+    if (nativePushSupported()) await disableNativePush(api);
+    return;
+  }
   const sub = await currentSubscription();
   if (!sub) return;
   try {
@@ -125,6 +164,11 @@ export async function disablePush() {
 
 /** Numero di non letti sull'icona dell'app installata (dove il sistema lo permette). */
 export function setBadge(count) {
+  // Su Android il numero sull'icona viene dalle notifiche: senza più niente da leggere si tolgono.
+  if (isNativeApp) {
+    if (!count) clearNativeNotifications();
+    return;
+  }
   if (!("setAppBadge" in navigator)) return;
   const op = count > 0 ? navigator.setAppBadge(count) : navigator.clearAppBadge();
   op.catch(() => {});

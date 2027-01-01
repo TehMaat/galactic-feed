@@ -26,7 +26,7 @@ Descrive come è fatto il codice. La proposta di partenza è stata approvata il 
 | `backend/app/feeds/` | discovery, fetcher, parser, youtube, extract (testo completo), icons, geo (nazione e lingua), sanitize, scheduler |
 | `backend/app/reading/` | matching (interessi e silenziati), presets (gruppi pronti), tagging (tag proposti), dedupe (doppioni), query, edition e schedule (Edizioni) |
 | `backend/app/ai/` | Configurazione, fornitori (Ollama/OpenAI, Anthropic), filtro AI, riassunti |
-| `backend/app/push/` | Web Push (VAPID, cifratura) e regole delle notifiche |
+| `backend/app/push/` | Web Push (VAPID, cifratura), segnali a Firebase per l'app Android e regole delle notifiche |
 | `backend/app/i18n/` | Lingua dei testi del server (errori, notifiche, nomi predefiniti): `tk()`, `t()`, `tr()` ed `en.py` con le traduzioni inglesi |
 | `backend/app/hooks.py` | Agganci tra le parti: nuovi articoli, Edizione pronta |
 | `backend/tests/` | pytest, con feed e siti finti: nessuna chiamata a Internet |
@@ -72,6 +72,7 @@ I contenuti dei feed sono **condivisi**: un feed seguito da tre utenti si scaric
 - `sessions`: hash del token, utente, creata il, ultimo uso, scadenza, dispositivo
 - `user_identities`: account del provider OIDC collegati a un utente (issuer, subject, email, nome utente)
 - `oidc_states`: accessi in corso verso il provider (hash dello state, verificatore PKCE, nonce; 10 minuti, una volta sola)
+- `oidc_app_codes`: i codici con cui l'app Android apre la sessione dopo l'accesso nel browser del telefono (2 minuti, una volta sola)
 - `invites`: hash del token, tipo (`invite` o `reset`), nota, creato da, utente destinatario (solo reset), scadenza, usato da, usato il
 
 **Fonti**
@@ -101,7 +102,10 @@ I contenuti dei feed sono **condivisi**: un feed seguito da tre utenti si scaric
 - `ai_usage`: richieste e token al giorno
 - `ai_matches` (per utente): esito dell'AI per articolo, anche «non pertinente», così ogni articolo si valuta una volta sola
 - `article_summaries` (condivisa): riassunto in tre punti, uno per lingua
+- `ai_suggestion_cache` (condivisa): fonti consigliate dall'AI già controllate, per 24 ore; `dismissed_suggestions` (per utente): quelle segnate «Non mi interessa»
+- `edition_stories` (per Edizione): i pezzi del giornale scritti dall'AI; senza uscita quelli scritti in anticipo
 - `push_subscriptions` (per dispositivo) e `push_sent` (notizie già notificate)
+- `app_devices` (i telefoni con l'app Android e le notifiche accese, con l'hash del token) e `app_queue` (le notifiche che non hanno ancora ritirato, al massimo un giorno)
 
 Regole:
 
@@ -118,9 +122,9 @@ Tutti sotto `/api`; salvo `auth`, `invites` e `health` richiedono l'accesso. Gli
 
 | Area | Endpoint |
 |---|---|
-| Accesso | `GET auth/state` · `POST auth/setup` · `POST auth/login` · `POST auth/logout` · `GET auth/oidc/start` · `GET auth/oidc/callback` · `GET`/`DELETE me/identities[/{id}]` · `GET`/`PUT admin/oidc` · `POST admin/oidc/test` |
+| Accesso | `GET auth/state` · `POST auth/setup` · `POST auth/login` · `POST auth/logout` · `GET auth/oidc/start` · `GET auth/oidc/callback` · `POST auth/oidc/app` · `GET`/`DELETE me/identities[/{id}]` · `GET`/`PUT admin/oidc` · `POST admin/oidc/test` |
 | Inviti | `GET invites/{token}` · `POST invites/{token}/accept` (anche per il reset della password) |
-| Profilo | `GET`/`PATCH me` · `POST me/password` · `GET me/sessions` · `DELETE me/sessions/{id}` · `PUT`/`DELETE me/avatar` · `GET avatars/{id}` · `GET me/stats?period=settimana` (o `mese`, `anno`, `sempre`) |
+| Profilo | `GET`/`PATCH me` · `POST me/password` · `GET me/sessions` · `DELETE me/sessions/{id}` · `PUT`/`DELETE me/avatar` · `GET avatars/{id}` · `PUT`/`DELETE me/font` · `GET me/font/file` · `GET me/stats?period=settimana` (o `mese`, `anno`, `sempre`) |
 | Admin | `GET admin/users` · `PATCH`/`DELETE admin/users/{id}` · `POST admin/users/{id}/reset` · `GET`/`POST admin/invites` · `DELETE admin/invites/{id}` · `GET admin/status` · `GET`/`PATCH admin/settings` (impostazioni dell'istanza) · `GET`/`PUT admin/defaults` (preferenze dei nuovi utenti) |
 | Cartelle | `GET`/`POST folders` · `PATCH`/`DELETE folders/{id}` |
 | Fonti | `POST sources/discover` · `GET sources/search` · `GET`/`POST sources` · `PATCH`/`DELETE sources/{id}` · `POST sources/{id}/refresh` · `POST sources/refresh` · `PUT sources/{id}/icon` · `POST sources/{id}/icon/refresh` |
@@ -130,8 +134,8 @@ Tutti sotto `/api`; salvo `auth`, `invites` e `health` richiedono l'accesso. Gli
 | Tag | `GET`/`POST tags` · `PATCH`/`DELETE tags/{id}` · `PUT tags/order` · `POST tags/{id}/merge` · `PUT sources/{id}/tags` · `POST sources/{id}/tags/suggest` |
 | Edizioni | `GET`/`POST edition-configs` · `PATCH`/`DELETE edition-configs/{id}` · `POST edition-configs/{id}/duplicate` · `PUT edition-configs/order` · `POST edition-configs/preview` · `GET editions/latest[?config=]` · `GET editions/today` (le Edizioni di Oggi) · `GET`/`DELETE editions/{id}` · `POST editions` (componi adesso) |
 | Admin (2) | `GET`/`POST admin/presets` · `PATCH`/`DELETE admin/presets/{id}` (gruppi pronti) · `GET admin/feeds` · `PATCH admin/feeds/{id}` (nazione dei feed) |
-| AI | `GET ai/status` · `GET`/`PUT admin/ai` · `POST admin/ai/test` · `POST articles/{id}/summary` |
-| Notifiche | `GET push/key` · `GET`/`POST`/`DELETE push/subscriptions` · `POST push/test` |
+| AI | `GET ai/status` · `GET`/`PUT admin/ai` · `POST admin/ai/test` · `POST articles/{id}/summary` · `POST suggestions` · `GET suggestions/{id}` · `POST suggestions/dismiss` |
+| Notifiche | `GET push/key` · `GET`/`POST`/`DELETE push/subscriptions` · `POST push/test` · `POST push/app` · `GET`/`DELETE push/app/{id}` · `POST push/app/check` (il telefono, con il suo token) · `GET`/`PUT admin/fcm` · `POST admin/fcm/test` |
 | Immagini | `GET img?u=…&s=…` (proxy firmato) |
 | Sistema | `GET health` |
 

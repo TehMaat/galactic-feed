@@ -136,10 +136,17 @@ class Prefs(BaseModel):
     # ovunque (#97). font_read resta per compatibilità.
     font: Literal["galactic", "classico", "lora", "inter", "google", "roboto", "noto", "sistema", "leggibile"] = "galactic"
     font_read: Literal["serif", "sans", "sistema"] = "serif"
+    # Font caricato dall'utente (#98): se usarlo nell'interfaccia e negli articoli. Senza un file non contano.
+    custom_font_ui: bool = True
+    custom_font_read: bool = True
+    # Consigli di fonti con l'AI (#47): cercare anche fonti in inglese, oltre che nella propria lingua.
+    ai_sources_english: bool = False
     text_size: float = Field(default=1.0, ge=0.85, le=1.3)
     # Sul computer: articolo nella colonna accanto all'elenco o a tutta pagina sopra di esso (#9).
     reader_layout: Literal["colonne", "pagina"] = "colonne"
     dedupe: bool = True
+    # Doppioni uniti (#71): nella card le icone di tutte le fonti e, nell'articolo, la scelta di quale leggere.
+    card_sources: bool = True
     # Nasconde gli articoli di cui il sito non lascia leggere il testo completo (solo l'estratto).
     hide_partial: bool = False
     # Nel Notiziario solo le notizie da leggere, con qualsiasi preset (#95).
@@ -235,6 +242,10 @@ def user_payload(user: User) -> dict[str, Any]:
         # Avatar (#76): la foto, se c'è, oppure le iniziali su uno dei colori proposti.
         "avatar": f"/api/avatars/{user.id}?v={user.avatar_v}" if user.avatar_v else None,
         "avatar_color": user.avatar_color,
+        # Font caricato (#98), se c'è: dove usarlo lo dicono custom_font_ui e custom_font_read.
+        "font_file": {"name": user.font["name"], "variable": user.font["variable"], "url": f"/api/me/font/file?v={user.font['v']}"}
+        if user.font
+        else None,
         "prefs": prefs_with_defaults(user.prefs),
         "created_at": iso(user.created_at),
     }

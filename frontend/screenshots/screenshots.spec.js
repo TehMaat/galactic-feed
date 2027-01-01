@@ -24,12 +24,12 @@ const LOCALE = LANG === "en" ? { locale: "en-GB", timezoneId: "Europe/London" } 
 const L = {
   it: {
     username: "Nome utente", signIn: "Entra", today: "Oggi", firstStart: /Primo avvio/, news: "Notiziario", filters: "Filtri",
-    look: "Aspetto", users: "Utenti e inviti", folders: ["Spazio", "Tecnologia", "Tempo libero"], presets: ["Scienza", "Tecnologia"],
+    look: "Aspetto", users: "Utenti e inviti", instant: /^Notifiche immediate/, folders: ["Spazio", "Tecnologia", "Tempo libero"], presets: ["Scienza", "Tecnologia"],
     keyword: "Luna", edition: "Il Mattino", morning: "Mattina", spaceOnly: "Solo spazio", noteTeo: "Per Teo", noteNora: "Per Nora",
   },
   en: {
     username: "Username", signIn: "Sign in", today: "Today", firstStart: /First start/, news: "News feed", filters: "Filters",
-    look: "Look", users: "Users and invitations", folders: ["Space", "Technology", "Free time"], presets: ["Science", "Technology"],
+    look: "Look", users: "Users and invitations", instant: /^Immediate notifications/, folders: ["Space", "Technology", "Free time"], presets: ["Science", "Technology"],
     keyword: "Moon", edition: "The Morning", morning: "Morning", spaceOnly: "Space only", noteTeo: "For Teo", noteNora: "For Nora",
   },
 }[LANG];
@@ -279,4 +279,44 @@ test("app Android: segnale perso", async ({ browser }) => {
     await shot(page, `app-segnale-perso-telefono-${tone}`);
     await page.context().close();
   }
+});
+
+// L'Edizione come giornale (#92), con i pezzi scritti da un modello finto (server.mjs). In fondo, perché
+// accende l'AI: alla fine tutto torna com'era.
+test("giornale", async ({ browser }) => {
+  const page = await newPage(browser, PHONE, "light");
+  await login(page);
+  const r = page.request;
+  const before = await api(r, "GET", "/admin/ai");
+  await api(r, "PUT", "/admin/ai", { provider: "ollama", base_url: `${SITE}/v1`, model: "demo" });
+  const config = (await api(r, "GET", "/edition-configs")).configs.find((c) => c.name === L.edition).id;
+  await api(r, "PATCH", `/edition-configs/${config}`, { layout: "paper" });
+  const id = (await api(r, "GET", "/editions/today")).editions[0].id;
+  await expect.poll(async () => (await api(r, "GET", `/editions/${id}`)).edition.paper.writing, { timeout: 30_000 }).toBe(0);
+  await page.goto(`/?e=${id}`);
+  await expect(page.locator(".np-lead")).toBeVisible();
+  await page.waitForTimeout(800);
+  await shot(page, "giornale-telefono-chiaro");
+  await page.context().close();
+
+  const wide = await newPage(browser, COMPUTER, "light");
+  await login(wide);
+  await wide.goto(`/?e=${id}`);
+  await expect(wide.locator(".np-lead")).toBeVisible();
+  await wide.waitForTimeout(800);
+  await shot(wide, "giornale-computer-chiaro");
+  await api(wide.request, "PATCH", `/edition-configs/${config}`, { layout: "list" });
+  await api(wide.request, "PUT", "/admin/ai", { provider: before.provider, base_url: before.base_url, model: before.model });
+  await wide.context().close();
+});
+
+test("notifiche immediate", async ({ browser }) => {
+  const page = await newPage(browser, COMPUTER, "light");
+  await login(page);
+  await page.goto("/amministrazione");
+  await page.getByRole("button", { name: L.instant }).first().click();
+  await expect(page.getByText("google-services.json")).toBeVisible();
+  await page.waitForTimeout(600);
+  await shot(page, "notifiche-immediate-computer-chiaro");
+  await page.context().close();
 });
