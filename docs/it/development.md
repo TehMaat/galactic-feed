@@ -17,7 +17,7 @@ Come avviare Galactic Feed dal sorgente, provarlo e pubblicare una versione. Com
 
 ## Avvio in locale
 
-Serve Python 3.12 e Node 22.
+Serve Python 3.12 e Node 26.
 
 ```bash
 python3.12 -m venv .venv && . .venv/bin/activate && pip install -r backend/requirements-dev.txt

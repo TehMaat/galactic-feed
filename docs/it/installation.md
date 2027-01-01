@@ -129,4 +129,4 @@ Poi nel `docker-compose.yml` scrivi `image: galactic-feed`.
 
 ## Da sorgente, per sviluppo
 
-Serve Python 3.12 e Node 22. I passi sono in [Sviluppo](development.md#avvio-in-locale).
+Serve Python 3.12 e Node 26. I passi sono in [Sviluppo](development.md#avvio-in-locale).
