@@ -6,6 +6,13 @@ To upgrade, pull the new image: database changes apply by themselves at start. B
 
 ## [Unreleased]
 
+## [0.37.2] - 2027-01-01
+
+### Fixed
+
+- The app is now built with Node 26: Node 22 stops receiving updates in April 2027. Nothing changes in how the app works (#184).
+- Updated dependencies (#177, #178, #179).
+
 ## [0.37.1] - 2026-12-31
 
 ### Fixed

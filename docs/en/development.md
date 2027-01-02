@@ -18,7 +18,7 @@ How to run Galactic Feed from source, test it and publish a version. How the cod
 
 ## Running it locally
 
-You need Python 3.12 and Node 22.
+You need Python 3.12 and Node 26.
 
 ```bash
 python3.12 -m venv .venv && . .venv/bin/activate && pip install -r backend/requirements-dev.txt

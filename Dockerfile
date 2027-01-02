@@ -8,7 +8,7 @@
 
 ARG PYTHON_IMAGE=python:3.12-slim-trixie
 ARG PYTHON_BUILD_IMAGE=python:3.12-trixie
-ARG NODE_IMAGE=node:22-trixie-slim
+ARG NODE_IMAGE=node:26-trixie-slim
 
 # ---------- 1. La PWA ----------
 # È la stessa per tutte le architetture: si compila una volta, sulla macchina che fa la build.
