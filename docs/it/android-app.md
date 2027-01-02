@@ -26,7 +26,7 @@ Vanno bene tutte e due, anche insieme: in quel caso accendi le notifiche in una 
 ## Installazione
 
 1. Dal telefono scarica `galactic-feed-X.Y.Z.apk` dall'ultima [release](https://github.com/TehMaat/galactic-feed/releases). Se una release non ce l'ha, usa la più recente che ce l'ha: l'APK c'è solo quando è firmato con la chiave del progetto.
-2. Aprilo e consenti l'installazione da questa fonte quando Android lo chiede. Serve Android 7 o successivo.
+2. Aprilo e consenti l'installazione da questa fonte quando Android lo chiede. Serve Android 8 o successivo.
 3. Al primo avvio scrivi l'indirizzo del server, lo stesso che apri nel browser (per esempio `https://notizie.example.org`), ed entra con il tuo account.
 
 Un APK nuovo si installa sopra quello vecchio, tenendo server e accesso. Se Android dice «App non installata», quello installato ha una firma diversa, per esempio era una versione di prova: togli quello vecchio e installa il nuovo.

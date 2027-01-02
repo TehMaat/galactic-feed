@@ -1,6 +1,6 @@
 [project]
 name = "galactic-feed"
-version = "0.37.3"
+version = "0.38.0"
 description = "Lettore di notizie self-hosted e multiutente"
 requires-python = ">=3.12"
 

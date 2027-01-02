@@ -66,7 +66,9 @@ jobs:
         working-directory: app-android/android
         run: |
           echo "::notice::Senza i secret ANDROID_KEYSTORE_* l'APK è firmato con la chiave di debug fissa del repository: va bene solo per provare."
-          ./gradlew --no-daemon assembleDebug
+          # La variante release si costruisce solo per controllo, così un errore che c'è solo lì si vede già nella PR.
+          ANDROID_KEYSTORE_FILE="$PWD/app/debug.keystore" ANDROID_KEYSTORE_PASSWORD=android ANDROID_KEY_ALIAS=androiddebugkey \
+            ./gradlew --no-daemon assembleDebug assembleRelease
           mv app/build/outputs/apk/debug/app-debug.apk ../app.apk
       - name: Nome con la versione
         run: |

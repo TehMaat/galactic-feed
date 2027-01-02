@@ -6,6 +6,17 @@ To upgrade, pull the new image: database changes apply by themselves at start. B
 
 ## [Unreleased]
 
+## [0.38.0] - 2027-01-01
+
+### New
+
+- The Android app now uses Capacitor 9, the latest version of the library it is built on (#186).
+
+### Upgrade notes
+
+- The Android app now needs Android 8 or later: on Android 7 keep the version you have, or use the web app in the browser (#186).
+- The example `docker-compose.yml` now uses `:0.38`: if you have `:0.37`, change the number to get the new features (with `:0.37` you only get the fixes of 0.37).
+
 ## [0.37.3] - 2027-01-01
 
 ### Fixed

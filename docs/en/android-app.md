@@ -26,7 +26,7 @@ Both are fine, even together: in that case turn notifications on in only one, or
 ## Installation
 
 1. From the phone, download `galactic-feed-X.Y.Z.apk` from the latest [release](https://github.com/TehMaat/galactic-feed/releases). If a release doesn't have it, use the most recent one that does: the APK is there only when it's signed with the project's key.
-2. Open it and allow installation from this source when Android asks. Android 7 or later is needed.
+2. Open it and allow installation from this source when Android asks. Android 8 or later is needed.
 3. At the first start write the server's address, the same one you open in the browser (for example `https://news.example.org`), and sign in with your account.
 
 A new APK installs over the old one, keeping server and sign-in. If Android says «App not installed», the installed one has a different signature, for example it was a test version: remove the old one and install the new one.
